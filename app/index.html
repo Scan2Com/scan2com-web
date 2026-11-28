@@ -430,6 +430,7 @@ html:not(.dark) .pinbar{box-shadow:0 1px 3px #0000001a}
 .emoin.rocket span{transform:none;rotate:45deg;animation:none;position:relative}.emoin.rocket span::after{content:'🔥';position:absolute;left:-9px;top:11px;font-size:11px;rotate:225deg;animation:flk .12s linear infinite alternate}.emoin.plane span::after{display:none}
 .emoin.comet span{transform:none;rotate:-135deg;animation:none}
 .item.cin{animation:cin .5s cubic-bezier(.2,.9,.3,1.2) both}@keyframes cin{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+.gclosed{font-size:12.5px;color:#8a6d00;background:#fff4c8;display:inline-block;border-radius:8px;padding:1px 7px;margin-top:3px}html.dark .gclosed{color:#f3d36b;background:#3a3214}
 .avg{position:relative;display:inline-block;line-height:0}.avg i{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#1aa3d9;display:grid;place-items:center;box-shadow:0 0 0 2px var(--v2card,#fff)}
 .bmfly.emo{background:none!important;-webkit-mask:none!important;mask:none!important;font-size:24px;line-height:1;text-align:center}.bmfly.emo span{display:block;animation:hop .3s ease-in-out infinite}
 .bmfly{position:fixed;z-index:70;pointer-events:none;background:#2fc23a;-webkit-mask-size:100% 100%;mask-size:100% 100%;transform:rotate(225deg)}
@@ -1965,10 +1966,10 @@ function renderHome() {
     const tr = ls.get('sa_trace', false);
     const tline = t => tr ? `<div style="font-size:12px;color:#1f86e0;margin-top:2px">${t}</div>` : '';
     const vrow = v => { const u = S.unread['v' + v.id]; return `<div class="item ${v.alive ? '' : 'off'}" data-vchat="${v.id}"><div style="flex:none">${avG(v2AvHtml(v.avatar, v.name || v.public_name, 46, v.id), v.group)}</div>
-      <div class="grow"><div class="t">${esc(v.name || v.public_name || 'Chat')}${isMuted(v.id) ? ' <span title="Silenciado" style="font-size:13px;opacity:.7">🔕</span>' : ''}${u ? `<span class="badge">${u}</span>` : ''}</div><div class="s">${esc(v.last ? (v.last.mine ? 'Tú: ' : '') + prevBody(v.last.body) : (v.public_name || ''))}</div>${tline(v.name && v.name !== v.public_name && v.name !== 'Chat' ? 'Nombre del chat: puesto por ti' : 'Nombre del chat: el nombre público del código')}</div>
+      <div class="grow"><div class="t">${esc(v.name || v.public_name || 'Chat')}${isMuted(v.id) ? ' <span title="Silenciado" style="font-size:13px;opacity:.7">🔕</span>' : ''}${u ? `<span class="badge">${u}</span>` : ''}</div><div class="s">${esc(v.last ? (v.last.mine ? 'Tú: ' : '') + prevBody(v.last.body) : (v.public_name || ''))}</div>${v.group && v.fixed ? GCLOSED : ''}${tline(v.name && v.name !== v.public_name && v.name !== 'Chat' ? 'Nombre del chat: puesto por ti' : 'Nombre del chat: el nombre público del código')}</div>
       <div style="text-align:right;font-size:14px;color:#8a8a8a;white-space:nowrap">${ago(v.last?.at || v.created_at)}</div></div>`; };
     const row = c => { const lm = lastMsg(c.id), code = codeOf(c.code_id), u = S.unread[c.id]; return `<div class="item ${chatOff(c) ? 'off' : ''}" data-chat="${c.id}"><div style="flex:none">${avG(v2AvHtml(c.avatar, c.name, 46, c.id, c.blocked), c.is_group)}</div>
-      <div class="grow"><div class="t">${esc(c.name)}${isMuted(c.id) ? ' <span title="Silenciado" style="font-size:13px;opacity:.7">🔕</span>' : ''}${u ? `<span class="badge">${u}</span>` : ''}</div><div class="s">${esc(lm ? (lm.from_visitor ? '' : 'Tú: ') + prevBody(lm.body) : (code?.name || c.code_name || ''))}</div>${tline(/^Chat \d+$/.test(c.name || '') ? 'Nombre del chat: automático' : 'Nombre del chat: puesto por ti')}</div>
+      <div class="grow"><div class="t">${esc(c.name)}${isMuted(c.id) ? ' <span title="Silenciado" style="font-size:13px;opacity:.7">🔕</span>' : ''}${u ? `<span class="badge">${u}</span>` : ''}</div><div class="s">${esc(lm ? (lm.from_visitor ? '' : 'Tú: ') + prevBody(lm.body) : (code?.name || c.code_name || ''))}</div>${c.is_group && S.ground?.[c.id]?.names_fixed ? GCLOSED : ''}${tline(/^Chat \d+$/.test(c.name || '') ? 'Nombre del chat: automático' : 'Nombre del chat: puesto por ti')}</div>
       <div style="text-align:right;font-size:14px;color:#8a8a8a;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><button class="star" data-fav="${c.id}" title="Favorito" style="padding:0">${IC.star(26, S.favs.has(c.id))}</button><div style="white-space:nowrap">${ago(lm?.created_at || c.created_at)}</div></div></div>`; };
     // agrupados por código: los míos con su nombre privado; los escaneados con el nombre público que tenía el código
     // cabecera de grupo: si el código existe, al tocarla se muestra su QR (para compartirlo)
@@ -3190,6 +3191,8 @@ const memTop = mid => { const x = S.gmem?.[mid]; if (mid && !x && !S.gmemAsk) { 
 // llamada contestada (con duración): el otro estuvo en ella, así que cuenta como vista y lleva su tic
 const callDone = b => /^cal:\d+$/.test(b || '');
 // chats de grupo: icono de varias personas sobre la imagen del chat, para distinguirlos de los individuales
+// grupo cuyo juego ha terminado: sigue para los que están, pero el código ya lleva a un grupo nuevo
+const GCLOSED = '<div class="gclosed">🔒 Grupo cerrado · ya no entra nadie nuevo</div>';
 const avG = (html, g) => g ? `<span class="avg">${html}<i title="Chat de grupo"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.3 4.5 2.2 4.5 5"/></svg></i></span>` : html;
 const lastOther = (list, other) => { let n = 0; for (const x of list || []) if (other(x) && +x.id > n) n = +x.id; return n; };
 const ownerFlag = m => !!m.flagged;

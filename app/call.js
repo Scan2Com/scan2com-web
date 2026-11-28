@@ -118,7 +118,7 @@
     ['ready', 'offer', 'answer', 'ice', 'bye'].forEach(ev => ch.on('broadcast', { event: ev }, m => onSignal(ev, m.payload || {})));
     const joined = new Promise(ok => ch.subscribe(s => { if (s === 'SUBSCRIBED') ok(); }));
     async function answer() {
-      c.answering = true; stopTone(); nativeStop(); status('Conectando…'); buttons([{ k: 'end', t: 'Colgar', c: 'red', i: IC.down, f: () => end('ended') }]);
+      c.answering = true; clearTimeout(ringT); stopTone(); nativeStop(); status('Conectando…');   // al contestar se quita la cuenta atrás de «no contesta» (antes cortaba la llamada a los pocos segundos) buttons([{ k: 'end', t: 'Colgar', c: 'red', i: IC.down, f: () => end('ended') }]);
       if (!await getMic()) return;
       await joined; try { await o.rpc('call_set', { p_call: o.id, p_state: 'answered', p_token: o.token || null }); } catch (e) {}
       let n = 0; send('ready'); readyT = setInterval(() => { if (++n > 15 || gotOffer) return clearInterval(readyT); send('ready'); }, 1000);

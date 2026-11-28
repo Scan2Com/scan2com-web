@@ -596,8 +596,12 @@ if _cands:
         om = Image.fromarray((outer * 255).astype('uint8')).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1)).resize((W0, W0))
         NEW.putalpha(Image.fromarray((np.asarray(NEW.getchannel('A')).astype(float) * (1 - np.asarray(om) / 255)).astype('uint8')))
     # tic con círculo (como el acuse de los mensajes) en el centro del QR. Petición de Luis, 28-11-2026
-    try: NEW = tick_circle(NEW)
-    except Exception as e: print('AVISO tic:', e)
+    # icono final retocado a mano (tic con círculo bajo el láser, que apunta al final del tic): si está, manda
+    _fin = os.path.join(HERE, 'icon-final.png')
+    if os.path.exists(_fin): NEW = Image.open(_fin).convert('RGBA').resize(NEW.size, Image.LANCZOS)
+    else:
+        try: NEW = tick_circle(NEW)
+        except Exception as e: print('AVISO tic:', e)
     for root, _, files in os.walk(RES):
         for f in files:
             pth = os.path.join(root, f)

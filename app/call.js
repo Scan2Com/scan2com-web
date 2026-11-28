@@ -83,8 +83,18 @@
       pc.onicecandidate = e => { if (e.candidate) send('ice', { c: e.candidate.toJSON() }); };
       pc.onconnectionstatechange = () => {
         if (pc.connectionState === 'connected' && !t0) { stopTone(); el.classList.remove('s2ring'); t0 = Date.now(); tick = setInterval(() => status(mmss(Math.round((Date.now() - t0) / 1000))), 1000); status('0:00'); }
-        if (pc.connectionState === 'failed') { status('No se ha podido conectar'); setTimeout(() => end('ended'), 1500); }
+        if (pc.connectionState === 'connected') { clearTimeout(c.rT); c.tries = 0; if (t0) status(mmss(Math.round((Date.now() - t0) / 1000))); }
+        // se corta la red un momento (cambio de wifi a datos, cobertura…): quien llamó renegocia la conexión en vez de dejar la llamada muda
+        if (pc.connectionState === 'disconnected' || (pc.connectionState === 'failed' && t0)) { clearTimeout(c.rT); c.rT = setTimeout(restart, pc.connectionState === 'failed' ? 0 : 2500); }
+        if (pc.connectionState === 'failed' && !t0) { status('No se ha podido conectar'); setTimeout(() => end('ended'), 1500); }
       };
+    }
+    async function restart() {
+      if (done || !pc || pc.connectionState === 'connected') return;
+      if ((c.tries = (c.tries || 0) + 1) > 4) { status('Se ha perdido la conexión'); return setTimeout(() => end('ended'), 1500); }
+      status('Reconectando…');
+      if (o.role === 'caller') { try { pc.restartIce?.(); await pc.setLocalDescription(await pc.createOffer({ iceRestart: true })); send('offer', { sdp: pc.localDescription.toJSON(), re: 1 }); } catch (e) {} }
+      clearTimeout(c.rT); c.rT = setTimeout(restart, 6000);
     }
     const addIce = async cand => { try { await pc.addIceCandidate(cand); } catch (e) {} };
     async function onSignal(ev, p) {
@@ -95,17 +105,22 @@
         if (!await c.micP || done) return; makePc();
         await pc.setLocalDescription(await pc.createOffer()); send('offer', { sdp: pc.localDescription.toJSON() }); inCall();
       }
+      if (ev === 'offer' && o.role === 'callee' && gotOffer && pc && p.re) {   // renegociación tras un corte de red
+        try { await pc.setRemoteDescription(p.sdp); await pc.setLocalDescription(await pc.createAnswer()); send('answer', { sdp: pc.localDescription.toJSON(), re: 1 }); } catch (e) {}
+        return;
+      }
       if (ev === 'offer' && o.role === 'callee' && !gotOffer) {
         gotOffer = true; clearInterval(readyT); makePc();
         await pc.setRemoteDescription(p.sdp); for (const q of iceQ) await addIce(q); iceQ = [];
         await pc.setLocalDescription(await pc.createAnswer()); send('answer', { sdp: pc.localDescription.toJSON() });
       }
+      if (ev === 'answer' && o.role === 'caller' && pc && p.re && pc.signalingState === 'have-local-offer') { try { await pc.setRemoteDescription(p.sdp); } catch (e) {} return; }
       if (ev === 'answer' && o.role === 'caller' && pc && !pc.currentRemoteDescription) { await pc.setRemoteDescription(p.sdp); for (const q of iceQ) await addIce(q); iceQ = []; }
       if (ev === 'ice') { if (pc?.remoteDescription) addIce(p.c); else iceQ.push(p.c); }
     }
     async function end(state, silent) {
       if (done) return; done = true; c.state = 'ended';
-      stopTone(); nativeStop(true); clearInterval(tick); clearTimeout(ringT); clearInterval(readyT);
+      stopTone(); nativeStop(true); clearInterval(tick); clearTimeout(ringT); clearInterval(readyT); clearTimeout(c.rT);
       if (state) { send('bye', { r: state }); try { await o.rpc('call_set', { p_call: o.id, p_state: state, p_token: o.token || null }); } catch (e) {} }
       try { pc?.close(); } catch (e) {} mic?.getTracks().forEach(t => t.stop());
       setTimeout(() => { try { ch && o.sb.removeChannel(ch); } catch (e) {} }, 300);
@@ -113,7 +128,8 @@
       if (cur === c) cur = null; o.onEnd?.();
     }
     c.end = end;
-    c.remote = st => { if (!done && st !== 'ringing' && !pc && !c.answering) { status(st === 'answered' ? 'Contestada en otro aparato' : 'Llamada finalizada'); end(null); } };
+    c.remote = st => { if (o.role === 'caller' && st === 'answered') return;   // quien llama: «contestada» es la señal normal, no un aparato distinto
+      if (!done && st !== 'ringing' && !pc && !c.answering) { status(st === 'answered' ? 'Contestada en otro aparato' : 'Llamada finalizada'); end(null); } };
     ch = o.sb.channel('call:' + o.id, { config: { broadcast: { self: false } } });
     ['ready', 'offer', 'answer', 'ice', 'bye'].forEach(ev => ch.on('broadcast', { event: ev }, m => onSignal(ev, m.payload || {})));
     const joined = new Promise(ok => ch.subscribe(s => { if (s === 'SUBSCRIBED') ok(); }));

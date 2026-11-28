@@ -429,6 +429,7 @@ html:not(.dark) .pinbar{box-shadow:0 1px 3px #0000001a}
 .emoin.ufo span{transform:none;animation:wob .45s ease-in-out infinite}.emoin.heli span{animation:heli .12s linear infinite;rotate:14deg}
 .emoin.rocket span{transform:none;rotate:45deg;animation:none;position:relative}.emoin.rocket span::after{content:'🔥';position:absolute;left:-9px;top:11px;font-size:11px;rotate:225deg;animation:flk .12s linear infinite alternate}.emoin.plane span::after{display:none}
 .emoin.comet span{transform:none;rotate:-135deg;animation:none}
+.item.cin{animation:cin .5s cubic-bezier(.2,.9,.3,1.2) both}@keyframes cin{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
 .bmfly.emo{background:none!important;-webkit-mask:none!important;mask:none!important;font-size:24px;line-height:1;text-align:center}.bmfly.emo span{display:block;animation:hop .3s ease-in-out infinite}
 .bmfly{position:fixed;z-index:70;pointer-events:none;background:#2fc23a;-webkit-mask-size:100% 100%;mask-size:100% 100%;transform:rotate(225deg)}
 .sendb.regrow .micb{animation:micgrow .55s cubic-bezier(.25,1.4,.5,1) .15s both}
@@ -1947,7 +1948,7 @@ function renderHome() {
     const codes = S.codes.filter(c => match(c.name, c.public_name, c.private_info));
     // solo iconos con el color de su medio (mantener pulsado o pasar el ratón = nombre)
     const medios = c => [(c.ch_alert || c.auto_alert) && ['Alert', '#e8352b', IC.alert(16)], (c.ch_chat || c.ch_call) && [c.ch_call ? 'Chat y llamadas' : 'Chat', '#2fc23a', IC.chat(16) + (c.ch_call ? '<em class="mcp">' + IC.phone(10) + '</em>' : '')], c.ch_mail && ['Mail', '#1f86e0', IC.mail(16)], c.ch_info && ['Info', '#e8b923', IC.info(16)], c.ch_redirect && ['Web', '#e0249a', IC.globe(16)]].filter(Boolean);
-    body = codes.length ? codes.map(c => `<div class="item ${c.is_on ? '' : 'off'}" data-code="${c.id}">
+    body = codes.length ? codes.map(c => `<div class="item ${c.is_on ? '' : 'off'}${S.starterIn?.[c.id] != null && Date.now() - S.starterAt < 8000 ? ' cin" style="animation-delay:' + (S.starterIn[c.id] * .55 - (Date.now() - S.starterAt) / 1000).toFixed(2) + 's' : ''}" data-code="${c.id}">
         <div class="qrt" data-qr="${c.id}" title="Ver código">${FRAME(codeCols(c))}<div class="q">${qrMini(c)}</div></div>
         <div class="grow" style="min-width:0"><div class="t">${carBadge(c)}${esc(c.name || c.public_name || 'Sin nombre')}</div>${c.private_info || c.owner_id !== S.user.id ? `<div class="s">${esc(c.private_info || '')}${c.owner_id !== S.user.id ? ' · compartido contigo' : ''}</div>` : ''}<div class="chips mic">${medios(c).map(([x, col, ic]) => `<span class="mi${c.is_on && !(c.ch_redirect && c.redirect_url && x !== 'Web') ? '' : ' moff'}" style="--mc:${col}" title="${x}" data-mt="${x}">${ic}</span>`).join('') || '<span>Sin medios</span>'}</div>${c.ch_redirect && c.redirect_url ? '<div style="font-size:10.5px;color:#e0249a;margin-top:2px">Redirección: congela los demás medios</div>' : ''}</div>
         ${c.owner_id === S.user.id ? `<button class="ib set2" data-edit="${c.id}" title="Ajustes">${IC.sliders(22)}</button>` : ''}<button class="sw2 ${c.is_on ? '' : 'off'}" data-pw="${c.id}" title="Encender / apagar"></button></div>`).join('')
@@ -3732,13 +3733,27 @@ async function ensureStarter() {
   // usuario nuevo: un código ya preparado por cada medio, con nombre y descripción que explican para qué sirve (se pueden cambiar o borrar)
   const base = { owner_id: S.user.id, type: 'link', ch_info: false, ch_mail: false, ch_alert: false, ch_chat: false, ch_call: false, ch_redirect: false };
   const rows = [
-    { ...base, type: 'chat', name: 'Para chatear', public_name: 'Chatea conmigo', public_desc: 'Escanea este código para chatear conmigo o llamarme por la app, sin necesidad de mi número de teléfono.', ch_chat: true, ch_call: true, call_app: true },
-    { ...base, name: 'Para información', public_name: 'Información', public_desc: 'Este código sirve para mostrar información pública: escribe aquí lo que quieras que vea quien lo escanee (horario, instrucciones, datos de contacto…).', ch_info: true },
-    { ...base, name: 'Para recibir mensajes', public_name: 'Déjame un mensaje', public_desc: 'Escanea este código para dejarme un mensaje. Me llega al momento, sin que veas mi email ni mi teléfono.', ch_mail: true },
-    { ...base, name: 'Mi página web', public_name: 'Mi página web', public_desc: 'Este código está configurado para llevar a una página web. Cambia la dirección escrita (scan2com.com) por la de tu sitio web.', ch_redirect: true, redirect_url: 'https://scan2com.com' }];
-  let ok = false;
-  for (const r of rows) { const { data, error } = await sb.from('codes').insert(r).select().single(); if (!error && data) { S.codes.push(data); ok = true; } }
-  if (ok) ls.set('sa_starter_' + S.user.id, 1);
+    { ...base, type: 'chat', name: 'Para chatear', public_name: 'Chatea conmigo', public_desc: 'Escanea este código para chatear conmigo o llamarme por la app, sin necesidad de mi número de teléfono.', ch_chat: true, ch_call: true, call_app: true,
+      private_info: 'Solo lo ves tú. Comparte este código (o imprímelo) para que te escriban: quien lo escanee abrirá un chat contigo y podrá llamarte por la app, sin ver tu número.' },
+    { ...base, name: 'Para información', public_name: 'Información', public_desc: 'Este código sirve para mostrar información pública: escribe aquí lo que quieras que vea quien lo escanee (horario, instrucciones, datos de contacto…).', ch_info: true,
+      private_info: 'Solo lo ves tú. Cambia el nombre público y la descripción por la información que quieras dar, y pega el código donde la necesiten (puerta, escaparate, maleta…).' },
+    { ...base, name: 'Para recibir mensajes', public_name: 'Déjame un mensaje', public_desc: 'Escanea este código para dejarme un mensaje. Me llega al momento, sin que veas mi email ni mi teléfono.', ch_mail: true,
+      private_info: 'Solo lo ves tú. Ponlo donde quieras que te dejen recados (buzón, puerta, mesa): los mensajes te llegan a AVISOS sin dar tu email ni tu teléfono.' },
+    { ...base, name: 'Mi página web', public_name: 'Mi página web', public_desc: 'Este código está configurado para llevar a una página web. Cambia la dirección escrita (scan2com.com) por la de tu sitio web.', ch_redirect: true, redirect_url: 'https://scan2com.com',
+      private_info: 'Solo lo ves tú. En «Redirección web» cambia scan2com.com por la dirección de tu web: quien escanee el código irá directo a ella.' }];
+  let ok = false; S.starterIn = {}; S.starterAt = Date.now();
+  for (const r of rows) { const { data, error } = await sb.from('codes').insert(r).select().single(); if (!error && data) { S.codes.push(data); S.starterIn[data.id] = Object.keys(S.starterIn).length; ok = true; } }
+  if (ok) { ls.set('sa_starter_' + S.user.id, 1); S.starterHelp = 1; }
+}
+// al registrarse: los códigos preparados aparecen uno tras otro y una ayuda explica para qué sirve cada uno
+function starterHelp() {
+  if (!S.starterHelp) return; S.starterHelp = 0;
+  setTimeout(() => { $('#overlay').innerHTML = zoneSheetBox(`<div style="font-weight:700;font-size:18px;margin-bottom:6px">🎁 Te hemos preparado tus códigos</div>
+    <div style="font-size:14px;color:#555;line-height:1.5">Uno por cada forma de comunicarse, para que veas todo lo que puedes hacer:<br>
+    💬 <b>Para chatear</b>: chat y llamadas por la app, sin tu número.<br>ℹ️ <b>Para información</b>: lo que quieras que lean.<br>✉️ <b>Para recibir mensajes</b>: te dejan un recado.<br>🌐 <b>Mi página web</b>: lleva a tu web.<br>🚗 <b>Mi coche</b>: te avisan si le pasa algo.<br><br>
+    Toca cualquiera para cambiar su nombre o lo que hace. En <b>Información privada</b> (solo la ves tú) tienes las instrucciones de cada uno.</div>
+    <button class="btn" id="zx" style="margin-top:14px">Entendido</button>`);
+    $('#zs').onclick = $('#zx').onclick = () => { $('#overlay').innerHTML = ''; }; }, 5 * 550 + 900);
 }
 /* cada usuario tiene su propio código de coche, ya preparado: Alert + Bluetooth + desactivar conduciendo */
 async function ensureCar() {
@@ -3748,8 +3763,9 @@ async function ensureCar() {
   const r = old ? await sb.from('codes').update({ style: { ...(old.style || {}), car: true, car_code: true, design: 'car' } }).eq('id', old.id).select().single()
     : await sb.from('codes').insert({ owner_id: S.user.id, type: 'alert', name: 'Mi coche', public_name: 'Es mi coche',
       public_desc: 'Si hay algún problema con mi coche (molesta, tiene las luces encendidas, un golpe…), avísame a través de este código pulsando Alert. ¡Gracias!', ch_info: true, ch_mail: false, ch_alert: true, ch_chat: false, ch_call: false,
-      bt_auto: true, bt_drive_off: true, is_on: false, style: { car: true, car_code: true, design: 'car' } }).select().single();
-  if (!r.error && r.data) { if (old) Object.assign(old, r.data); else S.codes.push(r.data); ls.set('sa_car_' + S.user.id, 1); render(); }
+      bt_auto: true, bt_drive_off: true, is_on: false, style: { car: true, car_code: true, design: 'car' },
+      private_info: 'Solo lo ves tú. Imprime la pegatina del coche (botón PDF) y pégala en el cristal. Si le pasa algo, te avisarán con Alert; se activa sola al apagarse el Bluetooth del coche.' }).select().single();
+  if (!r.error && r.data) { if (old) Object.assign(old, r.data); else { S.codes.push(r.data); if (S.starterIn) S.starterIn[r.data.id] = Object.keys(S.starterIn).length; } ls.set('sa_car_' + S.user.id, 1); render(); }
 }
 
 /* email con el PDF normal de las pegatinas del coche: automático una sola vez al registrarse (si falla, se reintenta al abrir la app),
@@ -3893,7 +3909,7 @@ async function start(session) {
   S.user = session?.user || null;
   if (!S.user) { channel?.unsubscribe(); return render(); }
   app.innerHTML = `<div style="position:fixed;inset:0;background:#000;display:grid;place-items:center;z-index:30"><img src="/app/img2014/icon.png" width="170" height="170" alt="Scan2Com" onerror="this.src='/app/icon-192.png'"></div>`;
-  await loadAll(); await ensureStarter(); await ensureCar(); subscribe(); render(); syncAuto(); zoneGeo(); checkTerms(); setTimeout(() => mailCarSheet(), 3000);
+  await loadAll(); await ensureStarter(); await ensureCar(); subscribe(); render(); starterHelp(); syncAuto(); zoneGeo(); checkTerms(); setTimeout(() => mailCarSheet(), 3000);
   if (location.search) { openUrl(location.href); history.replaceState(null, '', '/app/'); }
   checkVersion();
   if (NATIVE) { await Promise.race([enableNativePush(false), new Promise(r => setTimeout(r, 5000))]); avInit(); } else if (pushOK() && Notification.permission === 'granted') enablePush(false);

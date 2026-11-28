@@ -544,6 +544,22 @@ for f in glob.glob(os.path.join(HERE, '*.png')):
         w, h = Image.open(f).size
         if w == h and w >= 512: _cands.append((w, Image.open(f)))
     except Exception: pass
+from PIL import ImageDraw as _ID
+def tick_circle(im):
+    """cambia el tic verde del centro del QR por el tic con círculo (el mismo del acuse de los mensajes)"""
+    S = im.width; k = S / 512; up = 4
+    cx, cy, r = 246 * k, 264 * k, 46 * k
+    L = Image.new('RGBA', (S * up, S * up), (0, 0, 0, 0)); d = _ID.Draw(L)
+    C = lambda v: v * up
+    d.ellipse((C(cx - r - 4 * k), C(cy - r - 4 * k), C(cx + r + 4 * k), C(cy + r + 4 * k)), fill=(255, 255, 255, 255))   # tapa el tic anterior
+    w = 7 * k; d.ellipse((C(cx - r + w / 2), C(cy - r + w / 2), C(cx + r - w / 2), C(cy + r - w / 2)), outline=(47, 194, 58, 255), width=int(C(w)))
+    # tic como en el icono de 24 px: M7 12.5 l3.2 3.2 L17 9, escalado al círculo (r=10 -> r)
+    s = r / 10; P = lambda x, y: (C(cx + (x - 12) * s), C(cy + (y - 12) * s))
+    pts = [P(7, 12.5), P(10.2, 15.7), P(17, 9)]; lw = int(C(2.4 * s))
+    d.line(pts, fill=(47, 194, 58, 255), width=lw, joint='curve')
+    for p in (pts[0], pts[2]): d.ellipse((p[0] - lw / 2, p[1] - lw / 2, p[0] + lw / 2, p[1] + lw / 2), fill=(47, 194, 58, 255))
+    out = im.copy(); out.alpha_composite(L.resize((S, S), Image.LANCZOS)); return out
+
 if _cands:
     from PIL import ImageDraw, ImageFilter
     import numpy as np
@@ -579,6 +595,9 @@ if _cands:
         pa = np.asarray(probe); outer = (pa[..., 0] == 255) & (pa[..., 1] == 0) & (pa[..., 2] == 255)
         om = Image.fromarray((outer * 255).astype('uint8')).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1)).resize((W0, W0))
         NEW.putalpha(Image.fromarray((np.asarray(NEW.getchannel('A')).astype(float) * (1 - np.asarray(om) / 255)).astype('uint8')))
+    # tic con círculo (como el acuse de los mensajes) en el centro del QR. Petición de Luis, 28-11-2026
+    try: NEW = tick_circle(NEW)
+    except Exception as e: print('AVISO tic:', e)
     for root, _, files in os.walk(RES):
         for f in files:
             pth = os.path.join(root, f)

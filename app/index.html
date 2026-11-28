@@ -1098,7 +1098,7 @@ async function avInit() {
 }
 // al volver de los ajustes del sistema se sigue con el siguiente paso
 const avResume = () => { if (S.zoneWait) return zoneResume(); if (S.avOpen) setTimeout(avNext, 500); else if (S.av) avStatus().then(() => { if (S.view?.t === 'edit') refreshAutoPerm(); else render(true); }); };   // en Ajustes del código no se redibuja: se perderían las casillas sin guardar
-try { if (NATIVE && window.Capacitor.Plugins.App) { window.Capacitor.Plugins.App.addListener('resume', () => { S.paused = false; avResume(); callsCheck(); }); window.Capacitor.Plugins.App.addListener('pause', () => { S.paused = true; if (S.touring) stopTour(); }); } } catch (e) {}
+try { if (NATIVE && window.Capacitor.Plugins.App) { window.Capacitor.Plugins.App.addListener('resume', () => { S.paused = false; avResume(); callsCheck(); if (Date.now() - (S.verAt || 0) > 300000) { S.verAt = Date.now(); checkVersion(); } }); window.Capacitor.Plugins.App.addListener('pause', () => { S.paused = true; if (S.touring) stopTour(); }); } } catch (e) {}
 /* ---------------- llamadas por la app (call.js) ---------------- */
 const callRpc = async (fn, args) => { const { data } = await sb.rpc(fn, args); return data; };
 const CALL_ERR = { nocall: 'Este código no admite llamadas por la app.', busy: 'Ya hay una llamada en curso en este chat.', closed: 'El chat está cerrado.', limit: 'Demasiadas llamadas seguidas. Prueba más tarde.', forbidden: 'No se puede llamar desde aquí.' };
@@ -2267,6 +2267,8 @@ function webInfo() {
   $('#wbs').onclick = $('#wbx').onclick = () => { $('#overlay').innerHTML = ''; };
 }
 function accountMenu() {
+  // al abrir el menú se vuelve a mirar si hay APK nueva (si se publicó con la app abierta, el botón sale en rojo sin reiniciar)
+  if (NATIVE && Date.now() - (S.verAt || 0) > 30000) { S.verAt = Date.now(); const was = !!S.ver?.old; checkVersion().then(() => { if (!!S.ver?.old !== was && $('#am')) accountMenu(); }); }
   $('#overlay').innerHTML = `<div class="sheet" id="am"><div class="fixsheet" style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(14px + env(safe-area-inset-bottom));text-align:left" onclick="event.stopPropagation()">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div style="flex:1;min-width:0"><div style="font-weight:700;overflow:hidden;text-overflow:ellipsis">${esc(S.user.email)}</div><div style="font-size:12.5px;color:#777">Tu email no se muestra nunca a quien escanea tus códigos.</div></div>
       <button class="thsw ${document.documentElement.classList.contains('dark') ? 'dk' : ''}" id="thm" title="Modo claro / oscuro"><span>☀️</span><span>🌙</span><i></i></button></div>

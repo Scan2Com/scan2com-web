@@ -241,10 +241,33 @@ public class ScanAutoPlugin extends Plugin {
     /** llamada contestada, rechazada o terminada en la web: deja de sonar la notificación de llamada */
     @PluginMethod
     public void callStop(PluginCall call) { AlarmService.stopCall(getContext()); call.resolve(); }
+    /** llamada por la app: modo llamada; sale por el auricular (como una llamada normal) o por el altavoz */
+    @PluginMethod
+    public void callAudio(PluginCall call) {
+        boolean speaker = Boolean.TRUE.equals(call.getBoolean("speaker", false));
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+            am.setMode(android.media.AudioManager.MODE_IN_COMMUNICATION);
+            if (Build.VERSION.SDK_INT >= 31) {
+                int want = speaker ? android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER : android.media.AudioDeviceInfo.TYPE_BUILTIN_EARPIECE;
+                boolean set = false;
+                for (android.media.AudioDeviceInfo d : am.getAvailableCommunicationDevices()) if (d.getType() == want) { set = am.setCommunicationDevice(d); break; }
+                if (!set) am.setSpeakerphoneOn(speaker);
+            } else am.setSpeakerphoneOn(speaker);
+        } catch (Exception e) { }
+        call.resolve();
+    }
+    private void audioReset() {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+            if (Build.VERSION.SDK_INT >= 31) am.clearCommunicationDevice(); else am.setSpeakerphoneOn(false);
+            am.setMode(android.media.AudioManager.MODE_NORMAL);
+        } catch (Exception e) { }
+    }
     /** llamada terminada: la app deja de verse encima de la pantalla de bloqueo */
     @PluginMethod
     public void callDone(PluginCall call) {
-        AlarmService.stopCall(getContext());
+        AlarmService.stopCall(getContext()); audioReset();
         if (Build.VERSION.SDK_INT >= 27 && getActivity() != null) getActivity().runOnUiThread(() -> { getActivity().setShowWhenLocked(false); getActivity().setTurnScreenOn(false); });
         call.resolve();
     }

@@ -31,6 +31,7 @@
     up: SV(PH.replace('<path', '<path fill="currentColor" stroke="none"')),
     down: `<svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><path fill="currentColor" d="${PH.match(/d="([^"]+)"/)[1]}"/></svg>`,
     mic: SV('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/>'),
+    spk: SV('<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>'),
     micOff: SV('<path d="M2 2l20 20M9 9v1a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.9-.6M17 16.9A7 7 0 0 1 5 10M19 10a7 7 0 0 1-.1 1.2M12 19v3"/>'),
     spk: SV('<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>'),
   };
@@ -63,10 +64,14 @@
     const status = t => { $st.textContent = t; };
     const send = (event, payload = {}) => ch?.send({ type: 'broadcast', event, payload });
     const buttons = list => { $bt.innerHTML = list.map(b => `<button class="b ${b.c || ''}" data-k="${b.k}"><i>${b.i}</i>${b.t}</button>`).join(''); list.forEach(b => { $bt.querySelector(`[data-k="${b.k}"]`).onclick = b.f; }); };
-    const inCall = () => buttons([
+    const inCall = () => { c.spk = false; spk(false); inCallB(); };
+    const inCallB = () => buttons([
       { k: 'mute', t: 'Silenciar', i: IC.mic, f: () => { c.muted = !c.muted; mic?.getAudioTracks().forEach(t => t.enabled = !c.muted); const b = $bt.querySelector('[data-k="mute"]'); b.classList.toggle('on', c.muted); b.querySelector('i').innerHTML = c.muted ? IC.micOff : IC.mic; } },
+      ...(window.Capacitor?.Plugins?.ScanAuto?.callAudio ? [{ k: 'spk', t: 'Altavoz', i: IC.spk, f: () => { c.spk = !c.spk; spk(c.spk); $bt.querySelector('[data-k="spk"]').classList.toggle('on', c.spk); } }] : []),
       { k: 'end', t: 'Colgar', c: 'red', i: IC.down, f: () => end('ended') },
     ]);
+    // como una llamada normal: por el auricular; el botón Altavoz lo cambia (solo en la app de Android)
+    const spk = on => { try { window.Capacitor?.Plugins?.ScanAuto?.callAudio?.({ speaker: !!on }); } catch (e) {} };
     async function getMic() {
       try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); return true; }
       catch (e) { status('Sin permiso de micrófono'); setTimeout(() => end(o.role === 'caller' ? 'ended' : 'declined'), 1800); return false; }

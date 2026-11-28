@@ -241,6 +241,38 @@ public class ScanAutoPlugin extends Plugin {
     /** llamada contestada, rechazada o terminada en la web: deja de sonar la notificación de llamada */
     @PluginMethod
     public void callStop(PluginCall call) { AlarmService.stopCall(getContext()); call.resolve(); }
+    /** actualizar la app: descarga la APK nueva dentro de la app (con progreso) y abre la pantalla de instalar de Android */
+    @PluginMethod
+    public void updateApk(PluginCall call) {
+        final String url = call.getString("url");
+        if (url == null) { call.reject("url"); return; }
+        Context ctx = getContext();
+        if (Build.VERSION.SDK_INT >= 26 && !ctx.getPackageManager().canRequestPackageInstalls()) {
+            try { Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.getPackageName())); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); ctx.startActivity(i); } catch (Exception e) { }
+            JSObject r = new JSObject(); r.put("perm", false); call.resolve(r); return;
+        }
+        new Thread(() -> {
+            try {
+                java.io.File dir = new java.io.File(ctx.getCacheDir(), "upd"); dir.mkdirs();
+                java.io.File f = new java.io.File(dir, "scan2com.apk"); if (f.exists()) f.delete();
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url + (url.contains("?") ? "&" : "?") + "t=" + System.currentTimeMillis()).openConnection();
+                c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setInstanceFollowRedirects(true);
+                if (c.getResponseCode() != 200) throw new Exception("http " + c.getResponseCode());
+                long total = c.getContentLengthLong(), got = 0; int last = -1;
+                try (java.io.InputStream in = c.getInputStream(); java.io.FileOutputStream out = new java.io.FileOutputStream(f)) {
+                    byte[] b = new byte[65536]; int n;
+                    while ((n = in.read(b)) > 0) { out.write(b, 0, n); got += n;
+                        int pct = total > 0 ? (int) (got * 100 / total) : -1;
+                        if (pct != last) { last = pct; JSObject ev = new JSObject(); ev.put("pct", pct); notifyListeners("apkProgress", ev); } }
+                }
+                Uri u = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".apkprovider", f);
+                Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(u, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(i);
+                JSObject r = new JSObject(); r.put("ok", true); call.resolve(r);
+            } catch (Exception e) { call.reject("download: " + e.getMessage()); }
+        }).start();
+    }
     /** llamada por la app: modo llamada; sale por el auricular (como una llamada normal) o por el altavoz */
     @PluginMethod
     public void callAudio(PluginCall call) {

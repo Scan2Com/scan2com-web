@@ -593,4 +593,7 @@ if _cands:
     for f, sz in (('img2014/icon.png', 192), ('logo.png', 1024), ('icon-192.png', 192), ('icon-512.png', 512)):
         NEW.resize((sz, sz), Image.LANCZOS).save(os.path.join(ROOT, 'app', f))
     print('icono nuevo: ok')
+# icono sin baldosa: sin icono adaptativo, el móvil usa el PNG con fondo transparente fuera de los bumeranes
+# (con el adaptativo, algunos móviles pintaban un cuadrado negro alrededor). Petición de Luis, 28-11-2026.
+shutil.rmtree(os.path.join(RES, 'mipmap-anydpi-v26'), ignore_errors=True)
 print('setup ok')

@@ -1098,7 +1098,7 @@ async function avInit() {
 }
 // al volver de los ajustes del sistema se sigue con el siguiente paso
 const avResume = () => { if (S.zoneWait) return zoneResume(); if (S.avOpen) setTimeout(avNext, 500); else if (S.av) avStatus().then(() => { if (S.view?.t === 'edit') refreshAutoPerm(); else render(true); }); };   // en Ajustes del código no se redibuja: se perderían las casillas sin guardar
-try { if (NATIVE && window.Capacitor.Plugins.App) { window.Capacitor.Plugins.App.addListener('resume', () => { S.paused = false; avResume(); }); window.Capacitor.Plugins.App.addListener('pause', () => { S.paused = true; if (S.touring) stopTour(); }); } } catch (e) {}
+try { if (NATIVE && window.Capacitor.Plugins.App) { window.Capacitor.Plugins.App.addListener('resume', () => { S.paused = false; avResume(); callsCheck(); }); window.Capacitor.Plugins.App.addListener('pause', () => { S.paused = true; if (S.touring) stopTour(); }); } } catch (e) {}
 /* ---------------- llamadas por la app (call.js) ---------------- */
 const callRpc = async (fn, args) => { const { data } = await sb.rpc(fn, args); return data; };
 const CALL_ERR = { nocall: 'Este código no admite llamadas por la app.', busy: 'Ya hay una llamada en curso en este chat.', closed: 'El chat está cerrado.', limit: 'Demasiadas llamadas seguidas. Prueba más tarde.', forbidden: 'No se puede llamar desde aquí.' };
@@ -1116,6 +1116,8 @@ async function callIncoming(id, answer) {
   if (i.state !== 'ringing' || Date.now() - Date.parse(i.created_at) > 60000) { try { AUTO()?.callStop?.(); } catch (e) {} if (i.state === 'ringing' || i.state === 'missed') toast('📞 Llamada perdida de ' + i.name); return; }
   S2CCall.open({ sb, rpc: callRpc, id, role: 'callee', name: i.name, answer, onEnd: () => render(true) });
 }
+// al abrir o volver a la app: si alguien te está llamando ahora mismo, sale la llamada (por si el aviso o el tiempo real no llegaron)
+async function callsCheck() { try { if (!S.user) return; const { data } = await sb.from('calls').select('id,state,created_at,caller_user').eq('state', 'ringing').gte('created_at', new Date(Date.now() - 55000).toISOString()); (data || []).forEach(callRow); } catch (e) {} }
 // llamada nueva o que cambia de estado (llega por tiempo real con la app abierta)
 function callRow(c) {
   if (!c?.id) return;
@@ -3909,7 +3911,7 @@ async function start(session) {
   S.user = session?.user || null;
   if (!S.user) { channel?.unsubscribe(); return render(); }
   app.innerHTML = `<div style="position:fixed;inset:0;background:#000;display:grid;place-items:center;z-index:30"><img src="/app/img2014/icon.png" width="170" height="170" alt="Scan2Com" onerror="this.src='/app/icon-192.png'"></div>`;
-  await loadAll(); await ensureStarter(); await ensureCar(); subscribe(); render(); starterHelp(); syncAuto(); zoneGeo(); checkTerms(); setTimeout(() => mailCarSheet(), 3000);
+  await loadAll(); await ensureStarter(); await ensureCar(); subscribe(); render(); starterHelp(); callsCheck(); document.addEventListener('visibilitychange', () => { if (!document.hidden) callsCheck(); }); syncAuto(); zoneGeo(); checkTerms(); setTimeout(() => mailCarSheet(), 3000);
   if (location.search) { openUrl(location.href); history.replaceState(null, '', '/app/'); }
   checkVersion();
   if (NATIVE) { await Promise.race([enableNativePush(false), new Promise(r => setTimeout(r, 5000))]); avInit(); } else if (pushOK() && Notification.permission === 'granted') enablePush(false);

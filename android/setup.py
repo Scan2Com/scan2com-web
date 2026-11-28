@@ -351,15 +351,6 @@ comp = '''
         <receiver android:name=".CallReceiver" android:exported="false" />
 '''
 if 'AlarmActivity' not in m: m = m.replace('</application>', comp + '    </application>')
-# actualizador dentro de la app: descarga la APK nueva y abre la pantalla de instalar de Android (sin pasar por Chrome)
-if 'REQUEST_INSTALL_PACKAGES' not in m: m = m.replace('</manifest>', '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>')
-if 'apkprovider' not in m:
-    m = m.replace('</application>', '''        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.apkprovider" android:exported="false" android:grantUriPermissions="true">
-            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/s2c_apk_paths" />
-        </provider>
-    </application>''')
-os.makedirs(os.path.join(RES, 'xml'), exist_ok=True)
-open(os.path.join(RES, 'xml', 's2c_apk_paths.xml'), 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<paths><cache-path name="upd" path="upd/" /></paths>\n')
 m = re.sub(r'android:launchMode="[^"]*"', 'android:launchMode="singleTask"', m, count=1)
 # enlaces https://scan2com.com/s/… (cámara del móvil, WhatsApp…) se abren directamente en la app (Android App Links)
 if 'scan2com.com' not in m:

@@ -1868,7 +1868,7 @@ function renderAuth() {
   if (S.screen === 'welcome') {
     app.innerHTML = `<div class="welcome"><div style="margin-top:20px">${LOGO(190)}</div>
       <div class="feat feat5">${[['Alert', '#e8352b', IC.alert(26)], ['Chat', '#2fc23a', IC.chat(26) + '<em class="mcp">' + IC.phone(12) + '</em>'], ['Info', '#e8b923', IC.info(26)], ['Mail', '#1f86e0', IC.mail(26)], ['Web', '#e0249a', IC.globe(26)]].map(([l, c, i]) => `<span><div class="fi" style="color:${c}">${i}</div><i style="color:${c}">${l}</i></span>`).join('')}</div>
-      <p style="text-align:center;color:#666;margin:0">Conecta tus objetos con quien los encuentre, sin dar tu teléfono.</p>
+      <p style="text-align:center;color:#666;margin:0"><b>Comunicación sin números de teléfono.</b><br>Empieza siendo anónima y sigue así si tú quieres… o se convierte en un chat normal.</p>
       <div class="privbox" style="margin:14px auto 0;max-width:320px;background:#f2f8f2;border:1px solid #cfe6cf;border-radius:14px;padding:12px 14px;font-size:14px;color:#333;line-height:1.45">
         <div style="font-weight:700;margin-bottom:6px">🔒 Tu número nunca sale de tu bolsillo</div>
         <div>✓ No te pedimos el teléfono</div><div>✓ Quien te escribe no ve tu número ni tu email</div><div>✓ Apaga o borra un código cuando quieras</div>

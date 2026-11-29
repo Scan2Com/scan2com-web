@@ -3877,7 +3877,7 @@ function foreignQR(t, onClose) {
 async function claim(id) {
   if (!id) return; S.err = '';
   const { data, error } = await sb.rpc('claim_pack', { p_pack: id.toUpperCase() });
-  if (error || !data?.ok) { S.err = { not_found: 'Ese pack no existe.', already_claimed: 'Ese pack ya está vinculado a otra cuenta.' }[data?.error] || 'No se ha podido vincular.'; return render(); }
+  if (error || !data?.ok) { S.err = { not_found: 'Ese pack no existe.', already_claimed: 'Ese pack ya está vinculado a otra cuenta.', too_many: 'Demasiados intentos. Prueba dentro de una hora.' }[data?.error] || 'No se ha podido vincular.'; return render(); }
   await loadAll(); toast(`✅ Pack vinculado: ${data.codes} código${data.codes === 1 ? '' : 's'}`);
   const fresh = S.codes.filter(c => c.pack_id === id.toUpperCase());
   S.view = fresh.length === 1 ? { t: 'edit', id: fresh[0].id } : null; S.tab = 'codes'; render();

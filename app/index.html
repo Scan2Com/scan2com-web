@@ -1715,6 +1715,9 @@ setInterval(async () => { if (document.hidden) return; const vw = S.view; if (vw
   const up = S.reads?.[ch.id]?.visitor_upto || 0, ids = (S.msgs[ch.id] || []).filter(m => !m.from_visitor && !m.read_at && m.id > up && Date.now() - new Date(m.created_at) < 180000).map(m => m.id); if (!ids.length) return;
   try { const { data } = await sb.from('messages').select('id,read_at,played_pct,played_at').in('id', ids); let ch2 = false;
     (data || []).forEach(r => { const x = S.msgs[ch.id].find(y => y.id === r.id); if (x && (r.read_at !== x.read_at || r.played_pct !== x.played_pct)) { Object.assign(x, r); ch2 = true; } });
+    // «entregado» también de reserva: tras perder la cobertura, el tiempo real tarda en volver y el boomerang se quedaba azul mucho rato
+    if (ids.some(i => i > (S.dlv[ch.id] || 0))) { const [a, b] = await Promise.all([sb.from('msg_delivered').select('who,upto').eq('chat_id', ch.id), sb.from('msg_sync').select('who,upto').eq('chat_id', ch.id)]);
+      [...(a.data || []), ...(b.data || [])].forEach(r => { if (r.who !== S.user?.id && dlvSet(ch.id, +r.upto)) ch2 = true; }); }
     if (ch2) { saveHist(); if (S.view?.t === 'chat' && S.view.id === ch.id) render(true); } } catch (e) {} }, 4000);
 S.bmPos = {}; S.vread = {}; S.bmBusy = {};
 // tocar "enviar" no debe quitar el foco del cuadro de texto (si no, el teclado se cierra)

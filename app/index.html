@@ -2417,8 +2417,17 @@ async function renderEdit() {
     ${locked ? '<div class="hint" style="margin:2px 0 8px">Este código viene de una pegatina impresa.</div>' : ''}<div class="dsg">${designsFor(c).map(([k, t]) => `<button type="button" data-dsg="${k}" class="${designOf(c) === k ? 'on' : ''}">${FRAME()}<canvas></canvas>${t}</button>`).join('')}</div>
     <div id="ccol" style="display:${isCar(c) ? 'flex' : 'none'};flex-wrap:wrap;gap:8px;margin:6px 0 4px;align-items:center"><span style="font-size:13px;color:#666;width:100%">Color de la pegatina</span>${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-ccol="${k}" title="${t}" aria-label="${t}" style="width:34px;height:34px;border-radius:50%;background:${h};border:3px solid ${carColor(c)[0] === k ? '#2fc23a' : '#fff'};box-shadow:0 0 0 1px #ccc;cursor:pointer"></button>`).join('')}
       <label style="width:100%;margin-top:6px">Texto de la pegatina <span style="font-weight:400;color:#888">(donde pone «Alert»)</span></label><input id="ctxt" value="${esc(carText(c))}" maxlength="30" placeholder="Alert" style="width:100%"><div class="hint" id="ctxh" style="width:100%;margin:2px 0 0">Vertical: unas 8 letras (la letra se hace más pequeña). Horizontal: la pegatina se alarga hacia la derecha.</div></div>
-    </details><details class="blk" ${isCarCode(c) || isNew ? 'open' : ''}><summary>COCHE <em>${isCarCode(c) ? '🚗 Sí' : 'No'}</em></summary>
-    <label class="chk"><input type="checkbox" id="cc" ${isCarCode(c) ? 'checked' : ''}> <span style="flex:1">🚗 Es el código de un coche <span style="font-size:13px;color:#888">· sale el cochecito en tu lista y en la web de quien lo escanea</span></span></label>
+    </details><details class="blk" open><summary><span class="req">MEDIOS DE COMUNICACIÓN</span></summary><div class="hint">Elige al menos uno.</div>
+    <label class="chk"><input type="checkbox" id="c0" ${c.ch_info ? 'checked' : ''}> <span style="color:#e8b923">${IC.info(20)}</span> Info <span style="color:#999;font-size:13px">· un texto para quien escanee</span></label>
+    <div id="ibox" class="sub" style="display:${c.ch_info ? 'block' : 'none'};margin-left:30px"><div class="hint" style="font-weight:600;color:#555;margin-top:2px">Lo que ve quien escanea</div>
+      <label>Nombre público</label><input id="f2" value="${esc(c.public_name)}" placeholder="Ej. Mi coche" maxlength="60">
+      <label>Información pública</label><textarea id="f3" rows="3" placeholder="Ej. Si mi coche molesta, avísame con Alert. ¡Gracias!" maxlength="1000">${esc(c.public_desc)}</textarea>
+      <div class="hint">Es lo primero que verá quien escanee el código.</div></div>
+    <label class="chk"><input type="checkbox" id="c1" ${c.ch_mail ? 'checked' : ''}> <span style="color:#1f86e0">${IC.mail(20)}</span> Mail</label>
+    <label class="chk"><input type="checkbox" id="c2" ${c.ch_alert || c.bt_auto ? 'checked' : ''} ${c.bt_auto ? 'disabled' : ''}> <span style="color:#e8352b">${IC.alert(20)}</span> Alert <span id="c2a" style="font-size:13px;color:#888;display:${c.bt_auto ? 'inline' : 'none'}">(siempre activo: coche)</span></label>
+    <label class="chk sub"><input type="checkbox" id="c5" ${c.auto_alert ? 'checked' : ''}> Sonar en cuanto quien escanea abre la web</label>
+    <div id="carw" style="display:${c.ch_alert || c.bt_auto ? 'block' : 'none'}">
+    <label class="chk sub"><input type="checkbox" id="cc" ${isCarCode(c) ? 'checked' : ''}> <span style="flex:1">🚗 Código de coche <span style="font-size:13px;color:#888">· sale el cochecito en tu lista y en la web de quien lo escanea</span></span></label>
     <div id="carbox" class="sub" style="display:${isCarCode(c) ? 'block' : 'none'};margin-left:30px">
       <div style="font-size:13px;color:#666;margin:4px 0 6px">Color del coche</div><div style="display:flex;flex-wrap:wrap;gap:8px">${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-ccol="${k}" title="${t}" aria-label="${t}" style="width:30px;height:30px;border-radius:50%;background:${h};border:3px solid ${carColor(c)[0] === k ? '#2fc23a' : '#fff'};box-shadow:0 0 0 1px #ccc;cursor:pointer"></button>`).join('')}</div>
       <div class="hint">Es el mismo color que el de la pegatina de coche, si eliges ese diseño.</div>
@@ -2432,15 +2441,7 @@ async function renderEdit() {
       : '<div class="hint" style="margin-left:30px">Disponible en la app Android.</div>'}
     </div>
     </div>
-    </details><details class="blk" open><summary><span class="req">MEDIOS DE COMUNICACIÓN</span></summary><div class="hint">Elige al menos uno.</div>
-    <label class="chk"><input type="checkbox" id="c0" ${c.ch_info ? 'checked' : ''}> <span style="color:#e8b923">${IC.info(20)}</span> Info <span style="color:#999;font-size:13px">· un texto para quien escanee</span></label>
-    <div id="ibox" class="sub" style="display:${c.ch_info ? 'block' : 'none'};margin-left:30px"><div class="hint" style="font-weight:600;color:#555;margin-top:2px">Lo que ve quien escanea</div>
-      <label>Nombre público</label><input id="f2" value="${esc(c.public_name)}" placeholder="Ej. Mi coche" maxlength="60">
-      <label>Información pública</label><textarea id="f3" rows="3" placeholder="Ej. Si mi coche molesta, avísame con Alert. ¡Gracias!" maxlength="1000">${esc(c.public_desc)}</textarea>
-      <div class="hint">Es lo primero que verá quien escanee el código.</div></div>
-    <label class="chk"><input type="checkbox" id="c1" ${c.ch_mail ? 'checked' : ''}> <span style="color:#1f86e0">${IC.mail(20)}</span> Mail</label>
-    <label class="chk"><input type="checkbox" id="c2" ${c.ch_alert || c.bt_auto ? 'checked' : ''} ${c.bt_auto ? 'disabled' : ''}> <span style="color:#e8352b">${IC.alert(20)}</span> Alert <span id="c2a" style="font-size:13px;color:#888;display:${c.bt_auto ? 'inline' : 'none'}">(siempre activo: coche)</span></label>
-    <label class="chk sub"><input type="checkbox" id="c5" ${c.auto_alert ? 'checked' : ''}> Sonar en cuanto quien escanea abre la web</label>
+    </div>
     <label class="chk"><input type="checkbox" id="c3" ${c.ch_chat || c.ch_call ? 'checked' : ''}> <span style="color:#2fc23a">${IC.chat(20)}</span> Chat</label>
     <label class="chk sub"><input type="checkbox" id="c6" ${c.group_chat ? 'checked' : ''}> <span style="flex:1">Chat de grupo <span style="font-size:13px;color:#888">· todos los que escaneen entran en el mismo chat, cada uno con un alias al azar (Zorro azul…) que puede revelar</span></span></label>
     <div id="chbox" style="display:${c.ch_chat || c.ch_call ? 'block' : 'none'}"><label class="chk sub"><input type="checkbox" id="c4" ${c.ch_call ? 'checked' : ''}> <span style="color:#2fc23a">${IC.phone(18)}</span> Con llamadas <span style="font-size:13px;color:#888">· también te pueden llamar</span></label>
@@ -2503,7 +2504,7 @@ async function renderEdit() {
   // Alert «siempre activo» depende de marcar el código como coche (Activar al bajar del coche), no del diseño de la pegatina
   // el coche es una casilla propia (no depende del diseño de la pegatina); dentro, «Activar al bajar del coche», que deja Alert siempre activo
   const updBt = () => { const isc = !!$('#cc')?.checked; if (!isc && $('#c8')?.checked) { $('#c8').checked = false; if ($('#btcfg')) $('#btcfg').style.display = 'none'; }
-    const car = !!$('#c8')?.checked, a = $('#c2'); if (a) { if (car) a.checked = true; a.disabled = car; } if ($('#c2a')) $('#c2a').style.display = car ? 'inline' : 'none'; if ($('#carbox')) $('#carbox').style.display = isc ? 'block' : 'none'; };
+    const car = !!$('#c8')?.checked, a = $('#c2'); if (a) { if (car) a.checked = true; a.disabled = car; } if ($('#c2a')) $('#c2a').style.display = car ? 'inline' : 'none'; if ($('#carbox')) $('#carbox').style.display = isc ? 'block' : 'none'; if ($('#carw')) $('#carw').style.display = a?.checked ? 'block' : 'none'; };
   if ($('#cc')) $('#cc').addEventListener('change', updBt);
   if ($('#c2')) $('#c2').addEventListener('change', updBt);
   if (NATIVE && $('#c8')) {
@@ -2544,7 +2545,7 @@ async function renderEdit() {
     if ($('#c4').checked && $('#cmT').checked && !$('#f4').value.trim()) { $('#f4').classList.add('bad'); miss.push('el teléfono (has activado Llamada)'); }
     if (miss.length) app.querySelectorAll('details.blk').forEach(d => { if (d.querySelector('.bad')) d.open = true; });
     if (miss.length) { const e = app.querySelector('.err') || Object.assign(document.createElement('div'), { className: 'err' }); e.textContent = 'Falta ' + miss.join(', ') + '.'; $('#sv').before(e); (app.querySelector('.bad') || $('#sv')).scrollIntoView({ block: 'center' }); return; }
-    const style = { ...(c.style || {}), design: selDsg, car: !!$('#cc')?.checked, car_color: selCol, car_text: selTxt === 'Alert' ? undefined : selTxt, hide_trace: !!$('#ht')?.checked }; if (c.style?.car || c.style?.car_code) style.car_code = true;
+    const style = { ...(c.style || {}), design: selDsg, car: !!$('#cc')?.checked && !!$('#c2')?.checked, car_color: selCol, car_text: selTxt === 'Alert' ? undefined : selTxt, hide_trace: !!$('#ht')?.checked }; if (c.style?.car || c.style?.car_code) style.car_code = true;
     if (locked && unlocked) style.print_override = true;  // confirmado: el diseño de la pegatina impresa se puede cambiar
     const row = { type: selType, style, name, private_info: $('#f5').value.trim() || null, public_name: pub || null, public_desc: $('#f3').value.trim() || null,
       ch_info: $('#c0').checked, ch_mail: $('#c1').checked, ch_alert: $('#c2').checked, auto_alert: $('#c5').checked, ch_chat: $('#c3').checked, group_chat: $('#c6').checked, ch_call: $('#c3').checked && $('#c4').checked, call_app: !$('#cmT').checked, ch_redirect: $('#c7').checked, redirect_url: urlOk ? url : null, phone: $('#f4').value.trim() || null };

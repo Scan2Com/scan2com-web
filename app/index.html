@@ -3556,8 +3556,9 @@ async function renderVChat() {
   clearInterval(vPoll); let vTick = 0; vPoll = setInterval(() => { if (S.view?.t !== 'vchat' || S.view.id !== v.id || document.hidden) return; vTick++; if (!V2.typOk || vTick % 5 === 0) vFetch(v); }, 3000);   // con el aviso en tiempo real conectado: de reserva cada 15 s
 }
 async function vFetch(v, bg) {
-  S.vmsgs ||= {}; const l = S.vmsgs[v.id] ||= [];
+  S.vmsgs ||= {}; let l = S.vmsgs[v.id] ||= [];
   const { data } = await sb.rpc('visitor_messages', { p_chat: v.id, p_token: v.token, p_after: l.at(-1)?.id || 0, p_seen: !bg && !document.hidden });
+  l = S.vmsgs[v.id] ||= l;   // mientras esperaba, la copia local pudo recargarse (al volver la cobertura): se añade a la lista actual, no a la vieja (antes el mensaje salía en la lista de chats pero no dentro del chat)
   if (!data?.ok) { if (data?.error === 'blocked' && v.alive) { v.alive = false; render(true); } return; }
   if (data.group) { v.group = true; if (!bg && !document.hidden) gSeen(v.id, Math.max(l.at(-1)?.id || 0, ...(data.messages || []).map(x => x.id)), v.token); setTimeout(() => gProgress(v.id, v.token), 300); }
   if (data.group) { const k = JSON.stringify([data.members, data.me, data.round_from, data.owner_alias, data.owner_name, data.names_fixed, data.shake_votes, data.shake_mine, data.owner_mod, data.owner_muted]); if (k !== v.gk) { const old = v.gm; v.gk = k; v.gm = data.members || {}; v.me = data.me; v.on = data.owner_name || null; v.fixed = !!data.names_fixed; v.om = +data.owner_mod || 0; v.omu = data.owner_muted || null; v.sv = +data.shake_votes || 0; v.sn = +data.shake_needed || 0; v.sm = !!data.shake_mine;

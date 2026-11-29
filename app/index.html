@@ -92,6 +92,8 @@ label{font-size:13px;color:var(--mut)}
 .sheet{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:rgba(0,0,0,.55)}
 .quota{font-size:13px;color:#777;line-height:1.45}.quota.full{color:#e8352b;background:rgba(232,53,43,.08);border:1px solid rgba(232,53,43,.35);border-radius:12px;padding:10px 12px}
 [data-ccol],[data-cpaint]{position:relative}.swon{outline:3px solid #2fc23a;outline-offset:3px}.swon::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+.vipt{display:inline-block;margin:0 4px;padding:1px 8px;border-radius:10px;background:linear-gradient(135deg,#f6d365,#e8b923);color:#3a2c00;font-size:12px;font-weight:800;vertical-align:1px}
+.vipq{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:10.5px;padding:1px 6px;z-index:2;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35)}
 .qbox{border:1px solid rgba(128,128,128,.25);border-radius:16px;padding:14px 14px 12px;margin:12px 0 18px}.qbox .qn{display:flex;align-items:baseline;gap:8px}.qbox .qn b{font-size:40px;line-height:1;color:#2fc23a;font-family:Inter,sans-serif}.qbox.full .qn b{color:#e8352b}.qbox .qn span{font-size:16px;font-weight:600}
 .qbox .qbar{height:8px;border-radius:4px;background:rgba(128,128,128,.2);margin:10px 0 6px;overflow:hidden}.qbox .qbar i{display:block;height:100%;background:#2fc23a;border-radius:4px}.qbox.full .qbar i{background:#e8352b}.qbox .qs{font-size:13px;color:#888}
 .stickpad{height:150px}.stickbar{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:var(--appw,none);margin:0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#f7f7f7;box-shadow:0 -6px 14px -8px rgba(0,0,0,.25)}html.dark .stickbar{background:#121212}
@@ -2038,7 +2040,7 @@ function renderHome() {
     // solo iconos con el color de su medio (mantener pulsado o pasar el ratón = nombre)
     const medios = c => [(c.ch_alert || c.auto_alert) && ['Alert', '#e8352b', IC.alert(16)], (c.ch_chat || c.ch_call) && [c.ch_call ? 'Chat y llamadas' : 'Chat', '#2fc23a', IC.chat(16) + (c.ch_call ? '<em class="mcp">' + IC.phone(10) + '</em>' : '')], c.ch_mail && ['Mail', '#1f86e0', IC.mail(16)], c.ch_info && ['Info', '#e8b923', IC.info(16)], c.ch_redirect && ['Web', '#e0249a', IC.globe(16)]].filter(Boolean);
     body = codes.length ? codes.map(c => `<div class="item ${c.is_on ? '' : 'off'}${S.starterIn?.[c.id] != null && Date.now() - S.starterAt < 8000 ? ' cin" style="animation-delay:' + (S.starterIn[c.id] * .55 - (Date.now() - S.starterAt) / 1000).toFixed(2) + 's' : ''}" data-code="${c.id}">
-        <div class="qrt" data-qr="${c.id}" title="Ver código">${FRAME(codeCols(c))}<div class="q">${qrMini(c)}</div></div>
+        <div class="qrt" data-qr="${c.id}" title="Ver código">${FRAME(codeCols(c))}<div class="q">${qrMini(c)}</div>${c.vip ? '<b class="vipt vipq">VIP</b>' : ''}</div>
         <div class="grow" style="min-width:0"><div class="t">${carBadge(c)}${esc(c.name || c.public_name || 'Sin nombre')}</div>${c.private_info || c.owner_id !== S.user.id ? `<div class="s">${esc(c.private_info || '')}${c.owner_id !== S.user.id ? ' · compartido contigo' : ''}</div>` : ''}<div class="chips mic">${medios(c).map(([x, col, ic]) => `<span class="mi${c.is_on && !(c.ch_redirect && c.redirect_url && x !== 'Web') ? '' : ' moff'}" style="--mc:${col}" title="${x}" data-mt="${x}">${ic}</span>`).join('') || '<span>Sin medios</span>'}</div>${c.ch_redirect && c.redirect_url ? '<div style="font-size:10.5px;color:#e0249a;margin-top:2px">Redirección: congela los demás medios</div>' : ''}</div>
         ${c.owner_id === S.user.id ? `<button class="ib set2" data-edit="${c.id}" title="Ajustes">${IC.sliders(22)}</button>` : ''}<button class="sw2 ${c.is_on ? '' : 'off'}${c.schedule ? ' sch' : ''}" data-pw="${c.id}" title="${c.schedule ? 'Controlado por horario' : 'Encender / apagar'}"></button></div>`).join('')
       : `<div class="empty">Aún no tienes códigos.<br>Pulsa <b>+</b> para crear uno o para vincular un pack de pegatinas.</div>`;
@@ -2519,7 +2521,7 @@ async function renderEdit() {
     </details>
     ${S.err ? `<div class="err">${esc(S.err)}</div>` : ''}
     <div class="stickpad"></div><div class="stickbar"><button class="btn" id="sv" ${S.busy ? 'disabled' : ''}>Guardar</button>
-    ${isNew ? '' : `<button class="btn light" style="margin-top:8px;color:var(--red)" id="del">Borrar código</button>`}</div></div>`;
+    ${isNew ? '' : `<button class="btn light" style="margin-top:8px;color:var(--red)" id="del">${c.vip ? '<b class="vipt">VIP</b> Borrar código <b class="vipt">VIP</b>' : 'Borrar código'}</button>`}</div></div>`;
   $('#bk').onclick = () => { S.err = ''; S.view = null; render(); };
   let selType = c.type || 'link', selDsg = designOf(c), selCol = carColor(c)[0], selPaint = carPaint(c)[0], unlocked = !locked;
   // pegatina impresa: antes de cambiar el diseño o el color, preguntar (el código puede reutilizarse si la pegatina se rompe)
@@ -2828,7 +2830,17 @@ function bmHelp() {
 // tocar un boomerang en el chat abre su ayuda
 document.addEventListener('click', e => { const b = e.target.closest?.('.msgs .bm'); if (b && !b.closest('[data-ob]')) { e.stopPropagation(); e.preventDefault(); bmHelp(); } }, true);
 // borrar un código: se enseñan los chats que se crearon con él y se elige qué pasa con ellos (conservar, bloquear, borrar o uno a uno). Luis 29-11-2026
-function codeDelete(c) {
+// código VIP: primero un aviso aparte (su dirección es única y, una vez borrado, no se puede volver a usar)
+function codeDelete(c, sure) {
+  if (c.vip && !sure) {
+    $('#overlay').innerHTML = `<div class="sheet keep" id="cdv"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));text-align:center" onclick="event.stopPropagation()">
+      <div style="font-size:40px">⚠️</div><div style="font-size:19px;font-weight:800;margin:4px 0 8px">Cuidado: este es un código <b class="vipt">VIP</b></div>
+      <div style="font-size:14.5px;color:#555;line-height:1.45">Su dirección <b>${esc(SITE.replace('https://', ''))}/s/${esc(c.style?.vip_id || c.id)}</b> es única y puede estar impresa en pegatinas. Si lo borras, esa dirección dejará de funcionar para siempre y no se podrá volver a usar.</div>
+      <button class="btn" id="cdvy" style="margin-top:16px;background:var(--red)">Sí, quiero borrarlo</button><button class="btn light" id="cdvn" style="margin-top:8px">Cancelar</button></div></div>`;
+    $('#cdv').onclick = $('#cdvn').onclick = () => { $('#overlay').innerHTML = ''; };
+    $('#cdvy').onclick = () => codeDelete(c, true);
+    return;
+  }
   const chats = (S.chats || []).filter(x => x.code_id === c.id), ST = { a: ['Abierto', '#2e8b3a', 'rgba(47,194,58,.14)'], b: ['Bloqueado', '#c27c0e', 'rgba(232,185,35,.18)'], d: ['Borrado', '#e8352b', 'rgba(232,53,43,.12)'] };
   const nm = esc(c.name || c.public_name || 'este código'); let mode = 'a'; const st = Object.fromEntries(chats.map(x => [x.id, x.blocked ? 'b' : 'a']));
   const OPS = [['a', 'Conservar los chats', 'Siguen abiertos: se puede seguir escribiendo.'], ['b', 'Bloquear los chats', 'Nadie podrá escribir. Puedes desbloquearlos desde ⋮.'], ['d', 'Borrar los chats', 'Desaparecen de tu lista y nadie podrá escribir. No se puede deshacer.'], ['one', 'Elegir chat por chat', 'Toca la etiqueta de cada chat para cambiarla.']];
@@ -2900,9 +2912,9 @@ function renderQR() {
   const chans = [c.ch_info && MCOL.info + IC.info(14) + ' Info', c.ch_mail && MCOL.mail + IC.mail(14) + ' Mail', c.ch_alert && MCOL.alert + (IC.alert(14) + ' Alert' + (c.bt_auto ? ' (siempre activo)' : '') + (c.auto_alert ? ' (al abrir)' : '')), (c.ch_chat || c.ch_call) && MCOL.chat + IC.chat(14) + (c.ch_call ? ' Chat y ' + IC.phone(14) + ' llamadas' : ' Chat'), c.ch_redirect && c.redirect_url && MCOL.web + IC.globe(14) + ' Redirige a ' + esc(c.redirect_url.replace(/^https?:\/\//, ''))].filter(Boolean).map(x => x.split('|'));
   const nChats = S.chats.filter(x => x.code_id === c.id).length;
   app.innerHTML = `<div class="bar" style="justify-content:space-around"><button class="ib qrbar-ib" id="sh" title="Compartir">${IC.shareL(24)}</button><button class="ib qrbar-ib" id="dl" title="Guardar imagen">${IC.saveL(24)}</button>${own ? `<button class="ib qrbar-ib" id="ed" title="Ajustes del código">${IC.sliders(24)}</button>` : ''}<button class="ib pdfb" id="pdf" title="PDF para imprimir (4 pegatinas, tamaño real)">${IC.pdf(22)}PDF</button></div>
-    <div class="namebar"><div style="font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#9aa0a6;margin-bottom:6px">INFORMACIÓN PRIVADA <span style="font-weight:500;letter-spacing:0">(solo lo ves tú)</span></div><div style="font-size:14px;font-weight:400;line-height:1.6;white-space:normal"><div><span style="color:var(--v2sub,#888)">Nombre:</span> <b>${esc(c.name || '—')}</b></div><div><span style="color:var(--v2sub,#888)">Descripción:</span> ${esc(c.private_info || '—')}</div></div></div>
+    <div class="namebar"><div style="font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#9aa0a6;margin-bottom:6px">INFORMACIÓN PRIVADA <span style="font-weight:500;letter-spacing:0">(solo lo ves tú)</span>${c.vip ? ' <b class="vipt" style="letter-spacing:0">VIP</b>' : ''}</div><div style="font-size:14px;font-weight:400;line-height:1.6;white-space:normal"><div><span style="color:var(--v2sub,#888)">Nombre:</span> <b>${esc(c.name || '—')}</b></div><div><span style="color:var(--v2sub,#888)">Descripción:</span> ${esc(c.private_info || '—')}</div></div></div>
 
-    <div class="body"><div class="qrbox"><div class="qrfr" id="qrfr">${FRAME(codeCols(c))}<canvas id="cv"></canvas>${c.is_on ? '<span class="qlas"></span>' : ''}</div><div class="link">${url}</div>
+    <div class="body"><div class="qrbox"><div class="qrfr" id="qrfr">${FRAME(codeCols(c))}<canvas id="cv"></canvas>${c.is_on ? '<span class="qlas"></span>' : ''}</div><div class="link">${c.vip ? `${SITE}/s/<b class="vipt">VIP</b>${esc(c.style?.vip_id || c.id)}` : url}</div>
       ${c.is_on ? '' : '<div style="margin-top:6px;font-size:14px;font-weight:600;color:#e8352b">Código apagado: nadie nuevo puede entrar</div>'}</div>
       <div class="pad" style="padding-top:4px">
         ${own && c.bt_auto && !c.bt_addr ? `<button class="btn" id="btset" style="margin-bottom:10px;background:#e8352b">${IC.lock(20)}${NATIVE ? 'Elige el Bluetooth de tu coche' : 'Instala la app Android para activarlo al bajar del coche'}</button>` : ''}

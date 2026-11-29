@@ -93,6 +93,8 @@ def scan2(img):
     return Image.fromarray(a.clip(0, 255).astype('uint8'), 'RGBA')
 
 def sticker_base():
+    # ya hecha y retocada a mano (QR de la diana = código VIP SCAN2COM, sin puntos blancos): no se vuelve a generar
+    if os.path.exists(os.path.join(_webimg, 'pegatina_coche.png')): return
     from PIL import ImageDraw, ImageFilter, ImageChops
     src = None   # la plantilla de pegatinas de coche: PNG apaisado de unos 2480 x 1181
     for f in sorted(os.listdir(HERE)):
@@ -211,6 +213,7 @@ def plantilla(src, logo, outdir, Z=2):
 
 # 2d) hoja de pegatinas de coche para imprimir (PDF desde la app): 210 x 100 mm, 4 pegatinas
 def plantilla_coche():
+    if os.path.exists(os.path.join(_webimg, 'plantilla_coche.png')): return   # ya hecha y retocada (ver sticker_base)
     src = None
     for f in sorted(os.listdir(HERE)):
         if f.lower().endswith('.png'):

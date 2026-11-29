@@ -1686,7 +1686,7 @@ function bmFly(el, from, to, id, off = 0) {
   if (id) { (S.bmTrip ||= {})[id] = { from, to, t0: Date.now() - off }; el._trip = S.bmTrip[id]; }
   const i = el.querySelector('i'), T = q => ({ home: 0, mid: .5, left: 1 })[q] ?? 1 - (+el.dataset.pct || 0) / 100; el.style.setProperty('--dir', T(to) >= T(from) ? 1 : -1);   // el emoji mira hacia donde va
   const spun = from === 'left' && i ? parseFloat(getComputedStyle(i).rotate) || 0 : 0;
-  bmPlace(el, from); if (spun) i.style.rotate = spun + 'deg'; el.classList.add('fly'); if (spun) { void i.offsetWidth; i.style.transition = 'transform 1.1s cubic-bezier(.5,.05,.3,1), rotate 1.1s cubic-bezier(.5,.05,.3,1)'; i.style.rotate = (-360 * Math.ceil(-spun / 360 + .01)) + 'deg'; }
+  bmPlace(el, from); if (spun) i.style.rotate = spun + 'deg'; el.classList.add('fly', 'now'); void el.offsetWidth; el.classList.remove('now');   // desde casa el boomerang estaba oculto (tic): se muestra antes de salir para que gire todo el camino if (spun) { void i.offsetWidth; i.style.transition = 'transform 1.1s cubic-bezier(.5,.05,.3,1), rotate 1.1s cubic-bezier(.5,.05,.3,1)'; i.style.rotate = (-360 * Math.ceil(-spun / 360 + .01)) + 'deg'; }
   if (off > 0) { el.style.transitionDelay = i.style.transitionDelay = -off + 'ms'; }
   el.classList.remove(from); el.classList.add(to);
   setTimeout(() => { el.classList.remove('fly'); el.style.transitionDelay = i.style.transitionDelay = ''; if (to === 'home' && off < 1000) { el.classList.add('arr'); setTimeout(() => el.classList.remove('arr'), 600); } if (to === 'left' && off < 1000) bmFlash(el); if (i) { i.style.rotate = ''; i.style.transition = ''; } }, Math.max(0, 1150 - off));

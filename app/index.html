@@ -2452,8 +2452,7 @@ async function renderEdit() {
     <div id="carw" style="display:${c.ch_alert || c.bt_auto ? 'block' : 'none'}">
     <label class="chk sub"><input type="checkbox" id="cc" ${isCarCode(c) ? 'checked' : ''}> <span style="flex:1">🚗 Código de coche <span style="font-size:13px;color:#888">· sale el cochecito en tu lista y en la web de quien lo escanea</span></span></label>
     <div id="carbox" style="display:${isCarCode(c) ? 'block' : 'none'};margin:2px 0 6px 76px;padding-left:12px;border-left:2px solid rgba(128,128,128,.35)">
-      <div style="font-size:13px;color:#666;margin:4px 0 6px">Color del coche</div><div style="display:flex;flex-wrap:wrap;gap:8px">${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-ccol="${k}" title="${t}" aria-label="${t}" style="width:30px;height:30px;border-radius:50%;background:${h};border:3px solid ${carColor(c)[0] === k ? '#2fc23a' : '#fff'};box-shadow:0 0 0 1px #ccc;cursor:pointer"></button>`).join('')}</div>
-      <div class="hint">Es el mismo color que el de la pegatina de coche, si eliges ese diseño.</div>
+      <div style="font-size:13px;color:#666;margin:4px 0 6px">Color del coche <span style="color:#999">(el cochecito de tu lista y de la web)</span></div><div style="display:flex;flex-wrap:wrap;gap:8px">${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-cpaint="${k}" title="${t}" aria-label="${t}" style="width:30px;height:30px;border-radius:50%;background:${h};border:3px solid ${carPaint(c)[0] === k ? '#2fc23a' : '#fff'};box-shadow:0 0 0 1px #ccc;cursor:pointer"></button>`).join('')}</div>
     <div id="btbox" style="margin-top:4px">
       <label class="chk" style="margin-left:0"><input type="checkbox" id="c8" ${c.bt_auto ? 'checked' : ''} ${NATIVE ? '' : 'disabled'}> <span style="color:#555">${IC.lock(16)}</span> Activar al bajar del coche</label>
       ${NATIVE ? `<div id="btcfg" style="display:${c.bt_auto ? 'block' : 'none'};margin-left:30px">
@@ -2495,7 +2494,7 @@ async function renderEdit() {
     <div class="stickpad"></div><div class="stickbar"><button class="btn" id="sv" ${S.busy ? 'disabled' : ''}>Guardar</button>
     ${isNew ? '' : `<button class="btn light" style="margin-top:8px;color:var(--red)" id="del">Borrar código</button>`}</div></div>`;
   $('#bk').onclick = () => { S.err = ''; S.view = null; render(); };
-  let selType = c.type || 'link', selDsg = designOf(c), selCol = carColor(c)[0], unlocked = !locked;
+  let selType = c.type || 'link', selDsg = designOf(c), selCol = carColor(c)[0], selPaint = carPaint(c)[0], unlocked = !locked;
   // pegatina impresa: antes de cambiar el diseño o el color, preguntar (el código puede reutilizarse si la pegatina se rompe)
   const askUnlock = go => {
     if (unlocked) return go();
@@ -2521,6 +2520,7 @@ async function renderEdit() {
     b.onclick = () => { if (b.dataset.dsg === selDsg) return; askUnlock(() => { selDsg = b.dataset.dsg; app.querySelectorAll('[data-dsg]').forEach(x => x.classList.toggle('on', x === b)); $('#ccol').style.display = isCarD(selDsg) ? 'flex' : 'none'; updBt();
       if (selDsg === 'car' && $('#ctxt')) carTextFits(selTxt).then(f => { if (!f.v) { selTxt = 'Alert'; $('#ctxt').value = 'Alert'; $('#ctxh').innerHTML = '<b style="color:#e8352b">Tu texto no cabía en la pegatina vertical: he vuelto a poner «Alert».</b>'; carPrev(); } }); }); };
   });
+  app.querySelectorAll('[data-cpaint]').forEach(b => b.onclick = () => { selPaint = b.dataset.cpaint; app.querySelectorAll('[data-cpaint]').forEach(x => x.style.borderColor = x === b ? '#2fc23a' : '#fff'); });
   app.querySelectorAll('[data-ccol]').forEach(b => b.onclick = () => askUnlock(() => { selCol = b.dataset.ccol; app.querySelectorAll('[data-ccol]').forEach(x => x.style.borderColor = x === b ? '#2fc23a' : '#fff'); carPrev(); }));
   // "Activar al bajar del coche" solo con Alerta y diseño pegatina de coche
   // con la pegatina de coche, Alert queda siempre activo
@@ -2568,7 +2568,7 @@ async function renderEdit() {
     if ($('#c4').checked && $('#cmT').checked && !$('#f4').value.trim()) { $('#f4').classList.add('bad'); miss.push('el teléfono (has activado Llamada)'); }
     if (miss.length) app.querySelectorAll('details.blk').forEach(d => { if (d.querySelector('.bad')) d.open = true; });
     if (miss.length) { const e = app.querySelector('.err') || Object.assign(document.createElement('div'), { className: 'err' }); e.textContent = 'Falta ' + miss.join(', ') + '.'; $('#sv').before(e); (app.querySelector('.bad') || $('#sv')).scrollIntoView({ block: 'center' }); return; }
-    const style = { ...(c.style || {}), design: selDsg, car: !!$('#cc')?.checked && !!$('#c2')?.checked, car_color: selCol, car_text: selTxt === 'Alert' ? undefined : selTxt, hide_trace: !!$('#ht')?.checked }; if (c.style?.car || c.style?.car_code) style.car_code = true;
+    const style = { ...(c.style || {}), design: selDsg, car: !!$('#cc')?.checked && !!$('#c2')?.checked, car_paint: selPaint, car_color: selCol, car_text: selTxt === 'Alert' ? undefined : selTxt, hide_trace: !!$('#ht')?.checked }; if (c.style?.car || c.style?.car_code) style.car_code = true;
     if (locked && unlocked) style.print_override = true;  // confirmado: el diseño de la pegatina impresa se puede cambiar
     const row = { type: selType, style, name, private_info: $('#f5').value.trim() || null, public_name: pub || null, public_desc: $('#f3').value.trim() || null,
       ch_info: $('#c0').checked, ch_mail: $('#c1').checked, ch_alert: $('#c2').checked, auto_alert: $('#c5').checked, ch_chat: $('#c3').checked, group_chat: $('#c6').checked, ch_call: $('#c3').checked && $('#c4').checked, call_app: !$('#cmT').checked, ch_redirect: $('#c7').checked, redirect_url: urlOk ? url : null, phone: $('#f4').value.trim() || null };
@@ -2685,9 +2685,11 @@ const DESIGNS = [['square', 'Clásico'], ['round', 'Redondeado'], ['car', 'Pegat
 const designsFor = c => c?.style?.print?.src ? [['print', 'Pegatina impresa'], ...DESIGNS] : DESIGNS;
 // colores de la pegatina de coche (el rojo es el original de la plantilla)
 const CAR_COLORS = [['rojo', '#fe0000', 'Rojo'], ['naranja', '#ff3300', 'Naranja'], ['amarillo', '#f6df00', 'Amarillo'], ['verde', '#2e9e3a', 'Verde'], ['rosa', '#f0599b', 'Rosa'], ['azul', '#004c98', 'Azul'], ['celeste', '#009cd7', 'Azul claro'], ['gris', '#b4b9bc', 'Gris claro'], ['grafito', '#4a4f53', 'Gris oscuro']];
-const carColor = c => CAR_COLORS.find(k => k[0] === c?.style?.car_color) || CAR_COLORS[0];
+const carColor = c => CAR_COLORS.find(k => k[0] === c?.style?.car_color) || CAR_COLORS[0];   // color de la pegatina
+// color del coche (cochecito de la lista y de la web): independiente de la pegatina; los códigos de antes usan el de su pegatina
+const carPaint = c => CAR_COLORS.find(k => k[0] === (c?.style?.car_paint || c?.style?.car_color)) || CAR_COLORS[0];
 // Mustang pequeño del color de la pegatina a la izquierda del nombre (códigos de coche) + Bluetooth si está vinculado al del coche
-const carBadge = c => isCarCode(c) ? `<span class="mst" style="--cc:${carColor(c)[1]}" title="Código de coche${c.bt_auto && c.bt_addr ? ' · conectado al Bluetooth del coche' : ''}"><img src="/app/img2014/mustang_s.png" alt="">` + '<i></i>' + (c.bt_auto && c.bt_addr ? '<b class="mbt"><svg width="9" height="11" viewBox="0 0 12 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5l7.5 6.5L6 14V2l3.5 3L2 11.5"/></svg></b>' : '') + '</span>' : '';
+const carBadge = c => isCarCode(c) ? `<span class="mst" style="--cc:${carPaint(c)[1]}" title="Código de coche${c.bt_auto && c.bt_addr ? ' · conectado al Bluetooth del coche' : ''}"><img src="/app/img2014/mustang_s.png" alt="">` + '<i></i>' + (c.bt_auto && c.bt_addr ? '<b class="mbt"><svg width="9" height="11" viewBox="0 0 12 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5l7.5 6.5L6 14V2l3.5 3L2 11.5"/></svg></b>' : '') + '</span>' : '';
 // cambia el rojo de la plantilla por otro color, manteniendo el degradado y los bordes suaves
 function tintRed(ctx, w, h, hex) {
   if (!hex || hex === '#fe0000') return;

@@ -1979,8 +1979,8 @@ function renderHome() {
       <div class="grow"><div class="t">${esc(v.name || v.public_name || 'Chat')}${isMuted(v.id) ? ' <span title="Silenciado" style="font-size:13px;opacity:.7">🔕</span>' : ''}${u ? `<span class="badge">${u}</span>` : ''}</div><div class="s">${esc(v.last ? (v.last.mine ? 'Tú: ' : '') + prevBody(v.last.body) : (v.public_name || ''))}</div>${tline(v.name && v.name !== v.public_name && v.name !== 'Chat' ? 'Nombre del chat: puesto por ti' : 'Nombre del chat: el nombre público del código')}</div>
       <div style="text-align:right;font-size:14px;color:#8a8a8a;white-space:nowrap">${ago(v.last?.at || v.created_at)}</div></div>`; };
     const row = c => { const lm = lastMsg(c.id), code = codeOf(c.code_id), u = S.unread[c.id]; return `<div class="item ${chatOff(c) ? 'off' : ''}" data-chat="${c.id}"><div style="flex:none">${avG(v2AvHtml(c.avatar, c.name, 46, c.id, c.blocked), c.is_group)}</div>
-      <div class="grow"><div class="t">${esc(c.name)}${isMuted(c.id) ? ' <span title="Silenciado" style="font-size:13px;opacity:.7">🔕</span>' : ''}${u ? `<span class="badge">${u}</span>` : ''}</div><div class="s">${esc(lm ? (lm.from_visitor ? '' : 'Tú: ') + prevBody(lm.body) : (code?.name || c.code_name || ''))}</div>${tline(/^Chat \d+$/.test(c.name || '') ? 'Nombre del chat: automático' : 'Nombre del chat: puesto por ti')}</div>
-      <div style="text-align:right;font-size:14px;color:#8a8a8a;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><button class="star" data-fav="${c.id}" title="Favorito" style="padding:0">${IC.star(26, S.favs.has(c.id))}</button><div style="white-space:nowrap">${ago(lm?.created_at || c.created_at)}</div></div></div>`; };
+      <div class="grow"><div class="t">${esc(c.name)}${S.favs.has(c.id) ? ' <span title="Favorito" style="color:#e8b923;font-size:15px">★</span>' : ''}${isMuted(c.id) ? ' <span title="Silenciado" style="font-size:13px;opacity:.7">🔕</span>' : ''}${u ? `<span class="badge">${u}</span>` : ''}</div><div class="s">${esc(lm ? (lm.from_visitor ? '' : 'Tú: ') + prevBody(lm.body) : (code?.name || c.code_name || ''))}</div>${tline(/^Chat \d+$/.test(c.name || '') ? 'Nombre del chat: automático' : 'Nombre del chat: puesto por ti')}</div>
+      <div style="text-align:right;font-size:14px;color:#8a8a8a"><div style="white-space:nowrap">${ago(lm?.created_at || c.created_at)}</div></div></div>`; };
     // agrupados por código: los míos con su nombre privado; los escaneados con el nombre público que tenía el código
     // cabecera de grupo: si el código existe, al tocarla se muestra su QR (para compartirlo)
     const grpHead = (name, n, origin, cid) => `<div class="grp"${cid ? ` data-qrc="${esc(cid)}" data-qrn="${esc(name)}" style="cursor:pointer"` : ''}>${LOGO(20)}<div style="min-width:0"><div>${esc(name)}</div>${origin ? `<div style="font-size:12px;font-weight:400;color:#8a8a8a">${origin}${cid ? ' · toca para ver el código' : ''}</div>` : ''}</div><span class="n">${n} chat${n === 1 ? '' : 's'}</span></div>`;
@@ -2460,7 +2460,7 @@ async function renderEdit() {
     if (error || !data?.ok) return toast({ no_user: 'No hay ninguna cuenta de Scan2Com con ese email.', self: 'Ese email es el tuyo.' }[data?.error] || 'No se ha podido transferir.');
     S.codes = S.codes.filter(x => x.id !== c.id); S.view = null; toast('Código transferido.'); render(); };
   if ($('#addm')) $('#addm').onclick = async () => { const em = $('#f6').value.trim(); if (!em) return; const { data } = await sb.rpc('add_member', { p_code: c.id, p_email: em }); if (data?.ok) { toast('Usuario vinculado'); loadMembers(c.id); } else toast(data?.error === 'user_not_found' ? 'Ese email no tiene cuenta en Scan2Com. Pídele que se registre primero.' : 'No se ha podido vincular.'); };
-  if ($('#del')) $('#del').onclick = async () => { if ($('#del').dataset.sure) { await sb.from('codes').delete().eq('id', c.id); S.codes = S.codes.filter(x => x.id !== c.id); S.view = null; toast('Código borrado'); render(); } else { $('#del').dataset.sure = 1; $('#del').textContent = 'Pulsa otra vez para borrar definitivamente'; } };
+  if ($('#del')) $('#del').onclick = () => codeDelete(c);
   bindScreenTour('edit');
   $('#sv').onclick = async () => {
     const name = $('#f1').value.trim(), pub = $('#f2').value.trim(), chans = ['c0', 'c1', 'c2', 'c3', 'c4', 'c7'].some(i => $('#' + i).checked);
@@ -2691,6 +2691,38 @@ function bmHelp() {
 }
 // tocar un boomerang en el chat abre su ayuda
 document.addEventListener('click', e => { const b = e.target.closest?.('.msgs .bm'); if (b) { e.stopPropagation(); e.preventDefault(); bmHelp(); } }, true);
+// borrar un código: se enseñan los chats que se crearon con él y se elige qué pasa con ellos (conservar, bloquear, borrar o uno a uno). Luis 29-11-2026
+function codeDelete(c) {
+  const chats = (S.chats || []).filter(x => x.code_id === c.id), ST = { a: ['Abierto', '#2e8b3a', 'rgba(47,194,58,.14)'], b: ['Bloqueado', '#c27c0e', 'rgba(232,185,35,.18)'], d: ['Borrado', '#e8352b', 'rgba(232,53,43,.12)'] };
+  const nm = esc(c.name || c.public_name || 'este código'); let mode = 'a'; const st = Object.fromEntries(chats.map(x => [x.id, x.blocked ? 'b' : 'a']));
+  const OPS = [['a', 'Conservar los chats', 'Siguen abiertos: se puede seguir escribiendo.'], ['b', 'Bloquear los chats', 'Nadie podrá escribir. Puedes desbloquearlos desde ⋮.'], ['d', 'Borrar los chats', 'Desaparecen de tu lista y nadie podrá escribir. No se puede deshacer.'], ['one', 'Elegir chat por chat', 'Toca la etiqueta de cada chat para cambiarla.']];
+  $('#overlay').innerHTML = `<div class="sheet keep" id="cdl"><div style="background:#fff;color:#222;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
+    <div style="font-size:19px;font-weight:700;text-align:center">Borrar «${nm}»</div>
+    ${chats.length ? `<div style="font-size:14px;color:#555;margin:8px 2px">Con este código se ${chats.length === 1 ? 'ha creado este chat' : 'han creado estos <b>' + chats.length + ' chats</b>'}. Elige qué pasa con ${chats.length === 1 ? 'él' : 'ellos'}:</div><div id="cdlist"></div>
+    <div id="cdops" style="margin-top:12px">${OPS.map(([k, t, d]) => `<label style="display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid #ddd;border-radius:12px;margin-bottom:6px;cursor:pointer"><input type="radio" name="cdo" value="${k}" ${k === 'a' ? 'checked' : ''} style="margin-top:3px;width:auto;accent-color:#1f86e0"><span style="color:#222"><b style="font-size:15px">${t}</b><br><span style="color:#777;font-size:12.5px">${d}</span></span></label>`).join('')}</div>`
+      : `<div style="font-size:14px;color:#555;margin:10px 2px;text-align:center">No hay chats creados con este código.</div>`}
+    <div id="cdw" style="display:none;background:#fdeceb;border:1px solid #f3b2ad;color:#b3261e;border-radius:12px;padding:9px 12px;font-size:13px;margin-top:6px">Cuidado: los chats borrados no se pueden recuperar.</div>
+    <button class="btn" id="cdgo" style="margin-top:12px;background:#e8352b;color:#fff"></button><button class="btn light" id="cdx" style="margin-top:8px">Cancelar</button></div></div>`;
+  const draw = () => { const one = mode === 'one'; if (!one) chats.forEach(x => { st[x.id] = mode; });
+    if ($('#cdlist')) { $('#cdlist').innerHTML = chats.map(x => { const k = st[x.id], v = ST[k]; return `<div style="display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid #f0f0f0">${v2AvHtml(x.avatar, x.name, 34, x.id, x.blocked)}<div style="flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${k === 'd' ? 'text-decoration:line-through;color:#e8352b' : ''}">${esc(x.name || 'Chat')}</div><span data-cd="${x.id}" style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:12px;color:${v[1]};background:${v[2]};${one ? 'cursor:pointer;border:1px dashed ' + v[1] : ''}">${v[0]}${one ? ' ▾' : ''}</span></div>`; }).join('');
+      if (one) $('#cdlist').querySelectorAll('[data-cd]').forEach(b => b.onclick = () => { st[b.dataset.cd] = { a: 'b', b: 'd', d: 'a' }[st[b.dataset.cd]]; draw(); }); }
+    const n = k => chats.filter(x => st[x.id] === k).length, nd = n('d'), nb = n('b'), parts = [];
+    if (nd) parts.push('borrar ' + nd + (nd > 1 ? ' chats' : ' chat')); if (nb) parts.push('bloquear ' + nb);
+    $('#cdw').style.display = nd ? 'block' : 'none'; $('#cdgo').textContent = 'Borrar código' + (parts.length ? ' y ' + parts.join(', ') : ''); };
+  document.querySelectorAll('[name=cdo]').forEach(r => r.onchange = () => { mode = r.value; draw(); }); draw();
+  const close = () => { $('#overlay').innerHTML = ''; }; $('#cdl').onclick = $('#cdx').onclick = close;
+  $('#cdgo').onclick = async () => {
+    const del = chats.filter(x => st[x.id] === 'd').map(x => x.id), blk = chats.filter(x => st[x.id] === 'b' && !x.blocked).map(x => x.id), unb = chats.filter(x => st[x.id] === 'a' && x.blocked).map(x => x.id);
+    busy(true, 'Borrando…'); try {
+      if (blk.length) { const { error } = await sb.from('chats').update({ blocked: true }).in('id', blk); if (error) throw error; }
+      if (unb.length) { const { error } = await sb.from('chats').update({ blocked: false }).in('id', unb); if (error) throw error; }
+      if (del.length) { const { error } = await sb.from('chats').delete().in('id', del); if (error) throw error; }
+      const { error } = await sb.from('codes').delete().eq('id', c.id); if (error) throw error;
+    } catch (e) { busy(false); return toast('No se ha podido borrar. Prueba otra vez.'); } busy(false);
+    S.chats = S.chats.filter(x => !del.includes(x.id)); S.chats.forEach(x => { if (blk.includes(x.id)) x.blocked = true; if (unb.includes(x.id)) x.blocked = false; });
+    S.codes = S.codes.filter(x => x.id !== c.id); close(); S.view = null; toast('Código borrado' + (del.length ? ` y ${del.length} chat${del.length > 1 ? 's' : ''}` : '')); render();
+  };
+}
 async function groupInvite(chatId, token) {
   busy(true); let r = null; try { r = (await sb.rpc('group_invite', { p_chat: chatId, p_token: token || null })).data; } catch (e) {} finally { busy(false); }
   if (!r?.ok) return toast(r?.error === 'playing' ? 'El QR de invitación aparece cuando el grupo deja de ser anónimo.' : 'No se ha podido crear la invitación.');
@@ -3332,8 +3364,8 @@ function renderChat() {
   if (ch.is_group && !document.hidden) { gSeen(ch.id, list.at(-1)?.id); gProgress(ch.id); }
   if (patchMsgs(key, ownerMsgs(ch, list))) return markRead();
   app.innerHTML = `<div class="bar"><button class="back" id="bk" style="color:#aaa">${IC.back(18)}</button><button class="cavb" id="cav" title="Imagen del contacto">${v2AvHtml(ch.avatar, ch.name, 38, ch.id, ch.blocked)}</button><div class="grow" style="min-width:0"><div style="font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="nm">${esc(ch.name)}</div><div style="font-size:12px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ch.note || code?.name || (ch.code_name ? ch.code_name + ' (código borrado)' : ''))}${code?.group_chat ? ' · chat de grupo' : ''}</div></div>
-    ${off || ch.blocked || ch.is_group ? '' : `<button class="ib dark" id="call" title="Llamar">${IC.phone(24)}</button>`}<button class="star" id="fv" title="Favorito">${IC.star(28, fav)}</button><button class="ib dark" id="ren" title="Cambiar nombre">${IC.pencil(26)}</button><button class="ib dark" id="cm" title="Más opciones">${IC.dots(24)}</button></div>
-    ${ch.blocked ? '<div class="notice" style="background:#eee">Has bloqueado a este contacto: no puede escribirte. Desbloquéalo desde ⋮.</div>' : ''}${off ? `<div class="notice">${code ? 'Este código está apagado' : 'El código de este chat se ha borrado'}: el chat está cerrado. Márcalo como favorito ★ para mantenerlo activo.</div>` : ''}
+    ${off || ch.blocked || ch.is_group ? '' : `<button class="ib dark" id="call" title="Llamar">${IC.phone(24)}</button>`}${/^Chat \d+$/.test(ch.name || '') ? `<button class="ib dark" id="ren" title="Cambiar nombre">${IC.pencil(26)}</button>` : ''}<button class="ib dark" id="cm" title="Más opciones">${IC.dots(24)}</button></div>
+    ${ch.blocked ? '<div class="notice" style="background:#eee">Has bloqueado a este contacto: no puede escribirte. Desbloquéalo desde ⋮.</div>' : ''}${off ? `<div class="notice">${code ? 'Este código está apagado' : 'El código de este chat se ha borrado'}: el chat sigue abierto.</div>` : ''}
     ${screenTour('chat')}${pcHint()}<div class="body scrollme" id="cb" style="padding-bottom:0"><div class="msgs" id="ms">${ownerMsgs(ch, list)}</div></div>
     ${COMPOSE}`;
   app.classList.add('full'); const reopen = app.dataset.cv?.startsWith('c|' + ch.id + '|');
@@ -3344,19 +3376,20 @@ function renderChat() {
   $('#bk').onclick = () => { S.view = null; S.tab = 'chats'; render(); };
   if ($('#call')) $('#call').onclick = () => callStart(ch.id, true);
   $('#cav').onclick = () => v2AvPick(ch.id);
-  $('#ren').onclick = () => $('#nm').onclick();
+  if ($('#ren')) $('#ren').onclick = () => $('#nm').onclick();
   $('#nm').onclick = () => chatNameSheet({ name: ch.name, note: ch.note || '', notePh: code?.name ? 'Si la dejas vacía, se ve «' + code.name + '»' : 'Ej. cliente de la tienda, vecino…',
     hint: 'Nadie ve el teléfono de nadie: este chat llegó por tu código QR. Ponle un nombre para reconocerlo y, si quieres, una descripción.',
     save: async (n, d) => { const o = [ch.name, ch.note]; ch.name = n; ch.note = d || null; app.dataset.cv = ''; render();
       const { error } = await sb.from('chats').update({ name: n, note: d || null }).eq('id', ch.id);
       if (error) { [ch.name, ch.note] = o; app.dataset.cv = ''; render(); toast('No se ha podido guardar.'); } else toast('Guardado'); } });
-  $('#fv').onclick = () => toggleFav(ch.id);
+  if ($('#fv')) $('#fv').onclick = () => toggleFav(ch.id);
   $('#cm').onclick = () => {
     $('#overlay').innerHTML = `<div class="sheet keep" id="cms"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">${v2AvHtml(ch.avatar, ch.name, 44, ch.id, ch.blocked)}<div><b>${esc(ch.name)}</b><div style="font-size:13px;color:#777">${ch.blocked ? 'Contacto bloqueado: no puede escribirte' : 'Contacto activo'}</div></div></div>
       ${ch.is_group ? `<div style="font-size:13px;font-weight:700;color:#777;margin:0 0 6px">PARTICIPANTES (${Object.values(S.gmem || {}).filter(x => x.chat_id === ch.id).length})</div><div style="max-height:220px;overflow:auto;margin-bottom:10px">${Object.values(S.gmem || {}).filter(x => x.chat_id === ch.id).sort((a, b) => memName(a).localeCompare(memName(b), 'es')).map(x => `<div style="display:flex;align-items:center;gap:8px;padding:6px 0"><span style="width:10px;height:10px;border-radius:50%;background:${GCOL[x.color] || '#999'}"></span><span style="flex:1">${esc(S.ground?.[ch.id]?.names_fixed && gNick(ch.id, 'm' + x.id)?.n || memName(x))}</span></div>`).join('') || '<div style="font-size:13px;color:#999">Aún no ha entrado nadie.</div>'}</div>${S.ground?.[ch.id]?.names_fixed ? '<div style="font-size:12.5px;color:#888;margin:0 0 12px;line-height:1.4">🪪 Ya han dicho su nombre todos (o todos menos uno): el juego ha terminado. Toca un nombre en el chat para ponerle el tuyo, una foto y una descripción.</div>' : '<div style="font-size:12.5px;color:#888;margin:0 0 12px;line-height:1.4">🫙 Para agitar el bote, cualquiera vota en la barra de arriba del chat: cuando vota más de la mitad, todos (tú también) sacáis un alias nuevo y los mensajes anteriores quedan anónimos. Cuando solo falta uno por decir su nombre, el juego termina.</div>'}` : ''}
       ${ch.blocked || ch.is_group ? '' : `<label class="chk" style="margin:0 0 10px"><input type="checkbox" id="pc" ${ch.calls ? 'checked' : ''}> ${IC.phone(18)} <span>Permitir que me llame por la app, sin ver tu número</span></label>`}
       ${ch.is_group && S.ground?.[ch.id]?.names_fixed ? `<button class="btn" id="ginv" style="margin-bottom:8px;background:#1aa3d9">📲 Invitar a este grupo (QR)</button>` : ''}
+      <button class="btn light" id="cfav" style="margin-bottom:8px">${fav ? '★ Quitar de favoritos' : '☆ Marcar como favorito (sale arriba de la lista)'}</button>
       ${ch.is_group ? '' : `<button class="btn light" id="bl" style="margin-bottom:8px">${ch.blocked ? 'Desbloquear contacto' : 'Bloquear contacto'}</button>`}
       <button class="btn light" id="dc" style="color:var(--red);margin-bottom:8px">${IC.trash(18)} Borrar chat</button>
       <button class="btn light" id="srch" style="margin-bottom:8px">🔍 Buscar en el chat</button>
@@ -3369,6 +3402,7 @@ function renderChat() {
     $('#mute').onclick = () => { $('#overlay').innerHTML = ''; muteMenu(S.view.id); };
     document.querySelectorAll('[data-gb]').forEach(b => b.onclick = async () => { const x = S.gmem[b.dataset.gb]; const v = !x.blocked; const { error } = await sb.from('chat_members').update({ blocked: v }).eq('id', x.id); if (error) return toast('No se ha podido cambiar.'); x.blocked = v; b.textContent = v ? 'Desbloquear' : 'Bloquear'; toast(v ? memName(x) + ' ya no puede escribir' : memName(x) + ' puede volver a escribir'); render(true); });
     if ($('#pc')) $('#pc').onchange = async () => { const v = $('#pc').checked; ch.calls = v; const { error } = await sb.from('chats').update({ calls: v }).eq('id', ch.id); if (error) { ch.calls = !v; $('#pc').checked = !v; toast('No se ha podido cambiar.'); } else toast(v ? 'Te puede llamar desde este chat' : 'Ya no te puede llamar desde este chat'); };
+    $('#cfav').onclick = () => { $('#overlay').innerHTML = ''; toggleFav(ch.id); };
     if ($('#bl')) $('#bl').onclick = async () => { const v = !ch.blocked; $('#overlay').innerHTML = ''; ch.blocked = v; render(); const { error } = await sb.from('chats').update({ blocked: v }).eq('id', ch.id); if (error) { ch.blocked = !v; render(); toast('No se ha podido cambiar.'); } else toast(v ? 'Contacto bloqueado: ya no puede escribirte' : 'Contacto desbloqueado'); };
     $('#dc').onclick = async () => { if ($('#dc').dataset.sure) { $('#overlay').innerHTML = ''; await sb.from('chats').delete().eq('id', ch.id); S.chats = S.chats.filter(x => x.id !== ch.id); S.view = null; S.tab = 'chats'; toast('Chat borrado'); render(); } else { $('#dc').dataset.sure = 1; $('#dc').textContent = 'Pulsa otra vez para borrar el chat'; } };
   };
@@ -3437,7 +3471,7 @@ async function renderVChat() {
   const key = ['v', v.id, v.name, v.note, v.avatar, v.public_name, v.alive, ls.get('sa_tour_chat', 0)].join('|');
   if (patchMsgs(key, visitorMsgs(v, list))) return;
   app.innerHTML = `<div class="bar"><button class="back" id="bk" style="color:#aaa">${IC.back(18)}</button><button class="cavb" id="cav" title="Imagen del contacto">${v2AvHtml(v.avatar, v.name || v.public_name, 38, v.id)}</button><div class="grow" style="min-width:0"><div style="font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="nm">${esc(v.name || v.public_name || 'Chat')}</div><div style="font-size:12px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v.note ?? v.public_desc ?? ((v.public_name || '') + ' · código escaneado'))}</div></div>
-    ${v.alive && v.call_app ? `<button class="ib dark" id="call" title="Llamar">${IC.phone(24)}</button>` : ''}<button class="ib dark" id="ren" title="Cambiar nombre">${IC.pencil(26)}</button><button class="ib dark" id="cm" title="Más opciones">${IC.dots(24)}</button></div>
+    ${v.alive && v.call_app ? `<button class="ib dark" id="call" title="Llamar">${IC.phone(24)}</button>` : ''}${v.name ? '' : `<button class="ib dark" id="ren" title="Cambiar nombre">${IC.pencil(26)}</button>`}<button class="ib dark" id="cm" title="Más opciones">${IC.dots(24)}</button></div>
     ${v.alive ? '' : '<div class="notice">El dueño ha cerrado este chat: no puedes escribir ahora.</div>'}
     ${screenTour('chat')}${pcHint()}<div class="body scrollme" id="cb" style="padding-bottom:0"><div class="msgs" id="ms">${visitorMsgs(v, list)}</div></div>
     ${v.alive ? `${COMPOSE}` : ''}`;
@@ -3446,7 +3480,7 @@ async function renderVChat() {
   $('#bk').onclick = () => { clearInterval(vPoll); S.view = null; S.tab = 'chats'; render(); };
   if ($('#call')) $('#call').onclick = () => callStart(v.id, false);
   $('#cav').onclick = () => v2AvPick(v.id);
-  $('#ren').onclick = () => $('#nm').onclick();
+  if ($('#ren')) $('#ren').onclick = () => $('#nm').onclick();
   $('#nm').onclick = () => chatNameSheet({ name: v.name || v.public_name || '', note: v.note ?? v.public_desc ?? '', notePh: 'Ej. mi vecino, el taller…',
     hint: 'Este chat no nace de un número de teléfono, sino del código QR que escaneaste: ninguno ve el teléfono del otro. Si es un amigo o un conocido, ponle su nombre. Si es un comercio o un servicio, normalmente ya trae su descripción: puedes dejarla así.',
     save: async (n, d) => { const o = [v.name, v.note]; v.name = n; v.note = d; app.dataset.cv = ''; render();
@@ -3701,7 +3735,6 @@ const TOURS = {
   chats: [
     ['', 'Esta es la pantalla de chats. Te explico cómo funciona.'],
     ['.page[data-page="chats"] [data-chat], .page[data-page="chats"] [data-vchat]', 'Cada fila es una conversación. Tócala para escribir. Nadie ve tu teléfono ni tu email.'],
-    ['.page[data-page="chats"] [data-fav]', 'Con la estrella la marcas como favorita y sube arriba de la lista.'],
     ['', 'Estos chats no nacen de números de teléfono, sino de códigos QR: nadie ve el teléfono ni el email de nadie. Por eso cada chat llega con el nombre del código. Si alguien escaneó tu código, verás el nombre privado que tú le pusiste. Si tú escaneaste el de otro, verás el nombre público que puso su dueño. Con el lápiz puedes cambiarlo cuando quieras.'],
     ['', 'Y cada chat lleva la imagen que tú le pongas: un antifaz, una inicial, un dibujo o una foto de tu galería. Así reconoces de un vistazo al taller, al vecino o a tu madre, sin que nadie comparta su foto ni su número.'],
     ['#bScan', 'Con la cámara de arriba escaneas el código de otra persona y empiezas un chat con ella.'],
@@ -3709,14 +3742,13 @@ const TOURS = {
   ],
   chat: [
     ['', 'Este chat no nace de un número de teléfono, sino de un código QR. Ninguno de los dos ve el teléfono ni el email del otro: la privacidad es total.'],
-    ['#ren', 'Por eso el chat llega con el nombre del código: el tuyo privado si te escanearon a ti, o el público del dueño si escaneaste tú. Con el lápiz le pones el nombre y la descripción que quieras, por ejemplo el nombre de tu amigo.'],
+    ['#nm', 'Por eso el chat llega con el nombre del código: el tuyo privado si te escanearon a ti, o el público del dueño si escaneaste tú. Tocando el nombre le pones el nombre y la descripción que quieras, por ejemplo el nombre de tu amigo.'],
     ['#call', 'Con el teléfono le llamas por la app, también sin ver ni dar ningún número.'],
     ['#cav', 'Y aquí está lo más especial: tocando la imagen eliges cómo ves a este contacto. Puedes ponerle un antifaz, un emoji, su inicial, un dibujo o una foto de tu galería para reconocerlo. Solo la ves tú: él no sabe qué imagen le has puesto, y tampoco puede ponerse una foto que tú veas.', { open: 1 }],
     ['#ms', 'Mantén pulsado un mensaje para reaccionar, responder, copiar, reenviarlo a otro chat, elegir varios, fijarlo arriba o borrarlo solo para ti. Para responder rápido, desliza el mensaje hacia la derecha.'],
-    ['#ms', 'Al enviar un mensaje sale un boomerang gris hacia la izquierda. Si se queda en el medio, el mensaje está en el servidor. Si llega a la izquierda del todo, ya está en el teléfono de quien lo recibe. Cuando lo lee, vuelve y queda un tic verde. En audios y vídeos, el boomerang vuelve según la parte que ha escuchado o visto.'],
+    ['#ms', 'Al enviar un mensaje sale un boomerang gris hacia la izquierda. Se vuelve azul cuando llega al servidor y verde cuando llega al teléfono de quien lo recibe. Si se queda girando al otro lado, está esperando: en azul, a llegar a su teléfono; en verde, a que lo lea. Cuando lo lee, vuelve y queda un tic verde. En audios y vídeos, vuelve según la parte que ha escuchado o visto. Tocando un boomerang ves la explicación con ejemplos.'],
     ['', 'Los mensajes se guardan en tu móvil, no en el servidor: el servidor solo los guarda de paso hasta que os llegan a los dos. Por eso es importante que hagas copias de seguridad: si pierdes el móvil o desinstalas la app sin una copia, pierdes tus mensajes, fotos y audios. Hazla en el menú de los tres puntos de la pantalla principal, en «Copia de seguridad de los chats». Si usas el ordenador, abre la app en el móvil para recuperarlos.'],
-    ['#fv', 'La estrella lo marca como favorito y lo sube arriba de la lista.'],
-    ['#cm', 'En los tres puntos puedes bloquear al contacto. Cuidado: como no tiene tu número, si lo bloqueas ya no podrá contactarte de ninguna forma. Aquí también eliges si puede llamarte, y puedes borrar el chat o volver a escuchar esta explicación.', { open: 1 }]
+    ['#cm', 'En los tres puntos puedes marcarlo como favorito, para que salga arriba de la lista, y bloquear al contacto. Cuidado: como no tiene tu número, si lo bloqueas ya no podrá contactarte de ninguna forma. Aquí también eliges si puede llamarte, y puedes borrar el chat o volver a escuchar esta explicación.', { open: 1 }]
   ],
   qr: [
     ['#cv', 'Este es tu código. Quien lo escanee con la cámara del móvil podrá contactarte por los medios que tengas activos.'],

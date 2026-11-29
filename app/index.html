@@ -2220,6 +2220,12 @@ async function backupExport() {
   try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: 'Copia de Scan2Com' }); return toast('Copia creada. Guárdala en Drive, en tu correo o en tu ordenador.'); } } catch (e) { if (e?.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Copia descargada: ' + name);
 }
+// borrados «para mí»: el servidor guarda solo qué números de mensaje has borrado (sin contenido), para que no reaparezcan
+// al recuperar una copia de seguridad ni en otro móvil
+async function hidSync() { try { if (!S.user) return; const { data } = await sb.from('msg_hidden').select('chat_key,msg_id'); const by = {};
+  (data || []).forEach(r => (by[r.chat_key] ||= []).push(+r.msg_id)); let ch = false;
+  Object.entries(by).forEach(([k, l]) => { const cur = hidOf(k), add = l.filter(i => !cur.includes(i)); if (add.length) { ls.set('sa_hid_' + k, [...cur, ...add]); ch = true; } });
+  if (ch) render(true); } catch (e) {} }
 async function backupImport(file) {
   try {
     const j = JSON.parse(await file.text()); if (!j.scan2com_backup) throw new Error('formato');
@@ -3052,7 +3058,7 @@ async function v2React(id, e) {
 function v2Copy(ids) { const c = v2Ctx(); if (!c) return; const t = ids.map(v2Find).filter(Boolean).map(m => { const b = unwrap(c.body(m)); return isPhoto(b) || isVideo(b) || isAudio(b) || isFile(b) ? b.slice(4).replace(/#.*$/, '') : msgText(b); }).join('\n');
   (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast(ids.length > 1 ? 'Mensajes copiados' : 'Copiado'), () => toast('No se ha podido copiar.')); }
 function v2Pin(id) { const c = v2Ctx(); if (!c) return; const p = pinsOf(c.k), i = p.indexOf(id); if (i >= 0) p.splice(i, 1); else p.push(id); ls.set('sa_pin_' + c.k, p); delete V2.pinIdx[c.k]; toast(i >= 0 ? 'Mensaje desfijado' : 'Mensaje fijado arriba'); render(true); v2After(); }
-function v2Hide(ids) { const c = v2Ctx(); if (!c) return; ls.set('sa_hid_' + c.k, [...new Set([...hidOf(c.k), ...ids])]); toast(ids.length > 1 ? 'Mensajes borrados para ti' : 'Borrado para ti'); v2SelEnd(); render(true); v2After(); }
+function v2Hide(ids) { const c = v2Ctx(); if (!c) return; ls.set('sa_hid_' + c.k, [...new Set([...hidOf(c.k), ...ids])]); if (S.user) sb.from('msg_hidden').upsert(ids.map(i => ({ chat_key: String(c.k), msg_id: +i })), { onConflict: 'user_id,chat_key,msg_id', ignoreDuplicates: true }).then(() => {}, () => {}); toast(ids.length > 1 ? 'Mensajes borrados para ti' : 'Borrado para ti'); v2SelEnd(); render(true); v2After(); }
 // reenviar: a uno o varios de tus chats; fotos, audios y archivos se reenvían sin volver a subirlos
 function v2Forward(ids) {
   const c = v2Ctx(); if (!c) return; const bodies = ids.map(v2Find).filter(Boolean).map(m => unwrap(c.body(m))).filter(b => !isCall(b));
@@ -4097,7 +4103,7 @@ async function start(session) {
   S.user = session?.user || null;
   if (!S.user) { channel?.unsubscribe(); return render(); }
   app.innerHTML = `<div style="position:fixed;inset:0;background:#000;display:grid;place-items:center;z-index:30"><img src="/app/img2014/icon.png" width="170" height="170" alt="Scan2Com" onerror="this.src='/app/icon-192.png'"></div>`;
-  await loadAll(); setTimeout(outFlush, 2000); await ensureStarter(); await ensureCar(); subscribe(); render(); starterHelp(); callsCheck(); document.addEventListener('visibilitychange', () => { if (!document.hidden) callsCheck(); }); syncAuto(); zoneGeo(); checkTerms(); setTimeout(() => mailCarSheet(), 3000);
+  await loadAll(); setTimeout(outFlush, 2000); setTimeout(hidSync, 1500); await ensureStarter(); await ensureCar(); subscribe(); render(); starterHelp(); callsCheck(); document.addEventListener('visibilitychange', () => { if (!document.hidden) callsCheck(); }); syncAuto(); zoneGeo(); checkTerms(); setTimeout(() => mailCarSheet(), 3000);
   if (location.search) { openUrl(location.href); history.replaceState(null, '', '/app/'); }
   checkVersion();
   if (NATIVE) { await Promise.race([enableNativePush(false), new Promise(r => setTimeout(r, 5000))]); avInit(); } else if (pushOK() && Notification.permission === 'granted') enablePush(false);

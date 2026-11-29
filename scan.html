@@ -90,10 +90,12 @@ body{background:#121517;color:#e8eaed}
 .bfr .tl{left:0;top:0}.bfr .tr{right:0;top:0;transform:scaleX(-1)}.bfr .bl{left:0;bottom:0;transform:scaleY(-1)}.bfr .br{right:0;bottom:0;transform:scale(-1,-1)}
 .ws{background:#1b2023;border:1.5px solid #2a3035}.ws input{color:#e8eaed}.ws input::placeholder{color:#7d8590}
 .status{color:#9aa0a6}
-.act{position:relative;background:#1b2023!important;border:0;color:var(--ac)!important;box-shadow:none!important;overflow:visible}.act .bfr{inset:-5px}.act .bfr i{width:18px;height:18px}.acts{gap:14px;padding:0 6px}
-.act svg{color:var(--ac);fill:currentColor}
+.act{position:relative;background:var(--ac)!important;border:0;color:#fff!important;box-shadow:none!important;overflow:visible}.act .bfr{inset:-5px}.act .bfr i{width:18px;height:18px}.acts{gap:14px;padding:0 6px}
+.act svg{color:#fff;fill:currentColor}
+/* botones de envío pegados al cuadro de escribir (antes quedaban abajo del todo) y rellenos de su color */
+.acts{margin-top:14px!important}.status:empty{min-height:0}.act .bfr svg{color:inherit}.act{font-size:16px!important}
 .mail{--ac:#1f86e0}.alert{--ac:#e8352b}.chat,.call{--ac:#2fc23a}
-.act.call{height:56px;flex-direction:row;font-size:16px;background:color-mix(in srgb,#2fc23a 14%,#1b2023)!important}
+.act.call{height:56px;flex-direction:row;font-size:16px;background:#2fc23a!important}
 .inst{background:#1b2023!important;color:#e8eaed!important;border:1.5px solid color-mix(in srgb,#2fc23a 45%,transparent);box-shadow:none!important}.inst small{color:#9aa0a6}
 .hint,.note{color:#9aa0a6}
 .blogo{position:relative;width:26px;height:26px;display:inline-block;margin-right:2px}.blogo .bfr{inset:0}.blogo .bfr i{width:11px;height:11px}.blogo .bl-l{position:absolute;left:3px;right:3px;top:12px;height:2px;border-radius:1px;background:#e8352b}

@@ -245,17 +245,27 @@ public class ScanAutoPlugin extends Plugin {
     @PluginMethod
     public void callAudio(PluginCall call) {
         boolean speaker = Boolean.TRUE.equals(call.getBoolean("speaker", false));
+        JSObject r = new JSObject(); StringBuilder info = new StringBuilder(Build.MANUFACTURER + " " + Build.MODEL + " sdk" + Build.VERSION.SDK_INT);
         try {
             android.media.AudioManager am = (android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
             am.setMode(android.media.AudioManager.MODE_IN_COMMUNICATION);
+            try { am.setBluetoothScoOn(false); } catch (Exception e) { }
             if (Build.VERSION.SDK_INT >= 31) {
                 int want = speaker ? android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER : android.media.AudioDeviceInfo.TYPE_BUILTIN_EARPIECE;
-                boolean set = false;
-                for (android.media.AudioDeviceInfo d : am.getAvailableCommunicationDevices()) if (d.getType() == want) { set = am.setCommunicationDevice(d); break; }
-                if (!set) am.setSpeakerphoneOn(speaker);
-            } else am.setSpeakerphoneOn(speaker);
-        } catch (Exception e) { }
-        call.resolve();
+                boolean set = false; info.append(" devs=");
+                for (android.media.AudioDeviceInfo d : am.getAvailableCommunicationDevices()) { info.append(d.getType()).append(','); if (!set && d.getType() == want) set = am.setCommunicationDevice(d); }
+                info.append(" set=").append(set);
+                if (!set && !speaker) am.clearCommunicationDevice();
+            }
+            // además, la forma clásica: en algunos móviles es la única que obedece (y no estorba en los demás)
+            try { am.setSpeakerphoneOn(speaker); } catch (Exception e) { info.append(" spkErr"); }
+            boolean now = am.isSpeakerphoneOn();
+            if (Build.VERSION.SDK_INT >= 31) { android.media.AudioDeviceInfo cd = am.getCommunicationDevice(); if (cd != null) { info.append(" cur=").append(cd.getType()); now = cd.getType() == android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER; } }
+            info.append(" spk=").append(am.isSpeakerphoneOn()).append(" mode=").append(am.getMode());
+            r.put("speaker", now); r.put("ok", now == speaker);
+        } catch (Exception e) { info.append(" err=").append(e.getClass().getSimpleName()); r.put("ok", false); }
+        r.put("info", info.toString());
+        call.resolve(r);
     }
     private void audioReset() {
         try {

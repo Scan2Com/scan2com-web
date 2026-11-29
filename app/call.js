@@ -71,7 +71,8 @@
       { k: 'end', t: 'Colgar', c: 'red', i: IC.down, f: () => end('ended') },
     ]);
     // como una llamada normal: por el auricular; el botón Altavoz lo cambia (solo en la app de Android)
-    const spk = on => { try { window.Capacitor?.Plugins?.ScanAuto?.callAudio?.({ speaker: !!on }); } catch (e) {} };
+    // si el móvil no obedece (se queda en altavoz o en auricular), se enseña un dato técnico pequeño para poder arreglarlo
+    const spk = on => { try { const p = window.Capacitor?.Plugins?.ScanAuto?.callAudio?.({ speaker: !!on }); p?.then?.(r => { if (!r || !('ok' in r) || done) return; let d = el.querySelector('.audi'); if (!d) { d = document.createElement('div'); d.className = 'audi'; d.style.cssText = 'font-size:10px;opacity:.55;margin-top:6px;text-align:center;padding:0 12px;word-break:break-all'; $st.after(d); } d.textContent = r.ok ? '' : 'Audio: ' + r.info; }, () => {}); } catch (e) {} };
     const spkKeep = () => [0, 400, 1200, 2500].forEach(ms => setTimeout(() => { if (!done) spk(!!c.spk); }, ms));
     async function getMic() {
       try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); return true; }

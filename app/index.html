@@ -2060,7 +2060,7 @@ function renderHome() {
       <div class="s1">${z.ended_at ? `<b style="color:#1a9c16">${z.end_kind === 'error' ? '↩️ Anulado' : '✅ Terminado'}</b> · ` : ''}Aviso en tu zona · ${esc(z.body)} · ${ago(z.at)}${z.via === 'car' ? ' · por la ubicación de tu coche' : z.via === 'both' ? ' · por tu ubicación y la de tu coche' : ''}${z.lat != null ? ' · <span style="color:#1f86e0">ver zona en el mapa</span>' : ''}</div></div></div>`).join('');
     if (tab === S.tab && za.some(z => !z.read)) setTimeout(() => { za.forEach(z => { z.read = true; }); sb.rpc('read_zone_alerts').then(() => {}, () => {}); }, 1500);
     body = zhtml + (S.events.length || !za.length ? '' : '<div style="height:4px"></div>');
-    body += S.events.length ? S.events.map(e => { const c = codeOf(e.code_id); const ic = e.kind === 'police' ? ring('#2f62d8', '<img src="/app/img2014/police.png" width="26" height="30" alt="Policía">') : e.kind === 'alert' ? ring('#e8352b', c && isCar(c) ? AVI.tow : AVI.siren) : e.kind === 'mail' ? ring('#1f86e0', AVI.mail) : ring('#2fc23a', AVI.phone);
+    body += S.events.length ? S.events.map(e => { const c = codeOf(e.code_id); const ic = e.kind === 'police' ? ring('#2f62d8', '<img src="/app/img2014/police.png" width="26" height="30" alt="Policía">') : e.kind === 'alert' ? ring('#e8352b', c && isCarCode(c) ? AVI.tow : AVI.siren) : e.kind === 'mail' ? ring('#1f86e0', AVI.mail) : ring('#2fc23a', AVI.phone);
       const title = e.kind === 'police' ? 'Aviso de la Policía' + (e.authority?.body ? ' (' + esc(e.authority.body) + ', agente ' + esc(e.authority.badge || '') + ')' : '') : e.kind === 'alert' ? (e.auto ? 'Alerta al escanear' : 'Alerta') : e.kind === 'mail' ? 'Mensaje' : 'Piden que llames';
       return `<div class="ev ${e.id > seen ? 'new' : ''}" onclick="this.classList.toggle('open')">${ic}<div class="grow"><div class="t1">${title} · ${esc(c?.name || e.code_id)}</div>
       <div class="s1">${e.body ? `“${esc(e.body)}” · ` : ''}${ago(e.created_at)}${e.cancelled_at ? ' · <span style="color:#1a9c16">✅ resuelta por quien avisó</span>' : e.read_at ? ' · <span style="color:#1a9c16">✓ leído</span>' : ''}</div></div>${e.reply_email ? `<a class="rep" href="mailto:${esc(e.reply_email)}" onclick="event.stopPropagation()">Responder</a>` : ''}</div>`; }).join('')
@@ -2417,6 +2417,21 @@ async function renderEdit() {
     ${locked ? '<div class="hint" style="margin:2px 0 8px">Este código viene de una pegatina impresa.</div>' : ''}<div class="dsg">${designsFor(c).map(([k, t]) => `<button type="button" data-dsg="${k}" class="${designOf(c) === k ? 'on' : ''}">${FRAME()}<canvas></canvas>${t}</button>`).join('')}</div>
     <div id="ccol" style="display:${isCar(c) ? 'flex' : 'none'};flex-wrap:wrap;gap:8px;margin:6px 0 4px;align-items:center"><span style="font-size:13px;color:#666;width:100%">Color de la pegatina</span>${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-ccol="${k}" title="${t}" aria-label="${t}" style="width:34px;height:34px;border-radius:50%;background:${h};border:3px solid ${carColor(c)[0] === k ? '#2fc23a' : '#fff'};box-shadow:0 0 0 1px #ccc;cursor:pointer"></button>`).join('')}
       <label style="width:100%;margin-top:6px">Texto de la pegatina <span style="font-weight:400;color:#888">(donde pone «Alert»)</span></label><input id="ctxt" value="${esc(carText(c))}" maxlength="30" placeholder="Alert" style="width:100%"><div class="hint" id="ctxh" style="width:100%;margin:2px 0 0">Vertical: unas 8 letras (la letra se hace más pequeña). Horizontal: la pegatina se alarga hacia la derecha.</div></div>
+    </details><details class="blk" ${isCarCode(c) || isNew ? 'open' : ''}><summary>COCHE <em>${isCarCode(c) ? '🚗 Sí' : 'No'}</em></summary>
+    <label class="chk"><input type="checkbox" id="cc" ${isCarCode(c) ? 'checked' : ''}> <span style="flex:1">🚗 Es el código de un coche <span style="font-size:13px;color:#888">· sale el cochecito en tu lista y en la web de quien lo escanea</span></span></label>
+    <div id="carbox" class="sub" style="display:${isCarCode(c) ? 'block' : 'none'};margin-left:30px">
+      <div style="font-size:13px;color:#666;margin:4px 0 6px">Color del coche</div><div style="display:flex;flex-wrap:wrap;gap:8px">${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-ccol="${k}" title="${t}" aria-label="${t}" style="width:30px;height:30px;border-radius:50%;background:${h};border:3px solid ${carColor(c)[0] === k ? '#2fc23a' : '#fff'};box-shadow:0 0 0 1px #ccc;cursor:pointer"></button>`).join('')}</div>
+      <div class="hint">Es el mismo color que el de la pegatina de coche, si eliges ese diseño.</div>
+    <div id="btbox">
+      <label class="chk" style="margin-left:0"><input type="checkbox" id="c8" ${c.bt_auto ? 'checked' : ''} ${NATIVE ? '' : 'disabled'}> <span style="color:#555">${IC.lock(16)}</span> Activar al bajar del coche</label>
+      ${NATIVE ? `<div id="btcfg" style="display:${c.bt_auto ? 'block' : 'none'};margin-left:30px">
+        <label class="req">Bluetooth del coche</label><select id="f8">${btOptions(c.bt_addr, c.bt_name)}</select>
+        <label class="chk"><input type="checkbox" id="c9" ${c.bt_drive_off ? 'checked' : ''}> Desactivar al ir conduciendo (+20 km/h)</label>
+        <div class="hint" id="btperm">Comprobando permisos…</div>
+        <div class="hint">No se activa en tus lugares seguros (⋮ → Lugares seguros: ${(S.places || []).length}).</div></div>`
+      : '<div class="hint" style="margin-left:30px">Disponible en la app Android.</div>'}
+    </div>
+    </div>
     </details><details class="blk" open><summary><span class="req">MEDIOS DE COMUNICACIÓN</span></summary><div class="hint">Elige al menos uno.</div>
     <label class="chk"><input type="checkbox" id="c0" ${c.ch_info ? 'checked' : ''}> <span style="color:#e8b923">${IC.info(20)}</span> Info <span style="color:#999;font-size:13px">· un texto para quien escanee</span></label>
     <div id="ibox" class="sub" style="display:${c.ch_info ? 'block' : 'none'};margin-left:30px"><div class="hint" style="font-weight:600;color:#555;margin-top:2px">Lo que ve quien escanea</div>
@@ -2426,15 +2441,6 @@ async function renderEdit() {
     <label class="chk"><input type="checkbox" id="c1" ${c.ch_mail ? 'checked' : ''}> <span style="color:#1f86e0">${IC.mail(20)}</span> Mail</label>
     <label class="chk"><input type="checkbox" id="c2" ${c.ch_alert || c.bt_auto ? 'checked' : ''} ${c.bt_auto ? 'disabled' : ''}> <span style="color:#e8352b">${IC.alert(20)}</span> Alert <span id="c2a" style="font-size:13px;color:#888;display:${c.bt_auto ? 'inline' : 'none'}">(siempre activo: coche)</span></label>
     <label class="chk sub"><input type="checkbox" id="c5" ${c.auto_alert ? 'checked' : ''}> Sonar en cuanto quien escanea abre la web</label>
-    <div id="btbox" class="sub" style="display:${c.ch_alert || c.bt_auto ? 'block' : 'none'}">
-      <label class="chk" style="margin-left:0"><input type="checkbox" id="c8" ${c.bt_auto ? 'checked' : ''} ${NATIVE ? '' : 'disabled'}> <span style="color:#555">${IC.lock(16)}</span> Activar al bajar del coche</label>
-      ${NATIVE ? `<div id="btcfg" style="display:${c.bt_auto ? 'block' : 'none'};margin-left:30px">
-        <label class="req">Bluetooth del coche</label><select id="f8">${btOptions(c.bt_addr, c.bt_name)}</select>
-        <label class="chk"><input type="checkbox" id="c9" ${c.bt_drive_off ? 'checked' : ''}> Desactivar al ir conduciendo (+20 km/h)</label>
-        <div class="hint" id="btperm">Comprobando permisos…</div>
-        <div class="hint">No se activa en tus lugares seguros (⋮ → Lugares seguros: ${(S.places || []).length}).</div></div>`
-      : '<div class="hint" style="margin-left:30px">Disponible en la app Android.</div>'}
-    </div>
     <label class="chk"><input type="checkbox" id="c3" ${c.ch_chat || c.ch_call ? 'checked' : ''}> <span style="color:#2fc23a">${IC.chat(20)}</span> Chat</label>
     <label class="chk sub"><input type="checkbox" id="c6" ${c.group_chat ? 'checked' : ''}> <span style="flex:1">Chat de grupo <span style="font-size:13px;color:#888">· todos los que escaneen entran en el mismo chat, cada uno con un alias al azar (Zorro azul…) que puede revelar</span></span></label>
     <div id="chbox" style="display:${c.ch_chat || c.ch_call ? 'block' : 'none'}"><label class="chk sub"><input type="checkbox" id="c4" ${c.ch_call ? 'checked' : ''}> <span style="color:#2fc23a">${IC.phone(18)}</span> Con llamadas <span style="font-size:13px;color:#888">· también te pueden llamar</span></label>
@@ -2495,7 +2501,10 @@ async function renderEdit() {
   // "Activar al bajar del coche" solo con Alerta y diseño pegatina de coche
   // con la pegatina de coche, Alert queda siempre activo
   // Alert «siempre activo» depende de marcar el código como coche (Activar al bajar del coche), no del diseño de la pegatina
-  const updBt = () => { const car = !!$('#c8')?.checked, a = $('#c2'); if (a) { if (car) a.checked = true; a.disabled = car; } if ($('#c2a')) $('#c2a').style.display = car ? 'inline' : 'none'; if ($('#btbox')) $('#btbox').style.display = a?.checked ? 'block' : 'none'; };
+  // el coche es una casilla propia (no depende del diseño de la pegatina); dentro, «Activar al bajar del coche», que deja Alert siempre activo
+  const updBt = () => { const isc = !!$('#cc')?.checked; if (!isc && $('#c8')?.checked) { $('#c8').checked = false; if ($('#btcfg')) $('#btcfg').style.display = 'none'; }
+    const car = !!$('#c8')?.checked, a = $('#c2'); if (a) { if (car) a.checked = true; a.disabled = car; } if ($('#c2a')) $('#c2a').style.display = car ? 'inline' : 'none'; if ($('#carbox')) $('#carbox').style.display = isc ? 'block' : 'none'; };
+  if ($('#cc')) $('#cc').addEventListener('change', updBt);
   if ($('#c2')) $('#c2').addEventListener('change', updBt);
   if (NATIVE && $('#c8')) {
     $('#c8').addEventListener('change', updBt);
@@ -2535,13 +2544,13 @@ async function renderEdit() {
     if ($('#c4').checked && $('#cmT').checked && !$('#f4').value.trim()) { $('#f4').classList.add('bad'); miss.push('el teléfono (has activado Llamada)'); }
     if (miss.length) app.querySelectorAll('details.blk').forEach(d => { if (d.querySelector('.bad')) d.open = true; });
     if (miss.length) { const e = app.querySelector('.err') || Object.assign(document.createElement('div'), { className: 'err' }); e.textContent = 'Falta ' + miss.join(', ') + '.'; $('#sv').before(e); (app.querySelector('.bad') || $('#sv')).scrollIntoView({ block: 'center' }); return; }
-    const style = { ...(c.style || {}), design: selDsg, car: isCarD(selDsg), car_color: selCol, car_text: selTxt === 'Alert' ? undefined : selTxt, hide_trace: !!$('#ht')?.checked }; if (c.style?.car || c.style?.car_code) style.car_code = true;
+    const style = { ...(c.style || {}), design: selDsg, car: !!$('#cc')?.checked, car_color: selCol, car_text: selTxt === 'Alert' ? undefined : selTxt, hide_trace: !!$('#ht')?.checked }; if (c.style?.car || c.style?.car_code) style.car_code = true;
     if (locked && unlocked) style.print_override = true;  // confirmado: el diseño de la pegatina impresa se puede cambiar
     const row = { type: selType, style, name, private_info: $('#f5').value.trim() || null, public_name: pub || null, public_desc: $('#f3').value.trim() || null,
       ch_info: $('#c0').checked, ch_mail: $('#c1').checked, ch_alert: $('#c2').checked, auto_alert: $('#c5').checked, ch_chat: $('#c3').checked, group_chat: $('#c6').checked, ch_call: $('#c3').checked && $('#c4').checked, call_app: !$('#cmT').checked, ch_redirect: $('#c7').checked, redirect_url: urlOk ? url : null, phone: $('#f4').value.trim() || null };
     row.schedule = $('#sch')?.checked ? { days: [...document.querySelectorAll('[data-day]')].filter(x => x.checked).map(x => +x.dataset.day), from: $('#schf').value || '00:00', to: $('#scht').value || '23:59' } : null;
     row.auto_reply = $('#arp')?.value.trim() || null;
-    if (NATIVE && $('#c8')) { const o = $('#f8').selectedOptions[0]; Object.assign(row, { bt_auto: $('#c8').checked && $('#c2').checked, bt_addr: $('#f8').value || null, bt_name: o && o.value ? o.dataset.name : null, bt_drive_off: $('#c9').checked }); }
+    if (NATIVE && $('#c8')) { const o = $('#f8').selectedOptions[0]; Object.assign(row, { bt_auto: $('#c8').checked && $('#c2').checked && !!$('#cc')?.checked, bt_addr: $('#f8').value || null, bt_name: o && o.value ? o.dataset.name : null, bt_drive_off: $('#c9').checked }); }
     S.busy = true; S.err = ''; render();
     const r = isNew ? await sb.from('codes').insert({ ...row, owner_id: S.user.id }).select().single() : await sb.from('codes').update(row).eq('id', c.id).select().single();
     S.busy = false;
@@ -2654,7 +2663,7 @@ const designsFor = c => c?.style?.print?.src ? [['print', 'Pegatina impresa'], .
 const CAR_COLORS = [['rojo', '#fe0000', 'Rojo'], ['naranja', '#ff3300', 'Naranja'], ['amarillo', '#f6df00', 'Amarillo'], ['verde', '#2e9e3a', 'Verde'], ['rosa', '#f0599b', 'Rosa'], ['azul', '#004c98', 'Azul'], ['celeste', '#009cd7', 'Azul claro'], ['gris', '#b4b9bc', 'Gris claro'], ['grafito', '#4a4f53', 'Gris oscuro']];
 const carColor = c => CAR_COLORS.find(k => k[0] === c?.style?.car_color) || CAR_COLORS[0];
 // Mustang pequeño del color de la pegatina a la izquierda del nombre (códigos de coche) + Bluetooth si está vinculado al del coche
-const carBadge = c => (isCar(c) || c.bt_auto) ? `<span class="mst" style="--cc:${carColor(c)[1]}" title="Código de coche${c.bt_auto && c.bt_addr ? ' · conectado al Bluetooth del coche' : ''}"><img src="/app/img2014/mustang_s.png" alt="">` + '<i></i>' + (c.bt_auto && c.bt_addr ? '<b class="mbt"><svg width="9" height="11" viewBox="0 0 12 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5l7.5 6.5L6 14V2l3.5 3L2 11.5"/></svg></b>' : '') + '</span>' : '';
+const carBadge = c => isCarCode(c) ? `<span class="mst" style="--cc:${carColor(c)[1]}" title="Código de coche${c.bt_auto && c.bt_addr ? ' · conectado al Bluetooth del coche' : ''}"><img src="/app/img2014/mustang_s.png" alt="">` + '<i></i>' + (c.bt_auto && c.bt_addr ? '<b class="mbt"><svg width="9" height="11" viewBox="0 0 12 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5l7.5 6.5L6 14V2l3.5 3L2 11.5"/></svg></b>' : '') + '</span>' : '';
 // cambia el rojo de la plantilla por otro color, manteniendo el degradado y los bordes suaves
 function tintRed(ctx, w, h, hex) {
   if (!hex || hex === '#fe0000') return;
@@ -2667,7 +2676,8 @@ function tintRed(ctx, w, h, hex) {
 }
 const designOf = c => c?.style?.design || (c?.style?.car ? 'car' : 'square');
 const isCarD = d => d === 'car' || d === 'carh';
-const isCar = c => isCarD(designOf(c));
+const isCar = c => isCarD(designOf(c));   // diseño de pegatina de coche (para el PDF)
+const isCarCode = c => c?.style?.car === true || !!c?.bt_auto;   // es el código de un coche (casilla «Es el código de un coche»)
 // QR redondeado con margen blanco
 async function drawRound(canvas, url, side = 480) {
   const q = await prettyQR(url, side), m = Math.round(q.width * 0.08);
@@ -3946,7 +3956,7 @@ function starterHelp() {
 /* cada usuario tiene su propio código de coche, ya preparado: Alert + Bluetooth + desactivar conduciendo */
 async function ensureCar() {
   const mine = S.codes.filter(c => c.owner_id === S.user.id);
-  if (mine.some(c => isCar(c) || c.style?.car_code) || ls.get('sa_car_' + S.user.id, 0)) return;
+  if (mine.some(c => isCarCode(c) || c.style?.car_code) || ls.get('sa_car_' + S.user.id, 0)) return;
   const old = mine.find(c => /coche/i.test(c.name || ''));
   const r = old ? await sb.from('codes').update({ style: { ...(old.style || {}), car: true, car_code: true, design: 'car' } }).eq('id', old.id).select().single()
     : await sb.from('codes').insert({ owner_id: S.user.id, type: 'alert', name: 'Mi coche', public_name: 'Es mi coche',
@@ -3962,7 +3972,7 @@ async function mailCarSheet(c, manual, mirror) {
   const k = 'sa_carmail_' + S.user.id;
   if (!manual) {
     if (ls.get(k, 0) || Date.now() - new Date(S.user.created_at || 0) > 7 * 864e5) return;
-    c = S.codes.find(c => c.owner_id === S.user.id && isCar(c)); if (!c) return;
+    c = S.codes.find(c => c.owner_id === S.user.id && isCarCode(c)); if (!c) return;
   }
   if (S.mailing) return; S.mailing = true;   // evita envíos repetidos por varios toques seguidos
   if (manual) busy(true, 'Enviando…');

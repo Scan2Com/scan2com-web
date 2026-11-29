@@ -64,18 +64,33 @@
     const status = t => { $st.textContent = t; };
     const send = (event, payload = {}) => ch?.send({ type: 'broadcast', event, payload });
     const buttons = list => { $bt.innerHTML = list.map(b => `<button class="b ${b.c || ''}" data-k="${b.k}"><i>${b.i}</i>${b.t}</button>`).join(''); list.forEach(b => { $bt.querySelector(`[data-k="${b.k}"]`).onclick = b.f; }); };
-    const inCall = () => { c.spk = false; spk(false); inCallB(); };
+    const inCall = () => { c.spk = false; if (!c.webRoute) spk(false); inCallB(); };
     const inCallB = () => buttons([
       { k: 'mute', t: 'Silenciar', i: IC.mic, f: () => { c.muted = !c.muted; mic?.getAudioTracks().forEach(t => t.enabled = !c.muted); const b = $bt.querySelector('[data-k="mute"]'); b.classList.toggle('on', c.muted); b.querySelector('i').innerHTML = c.muted ? IC.micOff : IC.mic; } },
-      ...(window.Capacitor?.Plugins?.ScanAuto?.callAudio ? [{ k: 'spk', t: 'Altavoz', i: IC.spk, f: () => { c.spk = !c.spk; spk(c.spk); $bt.querySelector('[data-k="spk"]').classList.toggle('on', c.spk); } }] : []),
+      ...(window.Capacitor?.Plugins?.ScanAuto?.callAudio ? [{ k: 'spk', t: 'Altavoz', i: IC.spk, f: () => { c.spk = !c.spk; route(c.spk); $bt.querySelector('[data-k="spk"]').classList.toggle('on', c.spk); } }] : []),
       { k: 'end', t: 'Colgar', c: 'red', i: IC.down, f: () => end('ended') },
     ]);
     // como una llamada normal: por el auricular; el botón Altavoz lo cambia (solo en la app de Android)
     // si el móvil no obedece (se queda en altavoz o en auricular), se enseña un dato técnico pequeño para poder arreglarlo
     const spk = on => { try { const p = window.Capacitor?.Plugins?.ScanAuto?.callAudio?.({ speaker: !!on }); p?.then?.(r => { if (!r || !('ok' in r) || done) return; let d = el.querySelector('.audi'); if (!d) { d = document.createElement('div'); d.className = 'audi'; d.style.cssText = 'font-size:10px;opacity:.55;margin-top:6px;text-align:center;padding:0 12px;word-break:break-all'; $st.after(d); } d.textContent = r.ok ? '' : 'Audio: ' + r.info; }, () => {}); } catch (e) {} };
-    const spkKeep = () => [0, 400, 1200, 2500].forEach(ms => setTimeout(() => { if (!done) spk(!!c.spk); }, ms));
+    const spkKeep = () => [0, 400, 1200, 2500].forEach(ms => setTimeout(() => { if (!done && !c.webRoute) spk(!!c.spk); }, ms));
+    const AUD = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    const routeDev = async sp => { try { return (await navigator.mediaDevices.enumerateDevices()).find(d => d.kind === 'audioinput' && (sp ? /speakerphone/i : /earpiece/i).test(d.label)) || null; } catch (e) { return null; } };
+    const micOn = async d => { try { mic?.getTracks().forEach(t => t.stop()); } catch (e) {}
+      try { return await navigator.mediaDevices.getUserMedia({ audio: { ...AUD, deviceId: { exact: d.deviceId } } }); } catch (e) { try { mic = await navigator.mediaDevices.getUserMedia({ audio: AUD }); } catch (e2) {} return null; } };
+    // cambiar entre auricular y altavoz durante la llamada
+    async function route(sp) {
+      if (!c.webRoute) return spk(sp);
+      const d = await routeDev(sp); if (!d) return spk(sp);
+      const s2 = await micOn(d); if (s2) mic = s2; const t = mic?.getAudioTracks()[0]; if (!t) return; t.enabled = !c.muted;
+      try { const sd = pc?.getSenders().find(x => !x.track || x.track.kind === 'audio'); if (sd) await sd.replaceTrack(t); } catch (e) {}
+    }
     async function getMic() {
-      try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); return true; }
+      try { mic = await navigator.mediaDevices.getUserMedia({ audio: AUD });
+        // auricular por defecto: se elige el micrófono «Headset earpiece» del navegador, que es quien decide por dónde suena la llamada
+        // (en algunos móviles, p. ej. Xiaomi con Android 12, cambiarlo desde fuera no hace efecto: siempre sonaba por el altavoz)
+        const d = await routeDev(false); if (d) { const s2 = await micOn(d); if (s2) { mic = s2; c.webRoute = true; } }
+        return true; }
       catch (e) { status('Sin permiso de micrófono'); setTimeout(() => end(o.role === 'caller' ? 'ended' : 'declined'), 1800); return false; }
     }
     function makePc() {

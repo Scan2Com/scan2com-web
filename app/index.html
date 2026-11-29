@@ -942,7 +942,7 @@ function toast(t, go) { if (!go && QUIET.test(String(t))) return; const el = $('
 function beep() { try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(t => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.3, a.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + t + .3); o.start(a.currentTime + t); o.stop(a.currentTime + t + .3); }); navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {} }
 function notify(title, body) { try { if (notifOn()) return; if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification(title, { body, icon: '/app/icon-192.png' }); } catch (e) {} }
 
-const vv = window.visualViewport; function fitVV() { document.documentElement.style.setProperty('--vvh', (vv ? vv.height : innerHeight) + 'px'); if (document.querySelector('.full')) { window.scrollTo(0, 0); const b = document.querySelector('.full .scrollme'); if (b) b.scrollTop = b.scrollHeight; } }
+const vv = window.visualViewport; function fitVV() { document.documentElement.style.setProperty('--vvh', (vv ? vv.height : innerHeight) + 'px'); if (document.querySelector('.full')) { window.scrollTo(0, 0); const b = document.querySelector('.full .scrollme'); if (b && !b._raf) b.scrollTop = b.scrollHeight; } }
 vv ? vv.addEventListener('resize', fitVV) : addEventListener('resize', fitVV); fitVV();
 
 /* ---------------- deslizar entre pestañas ---------------- */
@@ -1730,7 +1730,8 @@ function trTick() {
 }
 // la conversación se queda pegada abajo: si estabas al final (o acabas de enviar), al crecer (audio, foto, vídeo que terminan de cargar) sigue mostrando lo último
 // bajar al final: suave justo después de enviar (los mensajes suben poco a poco y cada boomerang sube con el suyo); al momento en lo demás
-function toEnd(cb) { if (!cb) return; if (Date.now() - (V2.sentAt || 0) < 4000) { cb._smooth = Date.now() + 700; cb.scrollTo({ top: cb.scrollHeight, behavior: 'smooth' }); } else cb.scrollTop = cb.scrollHeight; }
+// bajada suave propia: siempre hacia abajo y siempre hasta el final de ese momento (la nativa iba a un punto fijo y, si algo la cortaba, la pantalla saltaba arriba y abajo)
+function toEnd(cb) { if (!cb) return; if (Date.now() - (V2.sentAt || 0) < 4000) { cb._smooth = Date.now() + 900; if (cb._raf) return; const step = () => { const tgt = cb.scrollHeight - cb.clientHeight, d = tgt - cb.scrollTop; if (d <= 1 || Date.now() > cb._smooth) { if (d > 0) cb.scrollTop = tgt; cb._raf = 0; return; } cb.scrollTop += Math.max(1, d * .22); cb._raf = requestAnimationFrame(step); }; cb._raf = requestAnimationFrame(step); } else cb.scrollTop = cb.scrollHeight; }
 function stickInit() {
   const cb = $('#cb'), ms = $('#ms'); if (!cb || !ms) return;
   if (Date.now() - (S.bmJustSent || 0) < 8000) cb._stick = true;
@@ -3100,7 +3101,7 @@ function v2After() {
   }
   // fecha fija arriba: al subir por la conversación enseña el día de lo que estás viendo
   if (!$('#fdw')) { cb.insertAdjacentHTML('afterbegin', '<div class="fdw" id="fdw"><span id="fdate"></span></div>'); let ft = null;
-    cb.addEventListener('scroll', () => { const box = $('#ms'); if (!box) return; const seps = [...box.querySelectorAll('.daysep')], y = cb.scrollTop + 50; let cur = seps[0]; for (const s of seps) if (s.offsetTop <= y) cur = s; const f = $('#fdate'); if (!f || !cur) return;
+    cb.addEventListener('scroll', () => { const box = $('#ms'); if (!box || Date.now() < (cb._smooth || 0)) return; const seps = [...box.querySelectorAll('.daysep')], y = cb.scrollTop + 50; let cur = seps[0]; for (const s of seps) if (s.offsetTop <= y) cur = s; const f = $('#fdate'); if (!f || !cur) return;
       f.textContent = cur.textContent; f.parentElement.classList.toggle('on', cb.scrollTop > 30 && cb.scrollHeight - cb.scrollTop - cb.clientHeight > 60); clearTimeout(ft); ft = setTimeout(() => $('#fdw')?.classList.remove('on'), 1600); }, { passive: true }); }
   // enviar = escanear: los 4 boomerangs se cierran sobre tu mensaje nuevo y lo recorre el láser
   if (Date.now() - (V2.sentAt || 0) < 5000) { const mine = [...ms.querySelectorAll('.m.me[data-id]')].at(-1); const id = mine && +mine.dataset.id;

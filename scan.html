@@ -34,6 +34,8 @@ body{font-family:Inter,system-ui,sans-serif;background:#dedfe1;color:#222;displa
 .hidden{visibility:hidden}
 .busy svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.trep{background:none;border:0;font-size:20px;padding:4px 8px;margin-right:4px;cursor:pointer;flex:none}
+.rpbg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}.rpbox{background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box}.rpbox textarea{width:100%;box-sizing:border-box;border:1px solid #ccc;border-radius:12px;padding:10px;font:inherit;font-size:15px;margin:10px 0}.rpbox button{width:100%;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:700;margin-top:8px}
 .tcall{background:#2fc23a;color:#fff;border:0;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;margin-right:8px;flex:none}.tcall svg{width:22px;height:22px}
 .act.appcall{width:100%;height:64px;flex-direction:row;gap:10px;justify-content:center;margin-bottom:10px}.act.appcall svg{width:28px;height:28px}
 .callrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -93,6 +95,7 @@ body{background:#121517;color:#e8eaed}
 .act{position:relative;background:var(--ac)!important;border:0;color:#fff!important;box-shadow:none!important;overflow:visible}.act .bfr{inset:-5px}.act .bfr i{width:18px;height:18px}.acts{gap:14px;padding:0 6px}
 .act svg{color:#fff;fill:currentColor}
 /* botones de envío pegados al cuadro de escribir (antes quedaban abajo del todo) y rellenos de su color */
+.dlc{display:flex;align-items:center;gap:12px;margin:12px 0 4px;padding:12px 14px;border-radius:16px;background:#f1f8ff;border:1px solid #cfe3f7;color:#1d1f22;text-decoration:none}.dlc img{width:40px;height:40px;border-radius:10px;flex:none}.dlc span{flex:1;font-size:14px;line-height:1.35;color:#555}.dlc b{display:block;color:#1d1f22;font-size:15px}.dlc i{font-style:normal;font-weight:700;background:#1f86e0;color:#fff;border-radius:20px;padding:8px 14px;font-size:14px}
 .acts{margin-top:14px!important}.status:empty{min-height:0}.act .bfr svg{color:inherit}.act{font-size:16px!important}
 .mail{--ac:#1f86e0}.alert{--ac:#e8352b}.chat,.call{--ac:#2fc23a}
 .act.call{height:56px;flex-direction:row;font-size:16px;background:#2fc23a!important}
@@ -106,9 +109,185 @@ body{background:#121517;color:#e8eaed}
 </head>
 <body>
 <div class="app" id="app"><div class="center">Cargando…</div></div>
+<script>
+// idioma de quien escanea (el de su navegador): español, inglés, francés, alemán, italiano o portugués.
+// Catalán, gallego y euskera → español; cualquier otro idioma → inglés. Los textos del dueño y los mensajes no se traducen.
+(() => { const OK = ['es', 'en', 'fr', 'de', 'it', 'pt'], q = new URLSearchParams(location.search).get('lang');
+  const l = String(q || (navigator.languages && navigator.languages[0]) || navigator.language || 'es').slice(0, 2).toLowerCase();
+  const L = OK.includes(l) ? l : ['ca', 'gl', 'eu'].includes(l) ? 'es' : 'en', IX = { en: 0, fr: 1, de: 2, it: 3, pt: 4 };
+  window.S2C_LANG = L; document.documentElement.lang = L;
+  window.S2C_T = (s, v) => { let r = L === 'es' ? s : ((window.S2C_TR[s] || [])[IX[L]] || s); if (v) r = r.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m); return r; };
+})();
+window.S2C_TR = {
+  '📷 Hecha desde la cámara': ['📷 Taken with the camera', '📷 Prise avec l’appareil photo', '📷 Mit der Kamera aufgenommen', '📷 Scattata con la fotocamera', '📷 Tirada com a câmara'],
+  '🖼️ De la galería': ['🖼️ From the gallery', '🖼️ Depuis la galerie', '🖼️ Aus der Galerie', '🖼️ Dalla galleria', '🖼️ Da galeria'],
+  'archivo': ['file', 'fichier', 'Datei', 'file', 'ficheiro'],
+  'Descargar': ['Download', 'Télécharger', 'Herunterladen', 'Scarica', 'Transferir'],
+  'grabado desde la cámara': ['recorded with the camera', 'filmé avec l’appareil photo', 'mit der Kamera aufgenommen', 'registrato con la fotocamera', 'gravado com a câmara'],
+  'de la galería': ['from the gallery', 'depuis la galerie', 'aus der Galerie', 'dalla galleria', 'da galeria'],
+  'Cancelar': ['Cancel', 'Annuler', 'Abbrechen', 'Annulla', 'Cancelar'],
+  'Este navegador no permite grabar audio.': ['This browser can’t record audio.', 'Ce navigateur ne permet pas d’enregistrer de l’audio.', 'Dieser Browser kann keine Audios aufnehmen.', 'Questo browser non permette di registrare audio.', 'Este navegador não permite gravar áudio.'],
+  'Permite el micrófono para enviar audios.': ['Allow the microphone to send voice messages.', 'Autorisez le micro pour envoyer des messages vocaux.', 'Erlaube das Mikrofon, um Sprachnachrichten zu senden.', 'Consenti il microfono per inviare messaggi vocali.', 'Permite o microfone para enviar áudios.'],
+  'No se ha podido enviar el audio.': ['The voice message couldn’t be sent.', 'Le message vocal n’a pas pu être envoyé.', 'Die Sprachnachricht konnte nicht gesendet werden.', 'Non è stato possibile inviare il messaggio vocale.', 'Não foi possível enviar o áudio.'],
+  'Foto guardada en Documentos/Scan2Com': ['Photo saved in Documents/Scan2Com', 'Photo enregistrée dans Documents/Scan2Com', 'Foto in Dokumente/Scan2Com gespeichert', 'Foto salvata in Documenti/Scan2Com', 'Foto guardada em Documentos/Scan2Com'],
+  'Guardar foto': ['Save photo', 'Enregistrer la photo', 'Foto speichern', 'Salva foto', 'Guardar foto'],
+  'Foto descargada': ['Photo downloaded', 'Photo téléchargée', 'Foto heruntergeladen', 'Foto scaricata', 'Foto transferida'],
+  'No se ha podido descargar la foto': ['The photo couldn’t be downloaded', 'La photo n’a pas pu être téléchargée', 'Das Foto konnte nicht heruntergeladen werden', 'Non è stato possibile scaricare la foto', 'Não foi possível transferir a foto'],
+  'Foto': ['Photo', 'Photo', 'Foto', 'Foto', 'Foto'],
+  'Compartir foto': ['Share photo', 'Partager la photo', 'Foto teilen', 'Condividi foto', 'Partilhar foto'],
+  'Enlace de la foto copiado': ['Photo link copied', 'Lien de la photo copié', 'Link zum Foto kopiert', 'Link della foto copiato', 'Link da foto copiado'],
+  'No se ha podido compartir la foto': ['The photo couldn’t be shared', 'La photo n’a pas pu être partagée', 'Das Foto konnte nicht geteilt werden', 'Non è stato possibile condividere la foto', 'Não foi possível partilhar a foto'],
+  'Volver': ['Back', 'Retour', 'Zurück', 'Indietro', 'Voltar'],
+  'Compartir': ['Share', 'Partager', 'Teilen', 'Condividi', 'Partilhar'],
+  '📍 Ubicación': ['📍 Location', '📍 Position', '📍 Standort', '📍 Posizione', '📍 Localização'],
+  'abrir mapa': ['open map', 'ouvrir la carte', 'Karte öffnen', 'apri la mappa', 'abrir mapa'],
+  '📞 Llamada perdida': ['📞 Missed call', '📞 Appel manqué', '📞 Verpasster Anruf', '📞 Chiamata persa', '📞 Chamada perdida'],
+  '📞 Llamada': ['📞 Call', '📞 Appel', '📞 Anruf', '📞 Chiamata', '📞 Chamada'],
+  '📷 Hacer foto ahora': ['📷 Take a photo now', '📷 Prendre une photo', '📷 Jetzt ein Foto machen', '📷 Scatta una foto ora', '📷 Tirar uma foto agora'],
+  '🖼️ Elegir de la galería': ['🖼️ Choose from the gallery', '🖼️ Choisir dans la galerie', '🖼️ Aus der Galerie wählen', '🖼️ Scegli dalla galleria', '🖼️ Escolher da galeria'],
+  '📍 Enviar mi ubicación': ['📍 Send my location', '📍 Envoyer ma position', '📍 Meinen Standort senden', '📍 Invia la mia posizione', '📍 Enviar a minha localização'],
+  '📄 Enviar un archivo o vídeo': ['📄 Send a file or video', '📄 Envoyer un fichier ou une vidéo', '📄 Eine Datei oder ein Video senden', '📄 Invia un file o un video', '📄 Enviar um ficheiro ou vídeo'],
+  'todos los días': ['every day', 'tous les jours', 'jeden Tag', 'tutti i giorni', 'todos os dias'],
+  'de lunes a viernes': ['Monday to Friday', 'du lundi au vendredi', 'Montag bis Freitag', 'dal lunedì al venerdì', 'de segunda a sexta'],
+  'Este código solo está activo {d}, de {a} a {b}.': ['This code is only active {d}, from {a} to {b}.', 'Ce code n’est actif que {d}, de {a} à {b}.', 'Dieser Code ist nur aktiv: {d}, von {a} bis {b} Uhr.', 'Questo codice è attivo solo {d}, dalle {a} alle {b}.', 'Este código só está ativo {d}, das {a} às {b}.'],
+  '{n} minutos': ['{n} minutes', '{n} minutes', '{n} Minuten', '{n} minuti', '{n} minutos'],
+  '1 minuto': ['1 minute', '1 minute', '1 Minute', '1 minuto', '1 minuto'],
+  '{n} segundos': ['{n} seconds', '{n} secondes', '{n} Sekunden', '{n} secondi', '{n} segundos'],
+  '⏳ Próxima alerta posible dentro de {t}.': ['⏳ You can send another alert in {t}.', '⏳ Prochaine alerte possible dans {t}.', '⏳ Nächster Alarm möglich in {t}.', '⏳ Prossimo avviso possibile tra {t}.', '⏳ Próximo alerta possível dentro de {t}.'],
+  '¿Quieres tus propios códigos?': ['Want your own codes?', 'Vous voulez vos propres codes ?', 'Möchtest du eigene Codes?', 'Vuoi i tuoi codici?', 'Queres os teus próprios códigos?'],
+  'Descarga Scan2Com gratis': ['Get Scan2Com for free', 'Téléchargez Scan2Com gratuitement', 'Lade Scan2Com kostenlos herunter', 'Scarica Scan2Com gratis', 'Descarrega o Scan2Com grátis'],
+  'Invitación a un grupo': ['Group invitation', 'Invitation à un groupe', 'Einladung in eine Gruppe', 'Invito a un gruppo', 'Convite para um grupo'],
+  'Te han invitado a un chat de grupo de Scan2Com. Para entrar, <b>instala la app de Scan2Com</b> y escanea este QR <b>desde la app</b>.': ['You’ve been invited to a Scan2Com group chat. To join, <b>install the Scan2Com app</b> and scan this QR code <b>from the app</b>.', 'Vous êtes invité à un chat de groupe Scan2Com. Pour y entrer, <b>installez l’app Scan2Com</b> et scannez ce QR code <b>depuis l’app</b>.', 'Du wurdest in einen Scan2Com-Gruppenchat eingeladen. Um beizutreten, <b>installiere die Scan2Com-App</b> und scanne diesen QR-Code <b>in der App</b>.', 'Sei stato invitato a una chat di gruppo di Scan2Com. Per entrare, <b>installa l’app Scan2Com</b> e scansiona questo QR <b>dall’app</b>.', 'Foste convidado para um chat de grupo do Scan2Com. Para entrar, <b>instala a app Scan2Com</b> e lê este QR <b>a partir da app</b>.'],
+  'Descargar Scan2Com': ['Download Scan2Com', 'Télécharger Scan2Com', 'Scan2Com herunterladen', 'Scarica Scan2Com', 'Descarregar o Scan2Com'],
+  'Escanea un código Scan2Com con la cámara de tu móvil.': ['Scan a Scan2Com code with your phone’s camera.', 'Scannez un code Scan2Com avec l’appareil photo de votre téléphone.', 'Scanne einen Scan2Com-Code mit der Kamera deines Handys.', 'Scansiona un codice Scan2Com con la fotocamera del telefono.', 'Lê um código Scan2Com com a câmara do telemóvel.'],
+  'Este código ya no existe': ['This code no longer exists', 'Ce code n’existe plus', 'Diesen Code gibt es nicht mehr', 'Questo codice non esiste più', 'Este código já não existe'],
+  'Su dueño lo ha borrado. Ya no llega a nadie.': ['Its owner has deleted it. It no longer reaches anyone.', 'Son propriétaire l’a supprimé. Il n’atteint plus personne.', 'Der Besitzer hat ihn gelöscht. Er erreicht niemanden mehr.', 'Il proprietario l’ha eliminato. Non raggiunge più nessuno.', 'O dono apagou-o. Já não chega a ninguém.'],
+  'Código no encontrado': ['Code not found', 'Code introuvable', 'Code nicht gefunden', 'Codice non trovato', 'Código não encontrado'],
+  'Revisa que el QR se haya leído bien.': ['Check that the QR code was read correctly.', 'Vérifiez que le QR code a bien été lu.', 'Prüfe, ob der QR-Code richtig gelesen wurde.', 'Controlla che il QR sia stato letto bene.', 'Confirma que o QR foi lido corretamente.'],
+  'Pegatina sin activar': ['Sticker not activated', 'Autocollant non activé', 'Aufkleber nicht aktiviert', 'Adesivo non attivato', 'Autocolante por ativar'],
+  'Esta pegatina Scan2Com aún no tiene dueño. Si es tuya, vincúlala desde la app escaneando el QR maestro de tu pack.': ['This Scan2Com sticker doesn’t have an owner yet. If it’s yours, link it from the app by scanning the master QR code of your pack.', 'Cet autocollant Scan2Com n’a pas encore de propriétaire. S’il est à vous, associez-le depuis l’app en scannant le QR code principal de votre pack.', 'Dieser Scan2Com-Aufkleber hat noch keinen Besitzer. Wenn er dir gehört, verknüpfe ihn in der App, indem du den Haupt-QR-Code deines Pakets scannst.', 'Questo adesivo Scan2Com non ha ancora un proprietario. Se è tuo, collegalo dall’app scansionando il QR principale della tua confezione.', 'Este autocolante Scan2Com ainda não tem dono. Se for teu, associa-o na app lendo o QR principal do teu pack.'],
+  'Abriendo': ['Opening', 'Ouverture de', 'Öffne', 'Apertura di', 'A abrir'],
+  'Chat de grupo': ['Group chat', 'Chat de groupe', 'Gruppenchat', 'Chat di gruppo', 'Chat de grupo'],
+  'Esto es un chat de grupo': ['This is a group chat', 'Ceci est un chat de groupe', 'Das ist ein Gruppenchat', 'Questa è una chat di gruppo', 'Isto é um chat de grupo'],
+  'Para entrar, <b>instala la app de Scan2Com</b> y escanea este código <b>desde la app</b>. Así recibirás los mensajes del grupo en tu móvil.': ['To join, <b>install the Scan2Com app</b> and scan this code <b>from the app</b>. That way you’ll get the group’s messages on your phone.', 'Pour y entrer, <b>installez l’app Scan2Com</b> et scannez ce code <b>depuis l’app</b>. Vous recevrez ainsi les messages du groupe sur votre téléphone.', 'Um beizutreten, <b>installiere die Scan2Com-App</b> und scanne diesen Code <b>in der App</b>. So bekommst du die Nachrichten der Gruppe auf dein Handy.', 'Per entrare, <b>installa l’app Scan2Com</b> e scansiona questo codice <b>dall’app</b>. Così riceverai i messaggi del gruppo sul telefono.', 'Para entrar, <b>instala a app Scan2Com</b> e lê este código <b>a partir da app</b>. Assim recebes as mensagens do grupo no telemóvel.'],
+  'Entrarás con un alias al azar (por ejemplo «Zorro azul»): nadie verá tu teléfono ni tu email.': ['You’ll join with a random nickname (for example “Blue Fox”): nobody will see your phone number or email.', 'Vous entrerez avec un pseudo au hasard (par exemple « Renard bleu ») : personne ne verra votre numéro ni votre e-mail.', 'Du trittst mit einem zufälligen Spitznamen bei (zum Beispiel „Blauer Fuchs“): Niemand sieht deine Nummer oder deine E-Mail.', 'Entrerai con un soprannome a caso (per esempio «Volpe blu»): nessuno vedrà il tuo numero né la tua email.', 'Entras com uma alcunha ao acaso (por exemplo «Raposa azul»): ninguém verá o teu número nem o teu email.'],
+  'la app estará muy pronto en la App Store.': ['the app will be on the App Store very soon.', 'l’app sera très bientôt sur l’App Store.', 'die App ist bald im App Store.', 'l’app sarà molto presto sull’App Store.', 'a app estará muito em breve na App Store.'],
+  '⬇️ Descargar la app (Android)': ['⬇️ Download the app (Android)', '⬇️ Télécharger l’app (Android)', '⬇️ App herunterladen (Android)', '⬇️ Scarica l’app (Android)', '⬇️ Descarregar a app (Android)'],
+  'Fuera de horario': ['Outside opening hours', 'Hors horaires', 'Außerhalb der Zeiten', 'Fuori orario', 'Fora de horas'],
+  'Código desactivado temporalmente': ['Code temporarily turned off', 'Code désactivé temporairement', 'Code vorübergehend deaktiviert', 'Codice disattivato temporaneamente', 'Código desativado temporariamente'],
+  'El dueño lo ha apagado: ahora no se le puede escribir.': ['The owner has turned it off: you can’t write to them right now.', 'Le propriétaire l’a désactivé : impossible de lui écrire pour le moment.', 'Der Besitzer hat ihn ausgeschaltet: Du kannst ihm gerade nicht schreiben.', 'Il proprietario l’ha spento: ora non gli si può scrivere.', 'O dono desligou-o: agora não lhe podes escrever.'],
+  'Escribe y envía': ['Type and send', 'Écrivez et envoyez', 'Schreiben und senden', 'Scrivi e invia', 'Escreve e envia'],
+  'Esperando a que el dueño lo lea': ['Waiting for the owner to read it', 'En attente de lecture par le propriétaire', 'Warte, bis der Besitzer es liest', 'In attesa che il proprietario lo legga', 'À espera que o dono leia'],
+  '✅ Ya está solucionado · detener la alerta': ['✅ It’s sorted · stop the alert', '✅ C’est réglé · arrêter l’alerte', '✅ Hat sich erledigt · Alarm stoppen', '✅ Tutto risolto · ferma l’avviso', '✅ Já está resolvido · parar o alerta'],
+  'Llamar por la app': ['Call through the app', 'Appeler via l’app', 'Über die App anrufen', 'Chiama tramite l’app', 'Ligar pela app'],
+  'Enviar alerta': ['Send alert', 'Envoyer une alerte', 'Alarm senden', 'Invia avviso', 'Enviar alerta'],
+  'Ni el dueño ni tú veis el teléfono o el email del otro.': ['Neither you nor the owner can see each other’s phone number or email.', 'Ni vous ni le propriétaire ne voyez le numéro ou l’e-mail de l’autre.', 'Weder du noch der Besitzer seht die Nummer oder E-Mail des anderen.', 'Né tu né il proprietario vedete il numero o l’email dell’altro.', 'Nem tu nem o dono veem o número ou o email do outro.'],
+  'Instala la app Scan2Com': ['Install the Scan2Com app', 'Installez l’app Scan2Com', 'Installiere die Scan2Com-App', 'Installa l’app Scan2Com', 'Instala a app Scan2Com'],
+  'Crea tus propios códigos y recibe los avisos al momento': ['Create your own codes and get alerts instantly', 'Créez vos propres codes et recevez les alertes aussitôt', 'Erstelle eigene Codes und erhalte Benachrichtigungen sofort', 'Crea i tuoi codici e ricevi gli avvisi all’istante', 'Cria os teus próprios códigos e recebe os avisos na hora'],
+  '⏳ Podrás enviar otra alerta dentro de {t}.': ['⏳ You can send another alert in {t}.', '⏳ Vous pourrez envoyer une autre alerte dans {t}.', '⏳ Du kannst in {t} einen weiteren Alarm senden.', '⏳ Potrai inviare un altro avviso tra {t}.', '⏳ Podes enviar outro alerta dentro de {t}.'],
+  'Aviso enviado al abrir 🔊': ['Alert sent when you opened it 🔊', 'Alerte envoyée à l’ouverture 🔊', 'Alarm beim Öffnen gesendet 🔊', 'Avviso inviato all’apertura 🔊', 'Alerta enviado ao abrir 🔊'],
+  'Alerta enviada 🔊': ['Alert sent 🔊', 'Alerte envoyée 🔊', 'Alarm gesendet 🔊', 'Avviso inviato 🔊', 'Alerta enviado 🔊'],
+  'Mensaje enviado ✉️': ['Message sent ✉️', 'Message envoyé ✉️', 'Nachricht gesendet ✉️', 'Messaggio inviato ✉️', 'Mensagem enviada ✉️'],
+  'No se ha podido enviar. Revisa tu conexión.': ['It couldn’t be sent. Check your connection.', 'L’envoi a échoué. Vérifiez votre connexion.', 'Senden fehlgeschlagen. Prüfe deine Verbindung.', 'Invio non riuscito. Controlla la connessione.', 'Não foi possível enviar. Verifica a ligação.'],
+  '¿Detener la alerta? Al dueño le dejará de sonar y verá que ya está solucionado.': ['Stop the alert? It will stop ringing on the owner’s phone and they’ll see it’s sorted.', 'Arrêter l’alerte ? Elle cessera de sonner chez le propriétaire, qui verra que c’est réglé.', 'Alarm stoppen? Beim Besitzer hört es auf zu klingeln und er sieht, dass es sich erledigt hat.', 'Fermare l’avviso? Al proprietario smetterà di suonare e vedrà che è tutto risolto.', 'Parar o alerta? Deixa de tocar ao dono e ele verá que já está resolvido.'],
+  '✅ Alerta detenida. ¡Gracias!': ['✅ Alert stopped. Thank you!', '✅ Alerte arrêtée. Merci !', '✅ Alarm gestoppt. Danke!', '✅ Avviso fermato. Grazie!', '✅ Alerta parado. Obrigado!'],
+  'El dueño ya la había visto.': ['The owner had already seen it.', 'Le propriétaire l’avait déjà vue.', 'Der Besitzer hatte ihn schon gesehen.', 'Il proprietario l’aveva già visto.', 'O dono já o tinha visto.'],
+  'No se ha podido detener ahora.': ['It couldn’t be stopped right now.', 'Impossible de l’arrêter pour le moment.', 'Konnte gerade nicht gestoppt werden.', 'Non è stato possibile fermarlo ora.', 'Não foi possível parar agora.'],
+  'Alerta recibida': ['Alert received', 'Alerte reçue', 'Alarm erhalten', 'Avviso ricevuto', 'Alerta recebido'],
+  'Mensaje leído': ['Message read', 'Message lu', 'Nachricht gelesen', 'Messaggio letto', 'Mensagem lida'],
+  'El dueño de “{n}” ya lo ha visto. ¡Gracias por avisar!': ['The owner of “{n}” has seen it. Thanks for letting them know!', 'Le propriétaire de « {n} » l’a vu. Merci de l’avoir prévenu !', 'Der Besitzer von „{n}“ hat es gesehen. Danke für den Hinweis!', 'Il proprietario di «{n}» l’ha visto. Grazie per l’avviso!', 'O dono de «{n}» já viu. Obrigado por avisar!'],
+  'Escribe tu mensaje. Si quieres respuesta, deja un email: solo lo verá el dueño.': ['Write your message. If you want a reply, leave an email: only the owner will see it.', 'Écrivez votre message. Si vous voulez une réponse, laissez un e-mail : seul le propriétaire le verra.', 'Schreib deine Nachricht. Wenn du eine Antwort möchtest, hinterlasse eine E-Mail: Nur der Besitzer sieht sie.', 'Scrivi il tuo messaggio. Se vuoi una risposta, lascia un’email: la vedrà solo il proprietario.', 'Escreve a tua mensagem. Se quiseres resposta, deixa um email: só o dono o verá.'],
+  'Tu mensaje': ['Your message', 'Votre message', 'Deine Nachricht', 'Il tuo messaggio', 'A tua mensagem'],
+  'Tu email (opcional)': ['Your email (optional)', 'Votre e-mail (facultatif)', 'Deine E-Mail (optional)', 'La tua email (facoltativa)', 'O teu email (opcional)'],
+  'Enviar': ['Send', 'Envoyer', 'Senden', 'Invia', 'Enviar'],
+  'No se ha podido abrir el chat.': ['The chat couldn’t be opened.', 'Le chat n’a pas pu s’ouvrir.', 'Der Chat konnte nicht geöffnet werden.', 'Non è stato possibile aprire la chat.', 'Não foi possível abrir o chat.'],
+  'No se ha podido llamar.': ['The call couldn’t be made.', 'L’appel n’a pas pu être passé.', 'Der Anruf konnte nicht gestartet werden.', 'Non è stato possibile chiamare.', 'Não foi possível ligar.'],
+  '🚩 Denunciar este chat': ['🚩 Report this chat', '🚩 Signaler ce chat', '🚩 Diesen Chat melden', '🚩 Segnala questa chat', '🚩 Denunciar este chat'],
+  'Se enviará a Scan2Com una copia de los <b>{n}</b> mensajes de este chat que hay en este navegador, con sus fotos, audios y archivos. Cada mensaje lleva un sello del servidor que demuestra que es auténtico y permite identificar a quien lo envió.<br><br>La denuncia se guarda <b>1 año</b> para revisarla y, si hace falta, entregarla a la policía. La otra persona no sabrá que la has denunciado.': [
+    'A copy of the <b>{n}</b> messages of this chat stored in this browser will be sent to Scan2Com, with their photos, voice messages and files. Each message carries a server seal that proves it’s genuine and identifies who sent it.<br><br>The report is kept for <b>1 year</b> to be reviewed and, if needed, handed to the police. The other person won’t know you reported them.',
+    'Une copie des <b>{n}</b> messages de ce chat enregistrés dans ce navigateur sera envoyée à Scan2Com, avec leurs photos, messages vocaux et fichiers. Chaque message porte un sceau du serveur qui prouve qu’il est authentique et permet d’identifier son expéditeur.<br><br>Le signalement est conservé <b>1 an</b> pour être examiné et, si nécessaire, transmis à la police. L’autre personne ne saura pas que vous l’avez signalée.',
+    'Eine Kopie der <b>{n}</b> Nachrichten dieses Chats, die in diesem Browser gespeichert sind, wird mit Fotos, Sprachnachrichten und Dateien an Scan2Com gesendet. Jede Nachricht trägt ein Siegel des Servers, das ihre Echtheit belegt und den Absender identifiziert.<br><br>Die Meldung wird <b>1 Jahr</b> aufbewahrt, um sie zu prüfen und bei Bedarf der Polizei zu übergeben. Die andere Person erfährt nicht, dass du sie gemeldet hast.',
+    'Verrà inviata a Scan2Com una copia dei <b>{n}</b> messaggi di questa chat salvati in questo browser, con foto, messaggi vocali e file. Ogni messaggio porta un sigillo del server che dimostra che è autentico e permette di identificare chi l’ha inviato.<br><br>La segnalazione viene conservata <b>1 anno</b> per esaminarla e, se necessario, consegnarla alla polizia. L’altra persona non saprà che l’hai segnalata.',
+    'Será enviada ao Scan2Com uma cópia das <b>{n}</b> mensagens deste chat guardadas neste navegador, com as fotos, áudios e ficheiros. Cada mensagem leva um selo do servidor que prova que é autêntica e permite identificar quem a enviou.<br><br>A denúncia é guardada durante <b>1 ano</b> para ser analisada e, se for preciso, entregue à polícia. A outra pessoa não saberá que a denunciaste.'],
+  '¿Qué ha pasado? (opcional)': ['What happened? (optional)', 'Que s’est-il passé ? (facultatif)', 'Was ist passiert? (optional)', 'Cos’è successo? (facoltativo)', 'O que aconteceu? (opcional)'],
+  'Si alguien está en peligro, llama al <b>112</b>.': ['If someone is in danger, call <b>112</b>.', 'Si quelqu’un est en danger, appelez le <b>112</b>.', 'Wenn jemand in Gefahr ist, ruf die <b>112</b> an.', 'Se qualcuno è in pericolo, chiama il <b>112</b>.', 'Se alguém estiver em perigo, liga para o <b>112</b>.'],
+  'Enviar denuncia': ['Send report', 'Envoyer le signalement', 'Meldung senden', 'Invia segnalazione', 'Enviar denúncia'],
+  'Enviando…': ['Sending…', 'Envoi…', 'Wird gesendet…', 'Invio…', 'A enviar…'],
+  'Has enviado demasiadas denuncias hoy. Inténtalo mañana.': ['You’ve sent too many reports today. Try again tomorrow.', 'Vous avez envoyé trop de signalements aujourd’hui. Réessayez demain.', 'Du hast heute zu viele Meldungen gesendet. Versuch es morgen wieder.', 'Hai inviato troppe segnalazioni oggi. Riprova domani.', 'Enviaste demasiadas denúncias hoje. Tenta amanhã.'],
+  'No se ha podido enviar la denuncia.': ['The report couldn’t be sent.', 'Le signalement n’a pas pu être envoyé.', 'Die Meldung konnte nicht gesendet werden.', 'Non è stato possibile inviare la segnalazione.', 'Não foi possível enviar a denúncia.'],
+  'Subiendo fotos y audios… {n}': ['Uploading photos and voice messages… {n}', 'Envoi des photos et messages vocaux… {n}', 'Fotos und Sprachnachrichten werden hochgeladen… {n}', 'Caricamento di foto e vocali… {n}', 'A carregar fotos e áudios… {n}'],
+  'Denuncia enviada. Gracias.': ['Report sent. Thank you.', 'Signalement envoyé. Merci.', 'Meldung gesendet. Danke.', 'Segnalazione inviata. Grazie.', 'Denúncia enviada. Obrigado.'],
+  'Denunciar': ['Report', 'Signaler', 'Melden', 'Segnala', 'Denunciar'],
+  'Llamar': ['Call', 'Appeler', 'Anrufen', 'Chiama', 'Ligar'],
+  'Mis chats': ['My chats', 'Mes chats', 'Meine Chats', 'Le mie chat', 'Os meus chats'],
+  'chat anónimo': ['anonymous chat', 'chat anonyme', 'anonymer Chat', 'chat anonima', 'chat anónimo'],
+  'eres': ['you are', 'vous êtes', 'du bist', 'sei', 'és'],
+  'Volver a ocultarme': ['Hide my name again', 'Me masquer à nouveau', 'Wieder verbergen', 'Nascondimi di nuovo', 'Voltar a esconder-me'],
+  'Revelar mi nombre': ['Reveal my name', 'Révéler mon nom', 'Meinen Namen zeigen', 'Rivela il mio nome', 'Revelar o meu nome'],
+  'Escribe tu mensaje. Ninguno de los dos verá el teléfono ni el email del otro.': ['Write your message. Neither of you will see the other’s phone number or email.', 'Écrivez votre message. Aucun de vous deux ne verra le numéro ni l’e-mail de l’autre.', 'Schreib deine Nachricht. Keiner von euch sieht die Nummer oder E-Mail des anderen.', 'Scrivi il tuo messaggio. Nessuno dei due vedrà il numero o l’email dell’altro.', 'Escreve a tua mensagem. Nenhum dos dois verá o número nem o email do outro.'],
+  'El dueño te ha bloqueado en este grupo.': ['The owner has blocked you in this group.', 'Le propriétaire vous a bloqué dans ce groupe.', 'Der Besitzer hat dich in dieser Gruppe blockiert.', 'Il proprietario ti ha bloccato in questo gruppo.', 'O dono bloqueou-te neste grupo.'],
+  'El dueño ha cerrado este chat.': ['The owner has closed this chat.', 'Le propriétaire a fermé ce chat.', 'Der Besitzer hat diesen Chat geschlossen.', 'Il proprietario ha chiuso questa chat.', 'O dono fechou este chat.'],
+  'Enviar foto, ubicación o archivo': ['Send a photo, location or file', 'Envoyer une photo, une position ou un fichier', 'Foto, Standort oder Datei senden', 'Invia foto, posizione o file', 'Enviar foto, localização ou ficheiro'],
+  'Escribe el nombre que verán los demás.\n\n⚠️ Si escribes tu nombre real, estás revelando tu identidad a todo el grupo. Los demás verán un aviso de que no pueden saber si es tu nombre de verdad.': [
+    'Type the name the others will see.\n\n⚠️ If you type your real name, you are revealing your identity to the whole group. The others will see a notice that they can’t know whether it’s your real name.',
+    'Écrivez le nom que les autres verront.\n\n⚠️ Si vous écrivez votre vrai nom, vous révélez votre identité à tout le groupe. Les autres verront un avertissement indiquant qu’ils ne peuvent pas savoir si c’est votre vrai nom.',
+    'Gib den Namen ein, den die anderen sehen.\n\n⚠️ Wenn du deinen echten Namen eingibst, gibst du deine Identität der ganzen Gruppe preis. Die anderen sehen einen Hinweis, dass sie nicht wissen können, ob es dein echter Name ist.',
+    'Scrivi il nome che vedranno gli altri.\n\n⚠️ Se scrivi il tuo vero nome, riveli la tua identità a tutto il gruppo. Gli altri vedranno un avviso che non possono sapere se è il tuo vero nome.',
+    'Escreve o nome que os outros vão ver.\n\n⚠️ Se escreveres o teu nome verdadeiro, estás a revelar a tua identidade a todo o grupo. Os outros verão um aviso de que não podem saber se é o teu nome verdadeiro.'],
+  'No se ha podido obtener tu ubicación. Permite la ubicación e inténtalo de nuevo.': ['Your location couldn’t be found. Allow location access and try again.', 'Votre position n’a pas pu être obtenue. Autorisez la localisation et réessayez.', 'Dein Standort konnte nicht ermittelt werden. Erlaube den Standortzugriff und versuch es noch einmal.', 'Non è stato possibile ottenere la tua posizione. Consenti la posizione e riprova.', 'Não foi possível obter a tua localização. Permite a localização e tenta de novo.'],
+  '¿Enviar tu ubicación actual a este chat? La otra persona la verá en el mapa.': ['Send your current location to this chat? The other person will see it on a map.', 'Envoyer votre position actuelle dans ce chat ? L’autre personne la verra sur la carte.', 'Deinen aktuellen Standort in diesen Chat senden? Die andere Person sieht ihn auf der Karte.', 'Inviare la tua posizione attuale in questa chat? L’altra persona la vedrà sulla mappa.', 'Enviar a tua localização atual para este chat? A outra pessoa vai vê-la no mapa.'],
+  'Ese tipo de archivo no se puede enviar. Prueba con PDF, Word, Excel, imagen, audio, vídeo o ZIP.': ['That type of file can’t be sent. Try PDF, Word, Excel, image, audio, video or ZIP.', 'Ce type de fichier ne peut pas être envoyé. Essayez PDF, Word, Excel, image, audio, vidéo ou ZIP.', 'Dieser Dateityp kann nicht gesendet werden. Versuch es mit PDF, Word, Excel, Bild, Audio, Video oder ZIP.', 'Questo tipo di file non si può inviare. Prova con PDF, Word, Excel, immagine, audio, video o ZIP.', 'Esse tipo de ficheiro não pode ser enviado. Experimenta PDF, Word, Excel, imagem, áudio, vídeo ou ZIP.'],
+  'El archivo pesa {s}. El máximo son 10 MB.': ['The file is {s}. The limit is 10 MB.', 'Le fichier pèse {s}. Le maximum est de 10 Mo.', 'Die Datei ist {s} groß. Maximal sind 10 MB erlaubt.', 'Il file pesa {s}. Il massimo è 10 MB.', 'O ficheiro tem {s}. O máximo são 10 MB.'],
+  'Has borrado este mensaje': ['You deleted this message', 'Vous avez supprimé ce message', 'Du hast diese Nachricht gelöscht', 'Hai eliminato questo messaggio', 'Apagaste esta mensagem'],
+  'Mensaje borrado': ['Message deleted', 'Message supprimé', 'Nachricht gelöscht', 'Messaggio eliminato', 'Mensagem apagada'],
+  'Dueño del código': ['Code owner', 'Propriétaire du code', 'Besitzer des Codes', 'Proprietario del codice', 'Dono do código'],
+  'Participante': ['Participant', 'Participant', 'Teilnehmer', 'Partecipante', 'Participante'],
+  'Tú': ['You', 'Vous', 'Du', 'Tu', 'Tu'],
+  'Dueño': ['Owner', 'Propriétaire', 'Besitzer', 'Proprietario', 'Dono'],
+  '↩️ Responder': ['↩️ Reply', '↩️ Répondre', '↩️ Antworten', '↩️ Rispondi', '↩️ Responder'],
+  '🗑️ Borrar para todos': ['🗑️ Delete for everyone', '🗑️ Supprimer pour tous', '🗑️ Für alle löschen', '🗑️ Elimina per tutti', '🗑️ Apagar para todos'],
+  '¿Borrar este mensaje para los dos?': ['Delete this message for both of you?', 'Supprimer ce message pour vous deux ?', 'Diese Nachricht für euch beide löschen?', 'Eliminare questo messaggio per entrambi?', 'Apagar esta mensagem para os dois?'],
+  'Este archivo ya no está disponible.': ['This file is no longer available.', 'Ce fichier n’est plus disponible.', 'Diese Datei ist nicht mehr verfügbar.', 'Questo file non è più disponibile.', 'Este ficheiro já não está disponível.'],
+  'Ya has enviado una alerta a este código hace poco.': ['You sent an alert to this code a short while ago.', 'Vous avez déjà envoyé une alerte à ce code il y a peu.', 'Du hast diesem Code vor Kurzem schon einen Alarm gesendet.', 'Hai già inviato un avviso a questo codice poco fa.', 'Já enviaste um alerta a este código há pouco.'],
+  'Has enviado alertas a demasiados códigos en poco tiempo. Inténtalo más tarde.': ['You’ve sent alerts to too many codes in a short time. Try again later.', 'Vous avez envoyé des alertes à trop de codes en peu de temps. Réessayez plus tard.', 'Du hast in kurzer Zeit zu vielen Codes Alarme gesendet. Versuch es später noch einmal.', 'Hai inviato avvisi a troppi codici in poco tempo. Riprova più tardi.', 'Enviaste alertas a demasiados códigos em pouco tempo. Tenta mais tarde.'],
+  'Este código está recibiendo demasiadas alertas. Se ha pausado un rato por seguridad.': ['This code is getting too many alerts. It has been paused for a while for safety.', 'Ce code reçoit trop d’alertes. Il a été mis en pause un moment par sécurité.', 'Dieser Code erhält zu viele Alarme. Er wurde zur Sicherheit kurz pausiert.', 'Questo codice sta ricevendo troppi avvisi. È stato messo in pausa per un po’ per sicurezza.', 'Este código está a receber demasiados alertas. Foi pausado durante um tempo por segurança.'],
+  'Se han enviado demasiados avisos. Inténtalo en unos minutos.': ['Too many alerts have been sent. Try again in a few minutes.', 'Trop d’alertes ont été envoyées. Réessayez dans quelques minutes.', 'Es wurden zu viele Alarme gesendet. Versuch es in ein paar Minuten noch einmal.', 'Sono stati inviati troppi avvisi. Riprova tra qualche minuto.', 'Foram enviados demasiados avisos. Tenta daqui a uns minutos.'],
+  'Este código no está disponible ahora.': ['This code isn’t available right now.', 'Ce code n’est pas disponible pour le moment.', 'Dieser Code ist gerade nicht verfügbar.', 'Questo codice ora non è disponibile.', 'Este código não está disponível agora.'],
+  'El dueño no tiene activada esta opción.': ['The owner hasn’t turned this option on.', 'Le propriétaire n’a pas activé cette option.', 'Der Besitzer hat diese Option nicht aktiviert.', 'Il proprietario non ha attivato questa opzione.', 'O dono não tem esta opção ativada.'],
+  'Este chat está cerrado.': ['This chat is closed.', 'Ce chat est fermé.', 'Dieser Chat ist geschlossen.', 'Questa chat è chiusa.', 'Este chat está fechado.'],
+  'No tienes acceso a este chat.': ['You don’t have access to this chat.', 'Vous n’avez pas accès à ce chat.', 'Du hast keinen Zugriff auf diesen Chat.', 'Non hai accesso a questa chat.', 'Não tens acesso a este chat.'],
+  'El dueño no tiene activadas las llamadas por la app.': ['The owner hasn’t turned on calls through the app.', 'Le propriétaire n’a pas activé les appels via l’app.', 'Der Besitzer hat Anrufe über die App nicht aktiviert.', 'Il proprietario non ha attivato le chiamate tramite l’app.', 'O dono não tem as chamadas pela app ativadas.'],
+  'Ya hay una llamada en curso.': ['There’s already a call in progress.', 'Un appel est déjà en cours.', 'Es läuft bereits ein Anruf.', 'C’è già una chiamata in corso.', 'Já há uma chamada a decorrer.'],
+  'Demasiadas llamadas seguidas. Prueba más tarde.': ['Too many calls in a row. Try again later.', 'Trop d’appels d’affilée. Réessayez plus tard.', 'Zu viele Anrufe hintereinander. Versuch es später noch einmal.', 'Troppe chiamate di seguito. Riprova più tardi.', 'Demasiadas chamadas seguidas. Tenta mais tarde.'],
+  'Demasiados intentos. Prueba en unos minutos.': ['Too many attempts. Try again in a few minutes.', 'Trop de tentatives. Réessayez dans quelques minutes.', 'Zu viele Versuche. Versuch es in ein paar Minuten noch einmal.', 'Troppi tentativi. Riprova tra qualche minuto.', 'Demasiadas tentativas. Tenta daqui a uns minutos.'],
+  '📷 Foto': ['📷 Photo', '📷 Photo', '📷 Foto', '📷 Foto', '📷 Foto'],
+  '🎤 Audio': ['🎤 Voice message', '🎤 Message vocal', '🎤 Sprachnachricht', '🎤 Vocale', '🎤 Áudio'],
+  '🎥 Vídeo': ['🎥 Video', '🎥 Vidéo', '🎥 Video', '🎥 Video', '🎥 Vídeo'],
+  '📎 Archivo': ['📎 File', '📎 Fichier', '📎 Datei', '📎 File', '📎 Ficheiro'],
+  'Sin permiso de micrófono': ['No microphone permission', 'Pas d’accès au micro', 'Keine Mikrofonberechtigung', 'Nessun permesso per il microfono', 'Sem permissão de microfone'],
+  'No se ha podido conectar': ['Couldn’t connect', 'Connexion impossible', 'Verbindung fehlgeschlagen', 'Impossibile connettersi', 'Não foi possível ligar'],
+  'Se ha perdido la conexión': ['Connection lost', 'Connexion perdue', 'Verbindung verloren', 'Connessione persa', 'A ligação perdeu-se'],
+  'Reconectando…': ['Reconnecting…', 'Reconnexion…', 'Verbindung wird wiederhergestellt…', 'Riconnessione…', 'A religar…'],
+  'Conectando…': ['Connecting…', 'Connexion…', 'Verbinden…', 'Connessione…', 'A ligar…'],
+  'Llamando…': ['Calling…', 'Appel en cours…', 'Anruf läuft…', 'Chiamata in corso…', 'A chamar…'],
+  'No contesta': ['No answer', 'Pas de réponse', 'Keine Antwort', 'Non risponde', 'Não atende'],
+  'Te está llamando…': ['Calling you…', 'Vous appelle…', 'Ruft dich an…', 'Ti sta chiamando…', 'Está a ligar-te…'],
+  'Silenciar': ['Mute', 'Couper le micro', 'Stumm', 'Muto', 'Silenciar'],
+  'Altavoz': ['Speaker', 'Haut-parleur', 'Lautsprecher', 'Vivavoce', 'Altifalante'],
+  'Colgar': ['Hang up', 'Raccrocher', 'Auflegen', 'Riaggancia', 'Desligar'],
+  'Rechazar': ['Decline', 'Refuser', 'Ablehnen', 'Rifiuta', 'Recusar'],
+  'Contestar': ['Answer', 'Répondre', 'Annehmen', 'Rispondi', 'Atender'],
+  'Llamada de Scan2Com · sin números de teléfono': ['Scan2Com call · no phone numbers', 'Appel Scan2Com · sans numéro de téléphone', 'Scan2Com-Anruf · ohne Telefonnummern', 'Chiamata Scan2Com · senza numeri di telefono', 'Chamada Scan2Com · sem números de telefone'],
+  'Llamada rechazada': ['Call declined', 'Appel refusé', 'Anruf abgelehnt', 'Chiamata rifiutata', 'Chamada recusada'],
+  'Llamada finalizada': ['Call ended', 'Appel terminé', 'Anruf beendet', 'Chiamata terminata', 'Chamada terminada'],
+  'Contestada en otro aparato': ['Answered on another device', 'Répondu sur un autre appareil', 'Auf einem anderen Gerät angenommen', 'Risposto su un altro dispositivo', 'Atendida noutro aparelho']
+};
+</script>
 <script src="/app/call.js"></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+// textos en el idioma de quien escanea (ver S2C_T); los textos del dueño y los mensajes no se traducen
+const t = window.S2C_T, tr = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, t(v)]));
 // ---------- registro de errores (beta) ----------
 // Cuando algo falla (error de JavaScript, respuesta de error del servidor, fallo de red o aviso «No se ha podido…»), se apunta en el servidor
 // qué ha fallado, en qué pantalla y con qué versión, asociado al usuario. No se guarda el contenido de mensajes ni lo que se envía.
@@ -147,21 +326,21 @@ const sb = createClient('https://kbkyosyenotqjcgujbmn.supabase.co', 'sb_publisha
 // ---- fotos en el chat: el mensaje lleva "img:" + la dirección de la foto (comprimida en el móvil, sin datos de ubicación)
 const PHOTO_URL = 'https://kbkyosyenotqjcgujbmn.supabase.co/storage/v1/object/public/chat-photos/';
 const isPhoto = b => typeof b === 'string' && b.startsWith('img:' + PHOTO_URL);
-const photoTag = b => /#cam$/.test(b) ? '<span class="phsrc cam">📷 Hecha desde la cámara</span>' : /#gal$/.test(b) ? '<span class="phsrc">🖼️ De la galería</span>' : '';
+const photoTag = b => /#cam$/.test(b) ? '<span class="phsrc cam">' + t('📷 Hecha desde la cámara') + '</span>' : /#gal$/.test(b) ? '<span class="phsrc">' + t('🖼️ De la galería') + '</span>' : '';
 const AUDIO_URL = 'https://kbkyosyenotqjcgujbmn.supabase.co/storage/v1/object/public/chat-audio/';
 const isAudio = b => typeof b === 'string' && b.startsWith('aud:' + AUDIO_URL);
 const audBody = b => { const u = b.slice(4).replace(/#.*$/, ''), s = +(b.match(/#(\d+)$/) || [])[1] || 0; return `<div class="aud"><audio controls preload="none" src="${esc(u)}"></audio><span>🎤 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span></div>`; };
 // archivos adjuntos: "fil:" + dirección + "#" + tamaño + "|" + nombre original (igual que en la app)
 const FILE_URL = 'https://kbkyosyenotqjcgujbmn.supabase.co/storage/v1/object/public/chat-files/';
 const isFile = b => typeof b === 'string' && b.startsWith('fil:' + FILE_URL);
-const fileMeta = b => { const [u, m = ''] = b.slice(4).split('#'), i = m.indexOf('|'), size = +m.slice(0, i) || 0; let name = 'archivo'; try { name = decodeURIComponent(m.slice(i + 1)) || name; } catch (e) {} return { u, size, name }; };
+const fileMeta = b => { const [u, m = ''] = b.slice(4).split('#'), i = m.indexOf('|'), size = +m.slice(0, i) || 0; let name = t('archivo'); try { name = decodeURIComponent(m.slice(i + 1)) || name; } catch (e) {} return { u, size, name }; };
 const fSize = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 const fileBody = b => { const { u, size, name } = fileMeta(b), ext = (name.match(/\.(\w{1,5})$/) || [, '?'])[1].toUpperCase();
-  return `<a class="filw" href="${esc(u)}?download=${encodeURIComponent(name)}" target="_blank" rel="noopener"><i class="fic">${esc(ext)}</i><span class="fnm"><b>${esc(name)}</b><small>${fSize(size)} · Descargar</small></span></a>`; };
+  return `<a class="filw" href="${esc(u)}?download=${encodeURIComponent(name)}" target="_blank" rel="noopener"><i class="fic">${esc(ext)}</i><span class="fnm"><b>${esc(name)}</b><small>${fSize(size)} · ${t('Descargar')}</small></span></a>`; };
 const FILE_TYPES = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', odt: 'application/vnd.oasis.opendocument.text', ods: 'application/vnd.oasis.opendocument.spreadsheet', odp: 'application/vnd.oasis.opendocument.presentation', txt: 'text/plain', csv: 'text/csv', zip: 'application/zip', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', heic: 'image/heic', mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav', mp4: 'video/mp4', mov: 'video/quicktime', '3gp': 'video/3gpp', webm: 'video/webm' };
 const FILE_MAX = 10 * 1048576;
 const isVideo = b => typeof b === 'string' && b.startsWith('vid:' + FILE_URL);
-const vidBody = b => { const u = b.slice(4).replace(/#.*$/, ''), s = +(b.match(/#(\d+)$/) || [])[1] || 0; return `<div class="vidw"><video class="mvid" controls playsinline preload="metadata" poster="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" src="${esc(u)}#t=0.1"></video><span>🎥 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}${/[?&]src=cam\b/.test(u) ? ' · grabado desde la cámara' : /[?&]src=gal\b/.test(u) ? ' · de la galería' : ''}</span></div>`; };
+const vidBody = b => { const u = b.slice(4).replace(/#.*$/, ''), s = +(b.match(/#(\d+)$/) || [])[1] || 0; return `<div class="vidw"><video class="mvid" controls playsinline preload="metadata" poster="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" src="${esc(u)}#t=0.1"></video><span>🎥 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}${/[?&]src=cam\b/.test(u) ? ' · ' + t('grabado desde la cámara') : /[?&]src=gal\b/.test(u) ? ' · ' + t('de la galería') : ''}</span></div>`; };
 const vidSecs = f => new Promise(ok => { const v = document.createElement('video'), u = URL.createObjectURL(f); v.preload = 'metadata'; v.onloadedmetadata = () => { URL.revokeObjectURL(u); ok(isFinite(v.duration) ? Math.round(v.duration) : 0); }; v.onerror = () => ok(0); v.src = u; });
 const audMime = () => ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => window.MediaRecorder?.isTypeSupported?.(t)) || '';
 // micrófono: con el campo vacío (máx. 2 min). Mantener pulsado graba, soltar envía, deslizar a la izquierda cancela.
@@ -173,7 +352,7 @@ function bindMic(send) {
   const stop = c => { if (c) cancel = true; try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {} };
   const setLock = () => {
     lock = true; bar.classList.add('lock');
-    if (!$('#recx')) { const x = document.createElement('button'); x.id = 'recx'; x.className = 'recx'; x.title = 'Cancelar'; x.innerHTML = '🗑️'; x.onpointerdown = ev => ev.preventDefault(); x.onclick = () => stop(true); bar.appendChild(x); }
+    if (!$('#recx')) { const x = document.createElement('button'); x.id = 'recx'; x.className = 'recx'; x.title = t('Cancelar'); x.innerHTML = '🗑️'; x.onpointerdown = ev => ev.preventDefault(); x.onclick = () => stop(true); bar.appendChild(x); }
   };
   btn.addEventListener('pointerdown', async e => {
     if (inp.value.trim()) return;
@@ -181,9 +360,9 @@ function bindMic(send) {
     if (rec?.state === 'recording') { if (lock) stop(); return; }
     if (starting) return;
     held = true; lock = false; tDown = Date.now(); x0 = e.clientX; cancel = false; try { btn.setPointerCapture(e.pointerId); } catch (_) {}
-    if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) return alert('Este navegador no permite grabar audio.');
+    if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) return alert(t('Este navegador no permite grabar audio.'));
     starting = true;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (err) { starting = false; return alert('Permite el micrófono para enviar audios.'); }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (err) { starting = false; return alert(t('Permite el micrófono para enviar audios.')); }
     starting = false;
     const mt = audMime(); rec = new MediaRecorder(stream, mt ? { mimeType: mt, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 }); chunks = [];
     rec.ondataavailable = ev => { if (ev.data.size) chunks.push(ev.data); };
@@ -196,7 +375,7 @@ function bindMic(send) {
         const path = `${chat.id}/${crypto.randomUUID()}.${type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm'}`;
         const { error } = await sb.storage.from('chat-audio').upload(path, blob, { contentType: type }); if (error) throw error;
         await send('aud:' + AUDIO_URL + path + '#' + Math.round(ms / 1000));
-      } catch (err) { alert('No se ha podido enviar el audio.'); } finally { btn.disabled = false; }
+      } catch (err) { alert(t('No se ha podido enviar el audio.')); } finally { btn.disabled = false; }
     };
     t0 = Date.now(); rec.start(); bar.classList.add('rec');
     if (!held) setLock();
@@ -210,7 +389,7 @@ function bindMic(send) {
 }
 // visor de fotos: encajada en pantalla, zoom con dos dedos (o doble toque), arrastrar con un dedo cuando hay zoom,
 // barra arriba con origen y hora, abajo Descargar y Compartir; un toque oculta/muestra las barras
-const pvTime = d => d ? new Date(d).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const pvTime = d => d ? new Date(d).toLocaleString(window.S2C_LANG, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
 const pvName = (url, at) => { const d = at ? new Date(at) : new Date(), p = n => String(n).padStart(2, '0'); return `scan2com-foto-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${(url.split('#')[0].match(/\.(\w{3,4})(\?|$)/) || [, 'jpg'])[1]}`; };
 const pvMsg = t => { const m = document.getElementById('pvm'); if (!m) return; m.textContent = t; m.classList.add('show'); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('show'), 2600); };
 async function pvData(url) { const b = await mBlob(url.split('#')[0]); return { blob: b, b64: await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(b); }) }; }
@@ -219,12 +398,12 @@ async function pvDownload(url, at) {
   try {
     const { blob, b64 } = await pvData(url);
     if (window.Capacitor?.isNativePlatform?.() && P?.Filesystem) {
-      try { await P.Filesystem.writeFile({ path: 'Scan2Com/' + name, data: b64, directory: 'DOCUMENTS', recursive: true }); return pvMsg('Foto guardada en Documentos/Scan2Com'); }
-      catch (e) { const f = await P.Filesystem.writeFile({ path: name, data: b64, directory: 'CACHE' }); return await P.Share.share({ title: name, files: [f.uri], dialogTitle: 'Guardar foto' }); }
+      try { await P.Filesystem.writeFile({ path: 'Scan2Com/' + name, data: b64, directory: 'DOCUMENTS', recursive: true }); return pvMsg(t('Foto guardada en Documentos/Scan2Com')); }
+      catch (e) { const f = await P.Filesystem.writeFile({ path: name, data: b64, directory: 'CACHE' }); return await P.Share.share({ title: name, files: [f.uri], dialogTitle: t('Guardar foto') }); }
     }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    pvMsg('Foto descargada');
-  } catch (e) { pvMsg('No se ha podido descargar la foto'); }
+    pvMsg(t('Foto descargada'));
+  } catch (e) { pvMsg(t('No se ha podido descargar la foto')); }
 }
 async function pvShare(url, at) {
   const name = pvName(url, at), P = window.Capacitor?.Plugins;
@@ -232,19 +411,19 @@ async function pvShare(url, at) {
     const { blob, b64 } = await pvData(url);
     if (window.Capacitor?.isNativePlatform?.() && P?.Share && P?.Filesystem) {
       const f = await P.Filesystem.writeFile({ path: name, data: b64, directory: 'CACHE' });
-      return await P.Share.share({ title: 'Foto', files: [f.uri], dialogTitle: 'Compartir foto' });
+      return await P.Share.share({ title: t('Foto'), files: [f.uri], dialogTitle: t('Compartir foto') });
     }
     const file = new File([blob], name, { type: blob.type || 'image/jpeg' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title: 'Foto' });
     if (navigator.share) return await navigator.share({ url: url.split('#')[0], title: 'Foto' });
-    await navigator.clipboard.writeText(url.split('#')[0]); pvMsg('Enlace de la foto copiado');
-  } catch (e) { if (e?.name !== 'AbortError' && !/cancel/i.test(e?.message || '')) pvMsg('No se ha podido compartir la foto'); }
+    await navigator.clipboard.writeText(url.split('#')[0]); pvMsg(t('Enlace de la foto copiado'));
+  } catch (e) { if (e?.name !== 'AbortError' && !/cancel/i.test(e?.message || '')) pvMsg(t('No se ha podido compartir la foto')); }
 }
 function pvHtml(url, at, tag) {
-  const src = /#cam$/.test(url) ? '📷 Hecha desde la cámara' : /#gal$/.test(url) ? '🖼️ De la galería' : 'Foto';
+  const src = /#cam$/.test(url) ? t('📷 Hecha desde la cámara') : /#gal$/.test(url) ? t('🖼️ De la galería') : t('Foto');
   return `<div class="pview" id="pv"><div class="pvs" id="pvs"><img id="pvi" src="${esc(mBlobs.get(url.split('#')[0]) || url.split('#')[0])}" alt="Foto" draggable="false"></div>
-  <div class="pvt pvbar"><button class="pvbtn" id="pvx" aria-label="Volver"><svg width="24" height="24" viewBox="-64 -64 128 128" style="display:block"><path d="${BMP2}" fill="currentColor" transform="rotate(-45) translate(-27 -27)"/></svg></button><div class="pvinfo"><b>${src}</b>${at ? `<span>${esc(pvTime(at))}</span>` : ''}</div></div>
-  <div class="pvf pvbar"><button class="pvact" id="pvd"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar</button><button class="pvact" id="pvsh"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg>Compartir</button></div>
+  <div class="pvt pvbar"><button class="pvbtn" id="pvx" aria-label="${t('Volver')}"><svg width="24" height="24" viewBox="-64 -64 128 128" style="display:block"><path d="${BMP2}" fill="currentColor" transform="rotate(-45) translate(-27 -27)"/></svg></button><div class="pvinfo"><b>${src}</b>${at ? `<span>${esc(pvTime(at))}</span>` : ''}</div></div>
+  <div class="pvf pvbar"><button class="pvact" id="pvd"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${t('Descargar')}</button><button class="pvact" id="pvsh"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg>${t('Compartir')}</button></div>
   <div class="pvm" id="pvm"></div></div>`;
 }
 function pvBind(url, at, close) {
@@ -293,17 +472,17 @@ function locBody(b) {
   const fx = (lng + 180) / 360 * n, r = lat * Math.PI / 180, fy = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n;
   const x0 = Math.floor(fx - .5), y0 = Math.floor(fy - .5), ox = Math.round(W / 2 - (fx - x0) * 256), oy = Math.round(H / 2 - (fy - y0) * 256);
   const tiles = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => `<img src="https://tile.openstreetmap.org/${z}/${x0 + i}/${y0 + j}.png" alt="" loading="lazy" style="left:${ox + i * 256}px;top:${oy + j * 256}px">`).join('');
-  return `<a class="locw" href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}" target="_blank" rel="noopener"><span class="locmap" style="width:${W}px;height:${H}px">${tiles}<i class="locpin"></i></span><span class="loct">📍 Ubicación · <u>abrir mapa</u></span></a>`;
+  return `<a class="locw" href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}" target="_blank" rel="noopener"><span class="locmap" style="width:${W}px;height:${H}px">${tiles}<i class="locpin"></i></span><span class="loct">${t('📍 Ubicación')} · <u>${t('abrir mapa')}</u></span></a>`;
 }
 // llamada por la app: "cal:missed" (perdida) o "cal:<segundos>"
 const isCall = b => typeof b === 'string' && /^cal:(missed|\d+)$/.test(b);
-const callTxt = b => b === 'cal:missed' ? '📞 Llamada perdida' : '📞 Llamada · ' + Math.floor(+b.slice(4) / 60) + ':' + String(+b.slice(4) % 60).padStart(2, '0');
+const callTxt = b => b === 'cal:missed' ? t('📞 Llamada perdida') : t('📞 Llamada') + ' · ' + Math.floor(+b.slice(4) / 60) + ':' + String(+b.slice(4) % 60).padStart(2, '0');
 const callBody = b => `<span class="callmsg${b === 'cal:missed' ? ' miss' : ''}">${callTxt(b)}</span>`;
-const msgBody = (b, at) => isCall(b) ? callBody(b) : isVideo(b) ? vidBody(b) : isFile(b) ? fileBody(b) : isAudio(b) ? audBody(b) : isLoc(b) ? locBody(b) : isPhoto(b) ? `<a href="${esc(b.slice(4))}" data-photo="${esc(b.slice(4))}" data-at="${esc(at || '')}" class="phw"><img class="mph" src="${esc(b.slice(4))}" loading="lazy" alt="Foto">${photoTag(b)}</a>` : esc(b);
+const msgBody = (b, at) => isCall(b) ? callBody(b) : isVideo(b) ? vidBody(b) : isFile(b) ? fileBody(b) : isAudio(b) ? audBody(b) : isLoc(b) ? locBody(b) : isPhoto(b) ? `<a href="${esc(b.slice(4))}" data-photo="${esc(b.slice(4))}" data-at="${esc(at || '')}" class="phw"><img class="mph" src="${esc(b.slice(4))}" loading="lazy" alt="${t('Foto')}">${photoTag(b)}</a>` : esc(b);
 function pickPhoto() {   // primero se elige: hacer la foto ahora o cogerla de la galería
   return new Promise(res => {
     const box = document.createElement('div'); box.className = 'phsheet';
-    box.innerHTML = '<div><button class="send" id="phc">📷 Hacer foto ahora</button><button class="send light" id="phg">🖼️ Elegir de la galería</button><button class="send light" id="phl">📍 Enviar mi ubicación</button><button class="send light" id="phf">📄 Enviar un archivo o vídeo</button></div>';
+    box.innerHTML = '<div><button class="send" id="phc">' + t('📷 Hacer foto ahora') + '</button><button class="send light" id="phg">' + t('🖼️ Elegir de la galería') + '</button><button class="send light" id="phl">' + t('📍 Enviar mi ubicación') + '</button><button class="send light" id="phf">' + t('📄 Enviar un archivo o vídeo') + '</button></div>';
     document.body.appendChild(box);
     const pick = cam => { box.remove(); const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; if (cam) i.setAttribute('capture', 'environment'); i.onchange = () => { const f = i.files[0]; res(f ? { f, cam: cam && Date.now() - f.lastModified < 120e3 } : null); }; i.click(); };
     box.onclick = e => { if (e.target === box) { box.remove(); res(null); } }; box.querySelector('#phc').onclick = () => pick(true); box.querySelector('#phg').onclick = () => pick(false); box.querySelector('#phl').onclick = () => { box.remove(); res({ loc: true }); };
@@ -342,7 +521,7 @@ const BMS = '<svg viewBox="-2 -2 104 104"><defs><radialGradient id="bmg" gradien
 const CARC = { rojo: '#fe0000', naranja: '#ff3300', amarillo: '#f6df00', verde: '#2e9e3a', rosa: '#f0599b', azul: '#004c98', celeste: '#009cd7', gris: '#b4b9bc', grafito: '#4a4f53' };
 const carPic = k => k ? `<span class="scar" style="--cc:${CARC[k] || CARC.rojo}" role="img" aria-label="Código de un coche"><img src="/app/img2014/mustang_s.png" alt=""><i></i></span>` : '';
 const FRAMEW = cols => '<span class="bfr">' + ['tl', 'tr', 'bl', 'br'].map((k, i) => '<i class="' + k + '" style="color:' + cols[i] + '">' + BMS + '</i>').join('') + '</span>';
-const schedTxt = s => { const D = ['', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'], d = (s.days || []).slice().sort(); const ds = d.length === 7 ? 'todos los días' : d.length === 5 && d.join() === '1,2,3,4,5' ? 'de lunes a viernes' : d.map(x => D[x]).join(', '); return `Este código solo está activo ${ds}, de ${s.from || '00:00'} a ${s.to || '23:59'}.`; };
+const schedTxt = s => { const D = x => new Date(2024, 0, x).toLocaleDateString(window.S2C_LANG, { weekday: 'long' }), d = (s.days || []).slice().sort(); const ds = d.length === 7 ? t('todos los días') : d.length === 5 && d.join() === '1,2,3,4,5' ? t('de lunes a viernes') : d.map(x => D(x)).join(', '); return t('Este código solo está activo {d}, de {a} a {b}.', { d: ds, a: s.from || '00:00', b: s.to || '23:59' }); };   // 1-1-2024 fue lunes
 const BLOGO = `<span class="blogo">${FRAMEW(['#1f86e0', '#2fc23a', '#e8352b', '#e8b923'])}<i class="bl-l"></i></span>`;
 const LOGO = `<img src="/app/logo.png" width="28" height="28" alt="Scan2Com">`;
 const I = {
@@ -356,14 +535,14 @@ const I = {
 const devId = () => { try { let d = localStorage.getItem('s2c_dev'); if (!d) { d = crypto.randomUUID(); localStorage.setItem('s2c_dev', d); } return d; } catch (e) { return null; } };
 const coolKey = () => 's2c_cool_' + id;
 const coolLeft = () => { try { return Math.max(0, Math.ceil(((+localStorage.getItem(coolKey()) || 0) - Date.now()) / 1000)); } catch (e) { return 0; } };
-const coolTxt = n => n >= 120 ? Math.ceil(n / 60) + ' minutos' : n >= 60 ? '1 minuto' : n + ' segundos';
+const coolTxt = n => n >= 120 ? t('{n} minutos', { n: Math.ceil(n / 60) }) : n >= 60 ? t('1 minuto') : t('{n} segundos', { n });
 function coolSet(sec) { try { localStorage.setItem(coolKey(), String(Date.now() + sec * 1000)); } catch (e) {} coolTick(); }
 let coolT = 0;
 function coolTick() { clearTimeout(coolT); const el = document.getElementById('cool'), n = coolLeft(), b = document.getElementById('bAlert');
-  if (el) el.textContent = n ? '⏳ Próxima alerta posible dentro de ' + coolTxt(n) + '.' : '';
+  if (el) el.textContent = n ? t('⏳ Próxima alerta posible dentro de {t}.', { t: coolTxt(n) }) : '';
   if (b) b.classList.toggle('cooling', !!n);
   if (n) coolT = setTimeout(coolTick, n > 120 ? 15000 : 1000); }
-const ERR = { wait: 'Ya has enviado una alerta a este código hace poco.', too_many_codes: 'Has enviado alertas a demasiados códigos en poco tiempo. Inténtalo más tarde.', code_busy: 'Este código está recibiendo demasiadas alertas. Se ha pausado un rato por seguridad.', rate_limited: 'Se han enviado demasiados avisos. Inténtalo en unos minutos.', unavailable: 'Este código no está disponible ahora.', channel_disabled: 'El dueño no tiene activada esta opción.', closed: 'Este chat está cerrado.', forbidden: 'No tienes acceso a este chat.' };
+const ERR = tr({ wait: 'Ya has enviado una alerta a este código hace poco.', too_many_codes: 'Has enviado alertas a demasiados códigos en poco tiempo. Inténtalo más tarde.', code_busy: 'Este código está recibiendo demasiadas alertas. Se ha pausado un rato por seguridad.', rate_limited: 'Se han enviado demasiados avisos. Inténtalo en unos minutos.', unavailable: 'Este código no está disponible ahora.', channel_disabled: 'El dueño no tiene activada esta opción.', closed: 'Este chat está cerrado.', forbidden: 'No tienes acceso a este chat.' });
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -374,7 +553,10 @@ const app = $('#app');
 const PLAY_URL = '';
 const INSTALL = /Android/i.test(navigator.userAgent) && !window.Capacitor?.isNativePlatform?.() ? (PLAY_URL || '/app/scan2com.apk') : '';
 const id = (location.pathname.match(/\/s\/([A-Za-z0-9]+)/i) || [])[1] || new URLSearchParams(location.search).get('c') || location.hash.slice(1);
-let code = null, status = '', statusErr = false, busy = false, view = 'home';
+let code = null, status = '', statusErr = false, busy = false, view = 'home', sentOk = false;
+// enlace para instalar la app tras enviar algo. Cuando estén publicadas, cambiar a la Play Store y a la App Store
+const STORE = { android: '/descargar/', ios: '/descargar/' };
+const dlCard = () => window.Capacitor?.isNativePlatform?.() ? '' : `<a class="dlc" href="${/iPhone|iPad|iPod/i.test(navigator.userAgent) ? STORE.ios : STORE.android}"><img src="/app/logo.png" alt=""><span><b>${t('¿Quieres tus propios códigos?')}</b>${t('Descarga Scan2Com gratis')}</span><i>${t('Descargar')}</i></a>`;
 const chatKey = () => 'scan2com_chat_' + id;
 let chat = null; try { chat = JSON.parse(localStorage.getItem(chatKey())); } catch (e) {}
 let lastMsg = 0, msgs = [], poll = null, alive = true, chatCalls = null, grp = null, gMe = null, pending = null, readPoll = null, readKind = '';
@@ -393,18 +575,18 @@ async function load() {
   const inv = (location.pathname.match(/\/s\/i\/([0-9a-f-]{36})/i) || [])[1];
   if (inv) {
     if (window.Capacitor?.isNativePlatform?.() && Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) { location.replace('/app/?ginv=' + encodeURIComponent(inv)); return; }
-    app.innerHTML = `<div class="center">${LOGO}<h2>Invitación a un grupo</h2><p>Te han invitado a un chat de grupo de Scan2Com. Para entrar, <b>instala la app de Scan2Com</b> y escanea este QR <b>desde la app</b>.</p><p><a href="/descargar">Descargar Scan2Com</a></p></div>`; return;
+    app.innerHTML = `<div class="center">${LOGO}<h2>${t('Invitación a un grupo')}</h2><p>${t('Te han invitado a un chat de grupo de Scan2Com. Para entrar, <b>instala la app de Scan2Com</b> y escanea este QR <b>desde la app</b>.')}</p><p><a href="/descargar">${t('Descargar Scan2Com')}</a></p></div>`; return;
   }
-  if (!id) { app.innerHTML = `<div class="center">${LOGO}<h2>Scan2Com</h2><p>Escanea un código Scan2Com con la cámara de tu móvil.</p></div>`; return; }
+  if (!id) { app.innerHTML = `<div class="center">${LOGO}<h2>Scan2Com</h2><p>${t('Escanea un código Scan2Com con la cámara de tu móvil.')}</p></div>`; return; }
   // dentro de la app Android con sesión iniciada: el código se abre en la propia app (chat en los dos móviles)
   if (window.Capacitor?.isNativePlatform?.() && !new URLSearchParams(location.search).has('web') && Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) { location.replace('/app/?open=' + encodeURIComponent(id)); return; }
   [code] = await Promise.all([rpc('public_code', { p_id: id }), loadAuthority()]);
   if (code && code.status && code.status !== 'not_found' && code.status !== 'retired') rpc('log_scan', { p_id: id }).catch(() => {});   // estadísticas para el dueño
   if (chat) { linkChat(); ringWatch(); }
-  if (code?.status === 'retired') { app.innerHTML = `<div class="center">${LOGO}<h2>Este código ya no existe</h2><p>Su dueño lo ha borrado. Ya no llega a nadie.</p></div>`; return; }
-  if (!code || code.status === 'not_found' || code.ok === false) { app.innerHTML = `<div class="center">${LOGO}<h2>Código no encontrado</h2><p>Revisa que el QR se haya leído bien.</p></div>`; return; }
-  if (code.status === 'unclaimed') { app.innerHTML = `<div class="center">${LOGO}<h2>Pegatina sin activar</h2><p>Esta pegatina Scan2Com aún no tiene dueño. Si es tuya, vincúlala desde la app escaneando el QR maestro de tu pack.</p></div>`; return; }
-  if (code.status === 'redirect' && /^https?:\/\//i.test(code.url)) { app.innerHTML = `<div class="center">${LOGO}<p>Abriendo <a href="${esc(code.url)}" rel="noopener">${esc(code.url.replace(/^https?:\/\//, ''))}</a>…</p></div>`; location.replace(code.url); return; }
+  if (code?.status === 'retired') { app.innerHTML = `<div class="center">${LOGO}<h2>${t('Este código ya no existe')}</h2><p>${t('Su dueño lo ha borrado. Ya no llega a nadie.')}</p></div>`; return; }
+  if (!code || code.status === 'not_found' || code.ok === false) { app.innerHTML = `<div class="center">${LOGO}<h2>${t('Código no encontrado')}</h2><p>${t('Revisa que el QR se haya leído bien.')}</p></div>`; return; }
+  if (code.status === 'unclaimed') { app.innerHTML = `<div class="center">${LOGO}<h2>${t('Pegatina sin activar')}</h2><p>${t('Esta pegatina Scan2Com aún no tiene dueño. Si es tuya, vincúlala desde la app escaneando el QR maestro de tu pack.')}</p></div>`; return; }
+  if (code.status === 'redirect' && /^https?:\/\//i.test(code.url)) { app.innerHTML = `<div class="center">${LOGO}<p>${t('Abriendo')} <a href="${esc(code.url)}" rel="noopener">${esc(code.url.replace(/^https?:\/\//, ''))}</a>…</p></div>`; location.replace(code.url); return; }
   if (chat && code.status === 'on') view = 'home';
   render();
   if (code.status === 'on' && code.auto_alert && !sessionStorage.getItem('auto_' + id)) {
@@ -423,31 +605,32 @@ function render() {
   if (code.group && !off) {
     const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
     app.innerHTML = `<div class="brand">${BLOGO} Scan2Com</div>
-      <div class="card info">${FRAMEW(Array(4).fill('#e8b923'))}<h1>${esc(code.public_name || 'Chat de grupo')}</h1>${code.public_desc ? `<p>${esc(code.public_desc)}</p>` : ''}</div>
-      <div class="card" style="text-align:center"><div style="font-size:40px">👥</div><h2 style="margin:6px 0">Esto es un chat de grupo</h2>
-        <p>Para entrar, <b>instala la app de Scan2Com</b> y escanea este código <b>desde la app</b>. Así recibirás los mensajes del grupo en tu móvil.</p>
-        <p style="font-size:14px;opacity:.8">Entrarás con un alias al azar (por ejemplo «Zorro azul»): nadie verá tu teléfono ni tu email.</p>
-        ${ios ? '<p style="font-size:14px"><b>iPhone:</b> la app estará muy pronto en la App Store.</p>' : '<a class="act chat" style="display:flex;justify-content:center;text-decoration:none;margin-top:10px" href="/app/scan2com.apk">' + FRAMEW(Array(4).fill('#2fc23a')) + '⬇️ Descargar la app (Android)</a>'}</div>`;
+      <div class="card info">${FRAMEW(Array(4).fill('#e8b923'))}<h1>${esc(code.public_name || t('Chat de grupo'))}</h1>${code.public_desc ? `<p>${esc(code.public_desc)}</p>` : ''}</div>
+      <div class="card" style="text-align:center"><div style="font-size:40px">👥</div><h2 style="margin:6px 0">${t('Esto es un chat de grupo')}</h2>
+        <p>${t('Para entrar, <b>instala la app de Scan2Com</b> y escanea este código <b>desde la app</b>. Así recibirás los mensajes del grupo en tu móvil.')}</p>
+        <p style="font-size:14px;opacity:.8">${t('Entrarás con un alias al azar (por ejemplo «Zorro azul»): nadie verá tu teléfono ni tu email.')}</p>
+        ${ios ? '<p style="font-size:14px"><b>iPhone:</b> ' + t('la app estará muy pronto en la App Store.') + '</p>' : '<a class="act chat" style="display:flex;justify-content:center;text-decoration:none;margin-top:10px" href="/app/scan2com.apk">' + FRAMEW(Array(4).fill('#2fc23a')) + t('⬇️ Descargar la app (Android)') + '</a>'}</div>`;
     return;
   }
   const any = (!off && (ch.mail || ch.alert || ch.chat)) || !!AUTH;
   app.innerHTML = `
     <div class="brand">${BLOGO} Scan2Com</div>
-    ${off ? `<div class="offbox"><div class="offic"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></div><div class="offt">${code.schedule ? 'Fuera de horario' : 'Código desactivado temporalmente'}</div><div class="offs">${code.schedule ? schedTxt(code.schedule) : 'El dueño lo ha apagado: ahora no se le puede escribir.'}</div></div>` : ''}
+    ${off ? `<div class="offbox"><div class="offic"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></div><div class="offt">${code.schedule ? t('Fuera de horario') : t('Código desactivado temporalmente')}</div><div class="offs">${code.schedule ? schedTxt(code.schedule) : t('El dueño lo ha apagado: ahora no se le puede escribir.')}</div></div>` : ''}
     <div class="card info">${FRAMEW(Array(4).fill('#e8b923'))}${carPic(code.car)}<h1>${esc(code.public_name || 'Scan2Com')}</h1>${off ? '' : `<p>${esc(code.public_desc || '')}</p>`}</div>
-    ${any ? `<div class="ws"><input id="ws" placeholder="Escribe y envía" maxlength="1000"></div>` : ''}
+    ${any ? `<div class="ws"><input id="ws" placeholder="${t('Escribe y envía')}" maxlength="1000"></div>` : ''}
     <div id="cool" style="text-align:center;color:#b07800;font-size:15px;min-height:0"></div>
-    <div class="status ${statusErr ? 'err' : ''}">${esc(status)}${pending && !statusErr ? '<div style="font-size:14px;margin-top:4px">Esperando a que el dueño lo lea<span class="wait"></span></div>' + (readKind === 'alert' ? '<button id="evx" style="margin-top:10px;font:inherit;font-size:15px;font-style:normal;font-weight:600;border:0;border-radius:22px;padding:9px 16px;background:#e8f6e7;color:#1a9c16;cursor:pointer">✅ Ya está solucionado · detener la alerta</button>' : '') : ''}</div>
-    ${!off && ch.call && code.call_app ? `<button class="act call appcall" id="bCall">${FRAMEW(Array(4).fill('#2fc23a'))}${I.call}Llamar por la app</button>` : !off && ch.call && code.phone ? `<div class="callrow"><a class="act call" href="tel:${esc(code.phone)}">${I.call}${esc(code.phone)}</a></div>` : ''}
+    <div class="status ${statusErr ? 'err' : ''}">${esc(status)}${pending && !statusErr ? '<div style="font-size:14px;margin-top:4px">' + t('Esperando a que el dueño lo lea') + '<span class="wait"></span></div>' + (readKind === 'alert' ? '<button id="evx" style="margin-top:10px;font:inherit;font-size:15px;font-style:normal;font-weight:600;border:0;border-radius:22px;padding:9px 16px;background:#e8f6e7;color:#1a9c16;cursor:pointer">' + t('✅ Ya está solucionado · detener la alerta') + '</button>' : '') : ''}</div>
+    ${sentOk && !statusErr ? dlCard() : ''}
+    ${!off && ch.call && code.call_app ? `<button class="act call appcall" id="bCall">${FRAMEW(Array(4).fill('#2fc23a'))}${I.call}${t('Llamar por la app')}</button>` : !off && ch.call && code.phone ? `<div class="callrow"><a class="act call" href="tel:${esc(code.phone)}">${I.call}${esc(code.phone)}</a></div>` : ''}
     <div class="acts">
       <button class="act mail ${off || !ch.mail ? 'hidden' : ''}" id="bMail">${FRAMEW(Array(4).fill('#1f86e0'))}${I.mail}Mail</button>
-      <button class="act alert ${off || !ch.alert ? 'hidden' : ''} ${busy ? 'busy' : ''}" id="bAlert">${FRAMEW(Array(4).fill('#e8352b'))}${busy ? I.spin : I.alert}Enviar alerta</button>
+      <button class="act alert ${off || !ch.alert ? 'hidden' : ''} ${busy ? 'busy' : ''}" id="bAlert">${FRAMEW(Array(4).fill('#e8352b'))}${busy ? I.spin : I.alert}${t('Enviar alerta')}</button>
       <button class="act chat ${(off && !chat) || !ch.chat ? 'hidden' : ''}" id="bChat">${FRAMEW(Array(4).fill('#2fc23a'))}${I.chat}Chat${chat ? ' ·' : ''}</button>
     </div>
     ${AUTH ? `<button class="act" id="bPol" style="background:#0b2a6b;color:#fff;width:100%;height:64px;margin-top:10px;flex-direction:row;gap:10px;justify-content:center"><img src="/app/img2014/police.png" width="26" height="30" alt="">Aviso de autoridad</button><div style="font-size:12px;color:#777;text-align:center;margin-top:4px">${esc(AUTH.body)} · agente ${esc(AUTH.badge)}. Suena aunque el código esté apagado.</div>` : ''}
-    <div class="foot">Ni el dueño ni tú veis el teléfono o el email del otro.</div>
-    ${INSTALL ? `<a class="inst" href="${INSTALL}" rel="noopener">${LOGO}<span><b>Instala la app Scan2Com</b><br><small>Crea tus propios códigos y recibe los avisos al momento</small></span></a>` : ''}`;
-  $('#bAlert').onclick = () => { const n = coolLeft(); if (n) { status = '⏳ Podrás enviar otra alerta dentro de ' + coolTxt(n) + '.'; statusErr = true; return render(); } sendEvent('alert'); };
+    <div class="foot">${t('Ni el dueño ni tú veis el teléfono o el email del otro.')}</div>
+    ${INSTALL && !sentOk ? `<a class="inst" href="${INSTALL}" rel="noopener">${LOGO}<span><b>${t('Instala la app Scan2Com')}</b><br><small>${t('Crea tus propios códigos y recibe los avisos al momento')}</small></span></a>` : ''}`;
+  $('#bAlert').onclick = () => { const n = coolLeft(); if (n) { status = t('⏳ Podrás enviar otra alerta dentro de {t}.', { t: coolTxt(n) }); statusErr = true; return render(); } sendEvent('alert'); };
   coolTick();
   if ($('#bPol')) $('#bPol').onclick = policeAlert;
   $('#bMail').onclick = () => { view = 'mail'; render(); };
@@ -459,25 +642,25 @@ const wsText = () => ($('#ws')?.value || '').trim();
 
 async function sendEvent(kind, auto = false, body = null, reply = null) {
   if (busy) return;
-  busy = kind === 'alert'; status = ''; statusErr = false; const t = body ?? (auto ? '' : wsText()); render();
-  let r = await rpc('send_event', { p_id: id, p_kind: kind, p_body: t || null, p_reply_email: reply, p_auto: auto, p_dev: devId() });
-  if (r.error === 'network') r = await rpc('send_event', { p_id: id, p_kind: kind, p_body: t || null, p_reply_email: reply, p_auto: auto });   // servidor aún sin la actualización 049
+  busy = kind === 'alert'; status = ''; statusErr = false; const txt = body ?? (auto ? '' : wsText()); render();
+  let r = await rpc('send_event', { p_id: id, p_kind: kind, p_body: txt || null, p_reply_email: reply, p_auto: auto, p_dev: devId() });
+  if (r.error === 'network') r = await rpc('send_event', { p_id: id, p_kind: kind, p_body: txt || null, p_reply_email: reply, p_auto: auto });   // servidor aún sin la actualización 049
   if (r.retry_in) coolSet(r.retry_in); else if (r.next_in) coolSet(r.next_in);
   busy = false;
-  if (r.ok) { status = kind === 'alert' ? (auto ? 'Aviso enviado al abrir 🔊' : 'Alert sended 🔊') : 'Mensaje enviado ✉️'; statusErr = false; try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} if (r.event_id) watchRead(r.event_id, r.token, kind); }
-  else { status = ERR[r.error] || 'No se ha podido enviar. Revisa tu conexión.'; statusErr = true; }
+  if (r.ok) { sentOk = true; status = kind === 'alert' ? (auto ? t('Aviso enviado al abrir 🔊') : t('Alerta enviada 🔊')) : t('Mensaje enviado ✉️'); statusErr = false; try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} if (r.event_id) watchRead(r.event_id, r.token, kind); }
+  else { status = ERR[r.error] || t('No se ha podido enviar. Revisa tu conexión.'); statusErr = true; }
   view = 'home'; render();
 }
 
 // quien avisó: «Ya está solucionado» para la sirena del dueño (si aún no la ha visto)
 document.addEventListener('click', async e => {
   if (e.target?.id !== 'evx' || !pending) return;
-  if (!confirm('¿Detener la alerta? Al dueño le dejará de sonar y verá que ya está solucionado.')) return;
+  if (!confirm(t('¿Detener la alerta? Al dueño le dejará de sonar y verá que ya está solucionado.'))) return;
   e.target.disabled = true;
   const r = await rpc('event_cancel', { p_event: pending.eventId, p_token: pending.token });
-  if (r.ok) { clearInterval(readPoll); pending = null; status = '✅ Alerta detenida. ¡Gracias!'; statusErr = false; }
-  else if (r.error === 'already_read') { clearInterval(readPoll); pending = null; status = 'El dueño ya la había visto.'; statusErr = false; }
-  else { status = 'No se ha podido detener ahora.'; statusErr = true; }
+  if (r.ok) { clearInterval(readPoll); pending = null; status = t('✅ Alerta detenida. ¡Gracias!'); statusErr = false; }
+  else if (r.error === 'already_read') { clearInterval(readPoll); pending = null; status = t('El dueño ya la había visto.'); statusErr = false; }
+  else { status = t('No se ha podido detener ahora.'); statusErr = true; }
   render();
 });
 function watchRead(eventId, token, kind) {
@@ -491,19 +674,19 @@ function watchRead(eventId, token, kind) {
 function renderRead() {
   app.innerHTML = `<div class="brand">${BLOGO} Scan2Com</div>
     <div class="tick"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#2fc23a"/><path d="M34 62l17 17 36-38" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <h2>${readKind === 'alert' ? 'Alerta recibida' : 'Mensaje leído'}</h2>
-      <p style="margin:0;color:#555">El dueño de “${esc(code.public_name)}” ya lo ha visto. ¡Gracias por avisar!</p></div>
-    <button class="act chat" style="height:56px;flex-direction:row;margin-top:auto" id="bk">Volver</button>`;
+      <h2>${readKind === 'alert' ? t('Alerta recibida') : t('Mensaje leído')}</h2>
+      <p style="margin:0;color:#555">${t('El dueño de “{n}” ya lo ha visto. ¡Gracias por avisar!', { n: esc(code.public_name) })}</p></div>
+    <button class="act chat" style="height:56px;flex-direction:row;margin-top:auto" id="bk">${t('Volver')}</button>`;
   $('#bk').onclick = () => { view = 'home'; status = ''; render(); };
 }
 
 function renderMail() {
   app.innerHTML = `
-    <div class="top"><button class="back" id="bk">‹ Volver</button></div>
-    <div class="card"><h1>${esc(code.public_name)}</h1><p>Escribe tu mensaje. Si quieres respuesta, deja un email: solo lo verá el dueño.</p></div>
-    <div class="mailbox"><textarea id="mb" rows="5" placeholder="Tu mensaje" maxlength="1000">${esc(wsText())}</textarea>
-    <input id="me" type="email" placeholder="Tu email (opcional)" maxlength="200">
-    <button class="act mail" style="height:56px;flex-direction:row" id="ms">${I.mail} Enviar</button></div>`;
+    <div class="top"><button class="back" id="bk">‹ ${t('Volver')}</button></div>
+    <div class="card"><h1>${esc(code.public_name)}</h1><p>${t('Escribe tu mensaje. Si quieres respuesta, deja un email: solo lo verá el dueño.')}</p></div>
+    <div class="mailbox"><textarea id="mb" rows="5" placeholder="${t('Tu mensaje')}" maxlength="1000">${esc(wsText())}</textarea>
+    <input id="me" type="email" placeholder="${t('Tu email (opcional)')}" maxlength="200">
+    <button class="act mail" style="height:56px;flex-direction:row" id="ms">${I.mail} ${t('Enviar')}</button></div>`;
   $('#bk').onclick = () => { view = 'home'; render(); };
   $('#ms').onclick = () => { const b = $('#mb').value.trim(); if (!b) { $('#mb').focus(); return; } sendEvent('mail', false, b, $('#me').value.trim() || null); };
 }
@@ -515,7 +698,7 @@ async function openChat() {
   if (!chat) {
     const first = wsText();
     const r = await rpc('start_chat', { p_id: id, p_first: first || null });
-    if (!r.ok) { status = ERR[r.error] || 'No se ha podido abrir el chat.'; statusErr = true; return render(); }
+    if (!r.ok) { status = ERR[r.error] || t('No se ha podido abrir el chat.'); statusErr = true; return render(); }
     chat = { id: r.chat_id, token: r.token, group: !!r.group };
     try { localStorage.setItem(chatKey(), JSON.stringify(chat)); } catch (e) {}
   } else if (wsText()) {
@@ -527,12 +710,12 @@ async function openChat() {
   linkChat(); ringWatch();
 }
 // llamada por la app (sin números de teléfono): hace falta un chat con el dueño; se crea si no existe
-const CALL_ERR = { nocall: 'El dueño no tiene activadas las llamadas por la app.', busy: 'Ya hay una llamada en curso.', closed: 'Este chat está cerrado.', limit: 'Demasiadas llamadas seguidas. Prueba más tarde.', unavailable: 'Este código no está disponible ahora.', rate_limited: 'Demasiados intentos. Prueba en unos minutos.' };
+const CALL_ERR = tr({ nocall: 'El dueño no tiene activadas las llamadas por la app.', busy: 'Ya hay una llamada en curso.', closed: 'Este chat está cerrado.', limit: 'Demasiadas llamadas seguidas. Prueba más tarde.', unavailable: 'Este código no está disponible ahora.', rate_limited: 'Demasiados intentos. Prueba en unos minutos.' });
 async function ensureChat() {
   if (chat) return true;
   try { if (!sbA) await loadAuthority(); if (sbA) { const { data } = await sbA.rpc('my_chat_for_code', { p_id: id }); if (data?.ok) { chat = { id: data.chat_id, token: data.token }; try { localStorage.setItem(chatKey(), JSON.stringify(chat)); } catch (e) {} return true; } } } catch (e) {}
   const r = await rpc('start_chat', { p_id: id, p_first: null });
-  if (!r.ok) { status = CALL_ERR[r.error] || 'No se ha podido llamar.'; statusErr = true; render(); return false; }
+  if (!r.ok) { status = CALL_ERR[r.error] || t('No se ha podido llamar.'); statusErr = true; render(); return false; }
   chat = { id: r.chat_id, token: r.token, group: !!r.group }; try { localStorage.setItem(chatKey(), JSON.stringify(chat)); } catch (e) {}
   linkChat(); return true;
 }
@@ -540,7 +723,7 @@ async function callOwner() {
   if (!window.S2CCall) return;
   if (!await ensureChat()) return;
   const r = await rpc('visitor_call', { p_chat: chat.id, p_token: chat.token });
-  if (!r?.ok) { status = CALL_ERR[r?.error] || 'No se ha podido llamar.'; statusErr = true; return render(); }
+  if (!r?.ok) { status = CALL_ERR[r?.error] || t('No se ha podido llamar.'); statusErr = true; return render(); }
   status = ''; statusErr = false;
   S2CCall.open({ sb, rpc, id: r.call, role: 'caller', name: code.public_name || 'Scan2Com', token: chat.token, onEnd: () => { if (view === 'chat') fetchMsgs(); } });
   ringWatch();
@@ -560,15 +743,34 @@ async function linkChat() {
   try { if (!sbA) await loadAuthority(); if (sbA && chat) await sbA.rpc('link_visitor_chat', { p_chat: chat.id, p_token: chat.token }); } catch (e) {}
 }
 
+// 🚩 Denunciar: copia de los mensajes de este navegador (con el sello del servidor) a Scan2Com, se guarda 1 año
+function reportChat() {
+  const items = msgs.filter(m => m && m.id > 0 && typeof m.body === 'string').slice(-1500).map(m => ({ id: m.id, body: m.body, at: m.at, seal: m.seal || '', mine: !!m.mine }));
+  const d = document.createElement('div'); d.className = 'rpbg';
+  d.innerHTML = `<div class="rpbox" onclick="event.stopPropagation()"><div style="font-weight:700;font-size:18px;margin-bottom:6px">${t('🚩 Denunciar este chat')}</div>
+    <div style="font-size:13.5px;color:#555;line-height:1.45">${t('Se enviará a Scan2Com una copia de los <b>{n}</b> mensajes de este chat que hay en este navegador, con sus fotos, audios y archivos. Cada mensaje lleva un sello del servidor que demuestra que es auténtico y permite identificar a quien lo envió.<br><br>La denuncia se guarda <b>1 año</b> para revisarla y, si hace falta, entregarla a la policía. La otra persona no sabrá que la has denunciado.', { n: items.length })}</div>
+    <textarea id="rpt" rows="3" maxlength="2000" placeholder="${t('¿Qué ha pasado? (opcional)')}"></textarea>
+    <div style="font-size:12.5px;color:#888">${t('Si alguien está en peligro, llama al <b>112</b>.')}</div>
+    <button id="rpg" style="background:#e0312b;color:#fff">${t('Enviar denuncia')}</button><button id="rpx" style="background:#eee;color:#222">${t('Cancelar')}</button></div>`;
+  document.body.appendChild(d); const close = () => d.remove(); d.onclick = close; d.querySelector('#rpx').onclick = close;
+  d.querySelector('#rpg').onclick = async () => { const b = d.querySelector('#rpg'); b.disabled = true; b.textContent = t('Enviando…');
+    const r = await rpc('report_chat', { p_chat: chat.id, p_token: chat.token, p_reason: d.querySelector('#rpt').value, p_items: items });
+    if (!r?.ok) { b.disabled = false; b.textContent = t('Enviar denuncia'); return alert(r?.error === 'limit' ? t('Has enviado demasiadas denuncias hoy. Inténtalo mañana.') : t('No se ha podido enviar la denuncia.')); }
+    const med = items.filter(x => mUrl(x.body)).slice(-50); let n = 0;
+    for (const x of med) { b.textContent = t('Subiendo fotos y audios… {n}', { n: `${++n}/${med.length}` }); const u = mUrl(x.body);
+      try { const bl = await mBlob(u); await sb.storage.from('reports').upload(`${r.id}/${r.up}/${x.id}.${(u.match(/\.(\w{1,5})(?:$|[?#])/) || [, 'bin'])[1]}`, bl, { contentType: bl.type || undefined }); } catch (e) {} }
+    close(); alert(t('Denuncia enviada. Gracias.')); };
+}
 function renderChat() {
   app.innerHTML = `
-    <div class="top"><button class="back" id="bk">‹ Volver</button><div style="flex:1;font-weight:700">${esc(code.public_name)}</div>${(chatCalls ?? code.call_app) && alive ? `<button class="tcall" id="tcall" title="Llamar">${I.call}</button>` : ''}${sbA ? `<a href="/app/?vchat=${chat.id}" style="font-size:13px;color:#0a8f8f;font-weight:600;text-decoration:none">Mis chats ›</a>` : '<span style="font-size:12px;color:#777">chat anónimo</span>'}</div>
-    ${gMe ? `<div class="gbar">👥 Chat de grupo · eres <b style="color:${GCOLW[gMe.color] || '#888'}">${esc(gMe.alias)}</b>${gMe.revealed ? ' (' + esc(gMe.name || '') + ')' : ''}<button id="grev">${gMe.revealed ? 'Volver a ocultarme' : 'Revelar mi nombre'}</button></div>` : ''}
-    <div class="msgs scrollme" id="ms">${msgs.length ? wMsgs() : '<div class="m sys">Escribe tu mensaje. Ninguno de los dos verá el teléfono ni el email del otro.</div>'}${alive ? '' : `<div class="m sys">${gMe ? 'El dueño te ha bloqueado en este grupo.' : 'El dueño ha cerrado este chat.'}</div>`}</div>
-    ${alive ? `<div class="ws"><button class="camb" id="cph" title="Enviar foto, ubicación o archivo"><i></i></button><input id="ci" placeholder="Escribe y envía" maxlength="2000"><button class="send" id="cs"><span class="st">Enviar</span><span class="sm"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="stopi"></span></span></button></div>` : ''}`;
+    <div class="top"><button class="back" id="bk">‹ ${t('Volver')}</button><div style="flex:1;font-weight:700">${esc(code.public_name)}</div>${msgs.length ? '<button class="trep" id="trep" title="' + t('Denunciar') + '">🚩</button>' : ''}${(chatCalls ?? code.call_app) && alive ? `<button class="tcall" id="tcall" title="${t('Llamar')}">${I.call}</button>` : ''}${sbA ? `<a href="/app/?vchat=${chat.id}" style="font-size:13px;color:#0a8f8f;font-weight:600;text-decoration:none">${t('Mis chats')} ›</a>` : '<span style="font-size:12px;color:#777">' + t('chat anónimo') + '</span>'}</div>
+    ${gMe ? `<div class="gbar">👥 ${t('Chat de grupo')} · ${t('eres')} <b style="color:${GCOLW[gMe.color] || '#888'}">${esc(gMe.alias)}</b>${gMe.revealed ? ' (' + esc(gMe.name || '') + ')' : ''}<button id="grev">${gMe.revealed ? t('Volver a ocultarme') : t('Revelar mi nombre')}</button></div>` : ''}
+    <div class="msgs scrollme" id="ms">${msgs.length ? wMsgs() : '<div class="m sys">' + t('Escribe tu mensaje. Ninguno de los dos verá el teléfono ni el email del otro.') + '</div>'}${alive ? '' : `<div class="m sys">${gMe ? t('El dueño te ha bloqueado en este grupo.') : t('El dueño ha cerrado este chat.')}</div>`}</div>
+    ${alive ? `<div class="ws"><button class="camb" id="cph" title="${t('Enviar foto, ubicación o archivo')}"><i></i></button><input id="ci" placeholder="${t('Escribe y envía')}" maxlength="2000"><button class="send" id="cs"><span class="st">${t('Enviar')}</span><span class="sm"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="stopi"></span></span></button></div>` : ''}`;
   $('#bk').onclick = () => { view = 'home'; clearInterval(poll); render(); };
-  if ($('#grev')) $('#grev').onclick = async () => { const n = gMe.revealed ? '' : prompt('Escribe el nombre que verán los demás.\n\n⚠️ Si escribes tu nombre real, estás revelando tu identidad a todo el grupo. Los demás verán un aviso de que no pueden saber si es tu nombre de verdad.'); if (!gMe.revealed && !n?.trim()) return; await rpc('member_reveal', { p_chat: chat.id, p_token: chat.token, p_name: n || '' }); fetchMsgs(); };
+  if ($('#grev')) $('#grev').onclick = async () => { const n = gMe.revealed ? '' : prompt(t('Escribe el nombre que verán los demás.\n\n⚠️ Si escribes tu nombre real, estás revelando tu identidad a todo el grupo. Los demás verán un aviso de que no pueden saber si es tu nombre de verdad.')); if (!gMe.revealed && !n?.trim()) return; await rpc('member_reveal', { p_chat: chat.id, p_token: chat.token, p_name: n || '' }); fetchMsgs(); };
   if ($('#tcall')) $('#tcall').onclick = callOwner;
+  if ($('#trep')) $('#trep').onclick = reportChat;
   app.classList.add('full'); const ms = $('#ms'); ms.scrollTop = ms.scrollHeight; wAfter();
   if ($('#ci')) $('#ci').onfocus = () => setTimeout(fitVV, 300);
   if (alive) {
@@ -579,15 +781,15 @@ function renderChat() {
       const p = await pickPhoto(); if (!p) return;
       if (p.loc) {   // ubicación actual: se pide confirmación antes de enviarla
         const pos = await new Promise(ok => navigator.geolocation ? navigator.geolocation.getCurrentPosition(g => ok(g.coords), () => ok(null), { enableHighAccuracy: true, timeout: 15000 }) : ok(null));
-        if (!pos) return alert('No se ha podido obtener tu ubicación. Permite la ubicación e inténtalo de nuevo.');
-        if (!confirm('¿Enviar tu ubicación actual a este chat? La otra persona la verá en el mapa.')) return;
+        if (!pos) return alert(t('No se ha podido obtener tu ubicación. Permite la ubicación e inténtalo de nuevo.'));
+        if (!confirm(t('¿Enviar tu ubicación actual a este chat? La otra persona la verá en el mapa.'))) return;
         const r = await rpc('visitor_send', { p_chat: chat.id, p_token: chat.token, p_body: `loc:${pos.latitude.toFixed(5)},${pos.longitude.toFixed(5)}` }); if (!r.ok && r.error === 'closed') alive = false;
         return fetchMsgs();
       }
       if (p.file) {   // archivo adjunto (PDF, Word, Excel, imagen, audio, vídeo, ZIP), máx. 10 MB
         const f = p.file, ext = (f.name.match(/\.(\w{1,5})$/) || [, ''])[1].toLowerCase(), type = FILE_TYPES[ext];
-        if (!type) return alert('Ese tipo de archivo no se puede enviar. Prueba con PDF, Word, Excel, imagen, audio, vídeo o ZIP.');
-        if (f.size > FILE_MAX) return alert('El archivo pesa ' + fSize(f.size) + '. El máximo son 10 MB.');
+        if (!type) return alert(t('Ese tipo de archivo no se puede enviar. Prueba con PDF, Word, Excel, imagen, audio, vídeo o ZIP.'));
+        if (f.size > FILE_MAX) return alert(t('El archivo pesa {s}. El máximo son 10 MB.', { s: fSize(f.size) }));
         const b = $('#cph'); b.disabled = true; b.style.opacity = .4;
         try {
           const path = `${chat.id}/${crypto.randomUUID()}.${ext}`;
@@ -624,12 +826,16 @@ function playReport(id, pct) {
 // V2: reacciones ("rx:<id>:<emoji>") y respuestas ("rp:{...}") viajan como mensajes; aquí se juntan en su mensaje
 const wRx = b => { const m = typeof b === 'string' && b.match(/^rx:(\d+):([\s\S]*)$/); return m ? { to: +m[1], e: m[2] } : null; };
 const wRp = b => { if (typeof b !== 'string' || !b.startsWith('rp:{')) return null; try { const j = JSON.parse(b.slice(3)); return j && typeof j.b === 'string' ? j : null; } catch (e) { return null; } };
-let wRxMap = {}, wReply = null;
+let wRxMap = {}, wReply = null, wDl = new Set();
+const wDlP = b => { const m = typeof b === 'string' && b.match(/^dl:(\d+)$/); return m ? +m[1] : 0; };
 function wMsgs() {
-  const rx = {}, shown = []; for (const m of msgs) { const r = wRx(m.body); if (r) { (rx[r.to] ||= {})[m.mid ? 'm' + m.mid : m.mine ? 'v' : 'o'] = r.e; continue; } shown.push(m); } wRxMap = rx;
-  return shown.map(m => { const rp = wRp(m.body), b = rp ? rp.b : m.body, rs = Object.values(rx[m.id] || {}).filter(Boolean);
-    const who = grp && !m.mine ? (m.owner ? `<div class="gwho">${esc(code?.public_name || 'Dueño del código')}</div>` : (x => `<div class="gwho" style="color:${GCOLW[x?.color] || '#888'}">${esc(x ? (x.name ? x.name + ' (' + x.alias + ')' : x.alias) : 'Participante')}</div>`)(grp[m.mid])) : '';
-    return `<div class="m ${m.mine ? 'me' : 'them'}" data-id="${m.id}"${!m.mine && /^(aud|vid):/.test(b) ? ` data-pm="${m.id}" data-secs="${+(b.match(/#(\d+)$/) || [])[1] || 0}"` : ''}>${who}${rp ? `<div class="quote"><b>${esc(rp.w && !rp.s ? (gMe && rp.w === gMe.alias ? 'Tú' : rp.w) : rp.s === 'v' ? 'Tú' : (code?.public_name || 'Dueño'))}</b>${esc(rp.t || '')}</div>` : ''}${msgBody(b, m.at)}${rs.length ? `<span class="rxs">${[...new Set(rs)].map(e => { const n = rs.filter(x => x === e).length; return e + (n > 1 ? '<b>' + n + '</b>' : ''); }).join(' ')}</span>` : ''}</div>`; }).join('');
+  const wk = m => m.mid ? 'm' + m.mid : m.mine ? 'v' : 'o', byId = new Map(msgs.map(m => [m.id, m])); wDl = new Set();
+  for (const m of msgs) { const t = wDlP(m.body); if (t && byId.has(t) && wk(byId.get(t)) === wk(m)) wDl.add(t); }   // «borrar para todos»: solo quien lo envió
+  const rx = {}, shown = []; for (const m of msgs) { const r = wRx(m.body); if (r) { (rx[r.to] ||= {})[wk(m)] = r.e; continue; } if (wDlP(m.body)) continue; shown.push(m); } wRxMap = rx;
+  return shown.map(m => { if (wDl.has(m.id)) return `<div class="m ${m.mine ? 'me' : 'them'} mgone" data-id="${m.id}"><div style="font-style:italic;color:#888">🚫 ${m.mine ? t('Has borrado este mensaje') : t('Mensaje borrado')}</div></div>`;
+    const rp = wRp(m.body), b = rp ? rp.b : m.body, rs = Object.values(rx[m.id] || {}).filter(Boolean);
+    const who = grp && !m.mine ? (m.owner ? `<div class="gwho">${esc(code?.public_name || t('Dueño del código'))}</div>` : (x => `<div class="gwho" style="color:${GCOLW[x?.color] || '#888'}">${esc(x ? (x.name ? x.name + ' (' + x.alias + ')' : x.alias) : t('Participante'))}</div>`)(grp[m.mid])) : '';
+    return `<div class="m ${m.mine ? 'me' : 'them'}" data-id="${m.id}"${!m.mine && /^(aud|vid):/.test(b) ? ` data-pm="${m.id}" data-secs="${+(b.match(/#(\d+)$/) || [])[1] || 0}"` : ''}>${who}${rp ? `<div class="quote"><b>${esc(rp.w && !rp.s ? (gMe && rp.w === gMe.alias ? t('Tú') : rp.w) : rp.s === 'v' ? t('Tú') : (code?.public_name || t('Dueño')))}</b>${esc(rp.t || '')}</div>` : ''}${msgBody(b, m.at)}${rs.length ? `<span class="rxs">${[...new Set(rs)].map(e => { const n = rs.filter(x => x === e).length; return e + (n > 1 ? '<b>' + n + '</b>' : ''); }).join(' ')}</span>` : ''}</div>`; }).join('');
 }
 const GCOLW = { azul: '#1f86e0', verde: '#2fc23a', rojo: '#e8352b', morado: '#8e5cf0', naranja: '#f28c00', amarillo: '#d4a514', rosa: '#e0249a', gris: '#8d979b' };
 // V2 en la web: mantener pulsado un mensaje → reaccionar o responder; «escribiendo…» por tiempo real
@@ -651,14 +857,15 @@ function wTypDraw() { const ms = $('#ms'); if (!ms) return; const on = Date.now(
   document.addEventListener('contextmenu', e => { if (e.target.closest?.('#ms .m[data-id]')) e.preventDefault(); }, true);
 })();
 function wMenu(el) {
-  const id = +el.dataset.id, m = msgs.find(x => x.id === id); if (!m || !alive) return; if (navigator.vibrate) navigator.vibrate(12);
+  const id = +el.dataset.id, m = msgs.find(x => x.id === id); if (!m || !alive || el.classList.contains('mgone')) return; if (navigator.vibrate) navigator.vibrate(12);
   const r = el.getBoundingClientRect(), cur = (wRxMap[id] || {})[gMe ? 'm' + gMe.id : 'v'], d = document.createElement('div'); d.className = 'wmenu';
-  d.innerHTML = '<div class="wdim"></div><div class="wbox" style="top:' + Math.max(10, Math.min(r.top - 64, innerHeight - 140)) + 'px">' + ['👍', '❤️', '😂', '😮', '😢', '🙏'].map(e => '<button data-e="' + e + '"' + (cur === e ? ' class="on"' : '') + '>' + e + '</button>').join('') + '<button data-r="1" class="wr">↩️ Responder</button></div>';
+  d.innerHTML = '<div class="wdim"></div><div class="wbox" style="top:' + Math.max(10, Math.min(r.top - 64, innerHeight - 140)) + 'px">' + ['👍', '❤️', '😂', '😮', '😢', '🙏'].map(e => '<button data-e="' + e + '"' + (cur === e ? ' class="on"' : '') + '>' + e + '</button>').join('') + '<button data-r="1" class="wr">' + t('↩️ Responder') + '</button>' + (m.mine && !grp && !gMe ? '<button data-d="1" class="wr" style="color:#e0312b">' + t('🗑️ Borrar para todos') + '</button>' : '') + '</div>';
   document.body.appendChild(d);
   d.onclick = async e => { const b = e.target.closest('button'); d.remove(); if (!b) return;
-    if (b.dataset.r) { const body = (wRp(m.body)?.b ?? m.body), t = /^(img|aud|vid|fil|loc|cal):/.test(body) ? ({ img: '📷 Foto', aud: '🎤 Audio', vid: '🎥 Vídeo', fil: '📎 Archivo', loc: '📍 Ubicación', cal: '📞 Llamada' })[body.slice(0, 3)] : body;
-      wReply = grp ? { i: id, w: m.mine ? gMe?.alias : m.owner ? (code?.public_name || 'Dueño') : (x => x ? (x.name ? x.name + ' (' + x.alias + ')' : x.alias) : 'Participante')(grp[m.mid]), t: String(t).slice(0, 140) } : { i: id, s: m.mine ? 'v' : 'o', t: String(t).slice(0, 140) }; $('#wrp')?.remove();
-      $('.ws')?.insertAdjacentHTML('beforebegin', '<div class="wrp" id="wrp"><div class="quote"><b>' + esc(m.mine ? 'Tú' : (wReply.w || code?.public_name || 'Dueño')) + '</b>' + esc(wReply.t) + '</div><button id="wrpx">✕</button></div>');
+    if (b.dataset.d) { if (!confirm(t('¿Borrar este mensaje para los dos?'))) return; await rpc('visitor_send', { p_chat: chat.id, p_token: chat.token, p_body: 'dl:' + id }); return fetchMsgs(); }
+    if (b.dataset.r) { const body = (wRp(m.body)?.b ?? m.body), tx = /^(img|aud|vid|fil|loc|cal):/.test(body) ? t(({ img: '📷 Foto', aud: '🎤 Audio', vid: '🎥 Vídeo', fil: '📎 Archivo', loc: '📍 Ubicación', cal: '📞 Llamada' })[body.slice(0, 3)]) : body;
+      wReply = grp ? { i: id, w: m.mine ? gMe?.alias : m.owner ? (code?.public_name || t('Dueño')) : (x => x ? (x.name ? x.name + ' (' + x.alias + ')' : x.alias) : t('Participante'))(grp[m.mid]), t: String(tx).slice(0, 140) } : { i: id, s: m.mine ? 'v' : 'o', t: String(tx).slice(0, 140) }; $('#wrp')?.remove();
+      $('.ws')?.insertAdjacentHTML('beforebegin', '<div class="wrp" id="wrp"><div class="quote"><b>' + esc(m.mine ? t('Tú') : (wReply.w || code?.public_name || t('Dueño'))) + '</b>' + esc(wReply.t) + '</div><button id="wrpx">✕</button></div>');
       $('#wrpx').onclick = () => { wReply = null; $('#wrp').remove(); }; $('#ci')?.focus(); return; }
     await rpc('visitor_send', { p_chat: chat.id, p_token: chat.token, p_body: 'rx:' + id + ':' + (cur === b.dataset.e ? '' : b.dataset.e) }); fetchMsgs(); };
 }
@@ -697,7 +904,7 @@ document.addEventListener('click', async e => {
   const a = e.target.closest('a.filw'); if (!a) return; e.preventDefault();
   const u = (a.dataset.u || a.getAttribute('href')).split('?')[0].split('#')[0], name = decodeURIComponent(a.getAttribute('href').split('download=')[1] || 'archivo');
   try { const b = await mBlob(u), x = document.createElement('a'); x.href = URL.createObjectURL(b); x.download = name; document.body.appendChild(x); x.click(); x.remove(); setTimeout(() => URL.revokeObjectURL(x.href), 4000); }
-  catch (err) { alert('Este archivo ya no está disponible.'); }
+  catch (err) { alert(t('Este archivo ya no está disponible.')); }
 });
 
 load();

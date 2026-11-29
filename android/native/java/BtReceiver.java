@@ -1,42 +1,84 @@
 package com.scan2com.app;
 
+import android.app.AlarmManager;
+import android.app.PendingIntent;
 import android.bluetooth.BluetoothDevice;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Build;
 import java.util.List;
 import org.json.JSONObject;
 
-/** Bluetooth del coche: al desconectar guarda dónde quedó el coche (si aceptó los avisos por zona) y activa el código (salvo en lugares seguros); al conectar, si se pidió, vigila si vas conduciendo. */
+/** Bluetooth del coche.
+ *  Al conectar: el código se desactiva al momento (estás dentro o al lado del coche; así nunca suena conduciendo).
+ *  Al desconectar: se guarda en ese momento dónde quedó el coche (si aceptó los avisos por zona) y, si no es un lugar seguro,
+ *  el código se activa a los 30 segundos salvo que el Bluetooth vuelva a conectar antes (cortes breves mientras conduces). */
 public class BtReceiver extends BroadcastReceiver {
+    static final String ACT_ON = "com.scan2com.app.BT_ACTIVATE";
+    static final long DELAY = 30 * 1000;
+
+    static PendingIntent pending(Context c, String addr) {
+        SharedPreferences sp = c.getSharedPreferences(Auto.PREFS, 0); String tok = sp.getString("bt_tok", null);
+        if (tok == null) { tok = java.util.UUID.randomUUID().toString(); sp.edit().putString("bt_tok", tok).apply(); }
+        Intent i = new Intent(c, BtReceiver.class).setAction(ACT_ON).putExtra("bt", addr).putExtra("tok", tok);
+        return PendingIntent.getBroadcast(c, addr.hashCode(), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
     @Override
     public void onReceive(Context c, Intent i) {
+        final String action = i.getAction();
+        final SharedPreferences sp = c.getSharedPreferences(Auto.PREFS, 0);
+        final Context ctx = c.getApplicationContext();
+        if (ACT_ON.equals(action)) {   // han pasado 30 segundos desde que se desconectó
+            final String addr = i.getStringExtra("bt");
+            if (addr == null || sp.getBoolean("conn_" + addr, false)) return;
+            String tok = sp.getString("bt_tok", null); if (tok == null || !tok.equals(i.getStringExtra("tok"))) return;   // solo nuestra propia alarma   // ha vuelto a conectar: no se activa
+            final List<JSONObject> codes = Auto.codesFor(c, addr, false);
+            if (codes.isEmpty()) return;
+            final PendingResult pr = goAsync();
+            new Thread(() -> {
+                try {
+                    StringBuilder names = new StringBuilder();
+                    for (JSONObject o : codes) if (Auto.setOn(ctx, o.optString("id"), true)) { sp.edit().putBoolean("auto_on_" + o.optString("id"), true).apply(); names.append(names.length() > 0 ? ", " : "").append(o.optString("name", "Coche")); }
+                    if (names.length() > 0) Auto.notify(ctx, 5100, "Código activado: " + names, "Has bajado del coche. Quien escanee la pegatina ya puede avisarte.");
+                } finally { pr.finish(); }
+            }).start();
+            return;
+        }
         BluetoothDevice dev = Build.VERSION.SDK_INT >= 33 ? i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class) : i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
         if (dev == null) return;
-        final String addr = dev.getAddress(), action = i.getAction();
+        final String addr = dev.getAddress();
+        final List<JSONObject> codes = Auto.codesFor(c, addr, false);
+        if (codes.isEmpty()) return;
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (BluetoothDevice.ACTION_ACL_CONNECTED.equals(action)) {
-            if (!Auto.codesFor(c, addr, true).isEmpty()) {
-                Intent s = new Intent(c, DriveService.class).putExtra("bt", addr);
-                try { if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(s); else c.startService(s); } catch (Exception ignored) {}
-            }
+            sp.edit().putBoolean("conn_" + addr, true).apply();
+            try { am.cancel(pending(c, addr)); } catch (Exception ignored) {}
+            final PendingResult pr = goAsync();
+            new Thread(() -> {
+                try {
+                    StringBuilder names = new StringBuilder();
+                    for (JSONObject o : codes) { String id = o.optString("id");
+                        if (Auto.setOn(ctx, id, false) && sp.getBoolean("auto_on_" + id, false)) { sp.edit().putBoolean("auto_on_" + id, false).apply(); names.append(names.length() > 0 ? ", " : "").append(o.optString("name", "Coche")); } }
+                    if (names.length() > 0) Auto.notify(ctx, 5101, "Código desactivado: " + names, "Estás en el coche. Se activará solo al bajarte.");
+                } finally { pr.finish(); }
+            }).start();
             return;
         }
         if (!BluetoothDevice.ACTION_ACL_DISCONNECTED.equals(action)) return;
-        final List<JSONObject> codes = Auto.codesFor(c, addr, false);
-        if (codes.isEmpty()) return;
-        try { c.stopService(new Intent(c, DriveService.class)); } catch (Exception ignored) {}
-        final PendingResult pr = goAsync(); final Context ctx = c.getApplicationContext();
+        sp.edit().putBoolean("conn_" + addr, false).apply();
+        final PendingResult pr = goAsync();
         new Thread(() -> {
             try {
-                Location loc = Auto.location(ctx, 12000);
+                Location loc = Auto.location(ctx, 12000);   // la posición se toma ahora, no a los 30 segundos
                 for (JSONObject o : codes) Auto.setGeo(ctx, o.optString("id"), loc);   // última posición del coche (avisos por zona)
-                String safe = Auto.safePlace(ctx, loc);
-                if (safe != null) return;  // en casa / parking: no se activa
-                StringBuilder names = new StringBuilder();
-                for (JSONObject o : codes) if (Auto.setOn(ctx, o.optString("id"), true)) names.append(names.length() > 0 ? ", " : "").append(o.optString("name", "Coche"));
-                if (names.length() > 0) Auto.notify(ctx, 5100, "Código activado: " + names, "Has bajado del coche. Quien escanee la pegatina ya puede avisarte.");
+                if (Auto.safePlace(ctx, loc) != null) return;  // en casa / parking: no se activa
+                if (sp.getBoolean("conn_" + addr, false)) return;
+                long at = System.currentTimeMillis() + DELAY;
+                try { if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx, addr)); else am.set(AlarmManager.RTC_WAKEUP, at, pending(ctx, addr)); } catch (Exception ignored) {}
             } finally { pr.finish(); }
         }).start();
     }

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Scan2Com · Denuncias</title>
+<link rel="icon" href="/app/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1f22;--mut:#6b7078;--line:#e1e4e8;--bg:#f3f4f6;--red:#e8352b;--grn:#1f9d55}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#1e1e1e;color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px}
+header img{width:34px;height:34px}header b{font-size:18px;flex:1}header span{font-size:13px;color:#bbb}
+main{max-width:1000px;margin:0 auto;padding:18px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mut);margin-top:10px}
+input,select{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:4px;background:#fff}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;background:#2a2d31;color:#fff}
+button.light{background:#e6e8eb;color:var(--ink)}
+.rp{cursor:pointer}.rp h3{margin:0;font-size:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;border-radius:20px;padding:2px 10px;background:#eef0f3;color:var(--mut)}
+.tag.nueva{background:#fde8e7;color:var(--red)}.tag.ok{background:#e3f6eb;color:var(--grn)}
+.meta{font-size:13px;color:var(--mut);margin-top:4px}
+.why{background:#fff8e6;border-left:4px solid #f2b400;padding:8px 12px;border-radius:8px;margin:10px 0;white-space:pre-wrap}
+.users{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.u{border-radius:12px;padding:10px 12px;font-size:13.5px}.u b{font-size:14.5px}.u.l{background:#eef0f3}.u.r{background:#dff3e4;text-align:right}
+.chat{background:#efeae2;border-radius:14px;padding:14px 12px;margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:72%;border-radius:12px;padding:7px 10px 5px;box-shadow:0 1px 1px rgba(0,0,0,.08);font-size:14.5px}
+.bub.l{align-self:flex-start;background:#fff;border-top-left-radius:3px}.bub.r{align-self:flex-end;background:#d9fdd3;border-top-right-radius:3px}
+.bub .who{font-size:12px;font-weight:700;margin-bottom:2px}.bub.l .who{color:#2563a8}.bub.r .who{color:#1f7a3f}
+.bub .t{white-space:pre-wrap;word-break:break-word}.bub .f{font-size:11.5px;color:#7a7f86;margin-top:3px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.bub img,.bub video{max-width:100%;max-height:260px;border-radius:8px;display:block}.bub audio{max-width:260px}
+.v{color:var(--grn);font-weight:700}.x{color:var(--red);font-weight:700}
+.ids{display:grid;grid-template-columns:150px 1fr;gap:2px 10px;font-size:13.5px;margin-top:10px}.ids div:nth-child(odd){color:var(--mut)}
+code{font-size:12.5px;background:#f3f4f6;padding:1px 5px;border-radius:5px}
+</style>
+</head>
+<body>
+<header><img src="/app/logo.png" alt=""><b>Denuncias</b><span id="who"></span><button class="light" id="out" hidden>Salir</button></header>
+<main>
+  <div class="box" id="login" hidden>
+    <b>Entra con tu cuenta de administrador</b>
+    <label>Email</label><input id="em" type="email" autocomplete="email">
+    <label>Contraseña</label><input id="pw" type="password" autocomplete="current-password">
+    <div style="margin-top:12px"><button id="go">Entrar</button> <span id="lerr" style="color:var(--red)"></span></div>
+  </div>
+  <div class="box" id="noadm" hidden>Esta cuenta no es de administrador.</div>
+  <div id="list"></div>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const sb = window.__SB || createClient('https://kbkyosyenotqjcgujbmn.supabase.co', 'sb_publishable_Ac2fFMZTIWXMGfEURbVc8Q_Z2gcpujt');
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const fd = t => t ? new Date(t).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '';
+const STATUS = { nueva: 'Nueva', revisada: 'Revisada', policia: 'Entregada a la policía', archivada: 'Archivada' };
+let R = [], open = null;
+// lo que se ve de un mensaje: texto, foto, audio…
+const shown = b => { const m = /^(img|aud|fil|vid):/.exec(b); if (m) return ({ img: '📷 Foto', aud: '🎤 Audio', fil: '📎 Archivo', vid: '🎬 Vídeo' })[m[1]] + ' (el archivo ya se ha borrado del servidor)'; if (/^loc:/.test(b)) return '📍 Ubicación ' + b.slice(4); return b; };
+// quién es cada lado: «Usuario 2» (derecha) es quien denuncia; «Usuario 1» (izquierda), la otra persona (en grupos, cada miembro)
+const right = (r, i) => i.ok ? (r.reporter_side === 'dueño' ? i.from_visitor === false : r.reporter_member ? +i.member === +r.reporter_member : i.from_visitor === true) : !!i.mine;
+function label(r, i) {
+  const em = r.emails || {}, mem = r.members || {};
+  if (!i.ok) return right(r, i) ? 'Usuario 2' : 'Usuario 1';
+  if (i.from_visitor === false) return (right(r, i) ? 'Usuario 2' : 'Usuario 1') + ' · dueño' + (i.sender ? ' · ' + esc(em[i.sender] || i.sender) : '');
+  const m = i.member && mem[i.member];
+  return (right(r, i) ? 'Usuario 2' : 'Usuario 1') + (m ? ' · «' + esc(m.alias || '') + '»' + (m.name ? ' (' + esc(m.name) + ')' : '') : ' · escaneó') + (i.uid ? ' · ' + esc(em[i.uid] || i.uid) : ' · sin cuenta');
+}
+function body(r, i) {
+  const k = /^(img|aud|fil|vid):/.exec(i.body), f = (r.files || {})[i.id];
+  if (k) { if (!f) return ({ img: '📷 Foto', aud: '🎤 Audio', fil: '📎 Archivo', vid: '🎬 Vídeo' })[k[1]] + ' <i style="color:#999">(no estaba en el móvil de quien denuncia)</i>';
+    return k[1] === 'img' ? `<a href="${f}" target="_blank"><img src="${f}"></a>` : k[1] === 'aud' ? `<audio controls src="${f}"></audio>` : k[1] === 'vid' ? `<video controls src="${f}"></video>` : `<a href="${f}" target="_blank">📎 Abrir archivo</a>`; }
+  if (/^loc:/.test(i.body)) { const q = i.body.slice(4); return `📍 <a href="https://www.openstreetmap.org/?mlat=${esc(q.split(',')[0])}&mlon=${esc(q.split(',')[1])}#map=17/${esc(q.replace(',', '/'))}" target="_blank">Ubicación ${esc(q)}</a>`; }
+  return esc(i.body);
+}
+function side(r, isR) {
+  const em = r.emails || {}, it = r.items.filter(i => i.ok && right(r, i) === isR), ips = [...new Set(it.map(i => i.ip).filter(Boolean))];
+  const own = r.reporter_side === 'dueño' ? isR : !isR, uid = own ? (r.owners || [])[0] : (isR ? r.reporter_uid : r.visitor_uid);
+  return `<div class="u ${isR ? 'r' : 'l'}"><b>${isR ? 'Usuario 2 · denuncia' : 'Usuario 1 · denunciado'}</b><br>${own ? 'Dueño del código' : 'Quien escaneó'} · ${uid ? esc(em[uid] || uid) : 'sin cuenta'}${ips.length ? '<br>IP ' + ips.map(esc).join(', ') : ''}</div>`;
+}
+// «borrar para todos»: el mensaje «dl:<id>» no se pinta; el mensaje borrado sí, marcado (solo si lo borró quien lo envió)
+const sameWho = (a, b) => a.from_visitor === b.from_visitor && String(a.member ?? '') === String(b.member ?? '') && String(a.sender ?? '') === String(b.sender ?? '');
+function vis(r) { const by = new Map(r.items.map(i => [+i.id, i])); r._dl = new Set();
+  r.items.forEach(i => { const t = +(/^dl:(\d+)$/.exec(i.body) || [])[1]; if (t && i.ok && by.get(t)?.ok && sameWho(i, by.get(t))) r._dl.add(t); });
+  return r.items.filter(i => !/^dl:\d+$/.test(i.body)); }
+function draw() {
+  if (!R.length) { $('#list').innerHTML = '<div class="box">No hay denuncias.</div>'; return; }
+  $('#list').innerHTML = R.map(r => {
+    const em = r.emails || {}, ips = [...new Set(r.items.filter(i => i.ok && i.from_visitor && i.ip).map(i => i.ip))];
+    return `<div class="box rp" data-id="${r.id}"><h3>Denuncia #${r.id} <span class="tag ${r.status === 'nueva' ? 'nueva' : 'ok'}">${esc(STATUS[r.status] || r.status)}</span><span class="tag">${r.n_ok} con sello ✓</span>${r.n_bad ? `<span class="tag">${r.n_bad} sin verificar</span>` : ''}</h3>
+      <div class="meta">${fd(r.at)} · la envía ${esc(r.reporter_side)}${r.reporter_uid ? ' (' + esc(em[r.reporter_uid] || r.reporter_uid) + ')' : ' (sin cuenta)'} · código <code>${esc(r.code_id || '—')}</code> · se borra el ${new Date(r.expires_at).toLocaleDateString('es-ES')}</div>
+      ${open === r.id ? `${r.reason ? `<div class="why">${esc(r.reason)}</div>` : ''}
+        <div class="users">${side(r, false)}${side(r, true)}</div>
+        <div class="ids"><div>Código</div><div><code>${esc(r.code_id || '—')}</code>${r.is_group ? ' (grupo)' : ''}</div><div>Chat</div><div><code>${esc(r.chat_id)}</code></div><div>IP de quien denuncia</div><div>${esc(r.reporter_ip || '—')}</div></div>
+        <div class="chat">${vis(r).map(i => `<div class="bub ${right(r, i) ? 'r' : 'l'}"><div class="who">${label(r, i)}</div><div class="t">${body(r, i)}</div><div class="f">${i.ok && i.ip ? '<span>IP ' + esc(i.ip) + '</span>' : ''}${r._dl.has(+i.id) ? '<span class="x">🚫 borrado por quien lo envió</span>' : ''}<span>${fd(i.sent)}</span>${i.ok ? '<span class="v">✓ auténtico</span>' : `<span class="x">✗ ${esc(i.why)}</span>`}</div></div>`).join('')}</div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap" onclick="event.stopPropagation()">${Object.entries(STATUS).map(([k, t]) => `<button class="${k === r.status ? '' : 'light'}" data-st="${k}" data-rid="${r.id}">${t}</button>`).join('')}</div>` : ''}</div>`;
+  }).join('');
+  document.querySelectorAll('.rp').forEach(b => b.onclick = () => { open = open === +b.dataset.id ? null : +b.dataset.id; draw(); });
+  document.querySelectorAll('[data-st]').forEach(b => b.onclick = async () => { const { data } = await sb.rpc('admin_report_status', { p_id: +b.dataset.rid, p_status: b.dataset.st }); if (data?.ok) { R.find(x => x.id === +b.dataset.rid).status = b.dataset.st; draw(); } });
+}
+async function start(session) {
+  $('#login').hidden = !!session; $('#out').hidden = !session; $('#noadm').hidden = true; $('#who').textContent = session?.user?.email || ''; $('#list').innerHTML = '';
+  if (!session) return;
+  const { data } = await sb.rpc('admin_reports');
+  if (!data?.ok) { $('#noadm').hidden = false; return; }
+  R = data.reports; open = R[0]?.id ?? null; draw();
+  // fotos, audios y archivos que subió quien denuncia (enlaces que caducan en 1 hora)
+  for (const r of R) { try { const dir = `${r.id}/${r.up_token}`, { data: fl } = await sb.storage.from('reports').list(dir); if (!fl?.length) continue;
+    const { data: su } = await sb.storage.from('reports').createSignedUrls(fl.map(f => `${dir}/${f.name}`), 3600);
+    r.files = Object.fromEntries((su || []).filter(x => x.signedUrl).map(x => [x.path.split('/').pop().split('.')[0], x.signedUrl])); } catch (e) {} }
+  draw();
+}
+$('#out').onclick = () => sb.auth.signOut();
+$('#go').onclick = async () => { $('#lerr').textContent = ''; const { error } = await sb.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value }); if (error) $('#lerr').textContent = 'Email o contraseña incorrectos.'; };
+sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') start(s); });
+start((await sb.auth.getSession()).data.session);
+</script>
+</body>
+</html>

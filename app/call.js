@@ -55,15 +55,15 @@
     if (!document.getElementById('s2ccss')) { const st = document.createElement('style'); st.id = 's2ccss'; st.textContent = css; document.head.appendChild(st); }
     const el = document.createElement('div'); el.className = 's2cc s2ring';
     const ini = (o.name || '?').trim().charAt(0).toUpperCase() || '?';
-    el.innerHTML = `<div class="av">${ini}</div><div class="nm"></div><div class="st"></div><div class="br">Llamada de Scan2Com · sin números de teléfono</div><div class="bt"></div><audio autoplay playsinline></audio>`;
+    el.innerHTML = `<div class="av">${ini}</div><div class="nm"></div><div class="st"></div><div class="br">${window.S2C_T ? window.S2C_T('Llamada de Scan2Com · sin números de teléfono') : 'Llamada de Scan2Com · sin números de teléfono'}</div><div class="bt"></div><audio autoplay playsinline></audio>`;
     el.querySelector('.nm').textContent = o.name || 'Scan2Com';
     document.body.appendChild(el);
     const $st = el.querySelector('.st'), $bt = el.querySelector('.bt'), au = el.querySelector('audio');
     const c = cur = { id: o.id, el, state: 'ringing', muted: false };
     let pc = null, mic = null, ch = null, t0 = 0, tick = null, ringT = null, readyT = null, gotOffer = false, iceQ = [], done = false;
-    const status = t => { $st.textContent = t; };
+    const status = t => { $st.textContent = window.S2C_T ? window.S2C_T(t) : t; };   // en la web del escaneo, en el idioma de quien escanea
     const send = (event, payload = {}) => ch?.send({ type: 'broadcast', event, payload });
-    const buttons = list => { $bt.innerHTML = list.map(b => `<button class="b ${b.c || ''}" data-k="${b.k}"><i>${b.i}</i>${b.t}</button>`).join(''); list.forEach(b => { $bt.querySelector(`[data-k="${b.k}"]`).onclick = b.f; }); };
+    const buttons = list => { $bt.innerHTML = list.map(b => `<button class="b ${b.c || ''}" data-k="${b.k}"><i>${b.i}</i>${window.S2C_T ? window.S2C_T(b.t) : b.t}</button>`).join(''); list.forEach(b => { $bt.querySelector(`[data-k="${b.k}"]`).onclick = b.f; }); };
     const inCall = () => { c.spk = false; if (!c.webRoute) spk(false); inCallB(); };
     const inCallB = () => buttons([
       { k: 'mute', t: 'Silenciar', i: IC.mic, f: () => { c.muted = !c.muted; mic?.getAudioTracks().forEach(t => t.enabled = !c.muted); const b = $bt.querySelector('[data-k="mute"]'); b.classList.toggle('on', c.muted); b.querySelector('i').innerHTML = c.muted ? IC.micOff : IC.mic; } },

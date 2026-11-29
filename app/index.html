@@ -123,6 +123,7 @@ label{font-size:13px;color:var(--mut)}
 .link{font-size:13px;color:var(--mut);word-break:break-all;text-align:center}
 .msgs{display:flex;flex-direction:column;gap:6px;padding:14px}
 .m{max-width:78%;padding:9px 12px 6px;border-radius:2px;font-size:17px;line-height:1.35;word-wrap:break-word;position:relative;border-bottom:2px solid #c9d6bd;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.m .mbor{font-style:italic;color:#888;font-size:14.5px}
 .m .tm{display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:12px;color:#666;margin-top:4px}
 .m.them::before,.m.me::after{content:'';position:absolute;top:10px;border:7px solid transparent}
 .m.them::before{left:-13px;border-right-color:#f6fbe2}
@@ -1001,7 +1002,7 @@ const app = $('#app');
 ['/app/alert_red.png', '/app/alert_white.png'].forEach(s => { const i = new Image(); i.src = s; });
 
 // sin mensajitos de confirmación (Guardado, Copiado, Borrado…): solo errores, avisos útiles y mensajes nuevos (decisión de Luis)
-const QUIET = /^(Guardado|Copiado|Contraseña copiada|Contraseña cambiada|Usuario vinculado|Audio cancelado|Chat borrado|Chat quitado de tu lista|Código borrado|Mensaje borrado para todos|Mensajes? borrados? para ti|Borrado para ti|Mensaje (des)?fijado.*|★ Añadido a favoritos.*|Quitado de favoritos|Contacto (des)?bloqueado.*|Te puede llamar desde este chat|Ya no te puede llamar desde este chat|Avisos configurados ✓|Imagen guardada|“.*” (activado|desactivado.*)|“.*” guardado como lugar seguro|.* (ya no puede escribir|puede volver a escribir))$/;
+const QUIET = /^(Guardado|Copiado|Contraseña copiada|Contraseña cambiada|Usuario vinculado|Audio cancelado|Chat borrado|Chat quitado de tu lista|Código borrado|Mensajes? borrados? para todos|Mensajes? borrados? para ti|Borrado para ti|Mensaje (des)?fijado.*|★ Añadido a favoritos.*|Quitado de favoritos|Contacto (des)?bloqueado.*|Te puede llamar desde este chat|Ya no te puede llamar desde este chat|Avisos configurados ✓|Imagen guardada|“.*” (activado|desactivado.*)|“.*” guardado como lugar seguro|.* (ya no puede escribir|puede volver a escribir))$/;
 function toast(t, go) { if (/^(No se ha podido|No se pudo|Error)/.test(String(t))) errLog('aviso', t); if (!go && QUIET.test(String(t))) return; const el = $('#toast'); el.textContent = t; el.classList.add('show'); el.onclick = () => { el.classList.remove('show'); go && go(); }; clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 4000); }
 function beep() { try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(t => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.3, a.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + t + .3); o.start(a.currentTime + t); o.stop(a.currentTime + t + .3); }); navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {} }
 function notify(title, body) { try { if (notifOn()) return; if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification(title, { body, icon: '/app/icon-192.png' }); } catch (e) {} }
@@ -2190,6 +2191,28 @@ applyChatBg();
 S.mutes = S.mutes || {};
 const isMuted = id => { const u = S.mutes[id]; return u !== undefined && (u === null || Date.parse(u) > Date.now()); };
 async function loadMutes() { try { const { data } = await sb.from('chat_mutes').select('chat_id,until'); S.mutes = Object.fromEntries((data || []).map(r => [r.chat_id, r.until])); } catch (e) {} }
+// 🚩 Denunciar: sube a Scan2Com la copia de los mensajes de este chat que hay en este móvil (también los borrados para ti), con su sello del servidor
+function reportMenu(id, token, list, canBlock) {
+  const items = (list || []).filter(m => m && m.id > 0 && typeof m.body === 'string').slice(-1500).map(m => ({ id: m.id, body: m.body, at: m.created_at || m.at, seal: m.seal || '', mine: 'mine' in m ? !!m.mine : !m.from_visitor }));
+  $('#overlay').innerHTML = `<div class="sheet" id="rps"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
+    <div style="font-weight:700;font-size:18px;margin-bottom:6px">🚩 Denunciar este chat</div>
+    <div style="font-size:13.5px;color:#555;line-height:1.45;margin-bottom:10px">Se enviará a Scan2Com una copia de los <b>${items.length}</b> mensajes de este chat que tienes en el móvil, también los que se hayan borrado, con sus fotos, audios y archivos. Cada mensaje lleva un sello del servidor que demuestra que es auténtico y permite identificar a quien lo envió.<br><br>La denuncia se guarda <b>1 año</b> para revisarla y, si hace falta, entregarla a la policía. La otra persona no sabrá que la has denunciado.</div>
+    <textarea id="rpt" rows="3" maxlength="2000" placeholder="¿Qué ha pasado? (opcional)" style="width:100%;box-sizing:border-box;border:1px solid #ccc;border-radius:12px;padding:10px;font:inherit;font-size:15px;margin-bottom:10px;background:#fff;color:#222"></textarea>
+    ${canBlock ? '<label class="chk" style="margin:0 0 12px"><input type="checkbox" id="rpb" checked> <span>Bloquear también a este contacto</span></label>' : ''}
+    <div style="font-size:12.5px;color:#888;margin:0 0 12px">Si alguien está en peligro, llama al <b>112</b>.</div>
+    <button class="btn" id="rpg" style="background:var(--red);margin-bottom:8px" ${items.length ? '' : 'disabled'}>Enviar denuncia</button><button class="btn light" id="rpx">Cancelar</button></div></div>`;
+  $('#rps').onclick = $('#rpx').onclick = () => { $('#overlay').innerHTML = ''; };
+  $('#rpg').onclick = async () => {
+    const b = $('#rpg'); b.disabled = true; b.textContent = 'Enviando…'; const blk = !!$('#rpb')?.checked;
+    try { const { data, error } = await sb.rpc('report_chat', { p_chat: id, p_token: token || null, p_reason: $('#rpt').value, p_items: items });
+      if (error || !data?.ok) { b.disabled = false; b.textContent = 'Enviar denuncia'; return toast(data?.error === 'limit' ? 'Has enviado demasiadas denuncias hoy. Inténtalo mañana.' : 'No se ha podido enviar la denuncia.'); }
+      const med = items.filter(x => mediaUrl(x.body)).slice(-50); let n = 0;
+      for (const x of med) { b.textContent = `Subiendo fotos y audios… ${++n}/${med.length}`; const u = mediaUrl(x.body);
+        try { const bl = await mediaBlob(u); await sb.storage.from('reports').upload(`${data.id}/${data.up}/${x.id}.${(u.match(/\.(\w{1,5})(?:$|[?#])/) || [, 'bin'])[1]}`, bl, { contentType: bl.type || undefined }); } catch (e) {} }
+      $('#overlay').innerHTML = ''; toast('Denuncia enviada. Gracias.'); if (blk && canBlock) canBlock();
+    } catch (e) { b.disabled = false; b.textContent = 'Enviar denuncia'; toast('No se ha podido enviar la denuncia.'); }
+  };
+}
 function muteMenu(id) {
   if (isMuted(id)) { sb.from('chat_mutes').delete().eq('chat_id', id).eq('user_id', S.user.id).then(({ error }) => { if (error) return toast('No se ha podido cambiar.'); delete S.mutes[id]; toast('Vuelves a recibir avisos de este chat.'); render(true); }); return; }
   const opts = [['8 horas', 8], ['1 semana', 168], ['Siempre', 0]];
@@ -2457,7 +2480,7 @@ async function renderEdit() {
       <label class="chk" style="margin-left:0"><input type="checkbox" id="c8" ${c.bt_auto ? 'checked' : ''} ${NATIVE ? '' : 'disabled'}> <span style="color:#555">${IC.lock(16)}</span> Activar al bajar del coche</label>
       ${NATIVE ? `<div id="btcfg" style="display:${c.bt_auto ? 'block' : 'none'};margin-left:30px">
         <label class="req">Bluetooth del coche</label><select id="f8">${btOptions(c.bt_addr, c.bt_name)}</select>
-        <label class="chk"><input type="checkbox" id="c9" ${c.bt_drive_off ? 'checked' : ''}> Desactivar al ir conduciendo (+20 km/h)</label>
+        <div class="hint">Se desactiva al conectar el móvil al Bluetooth del coche (así nunca suena mientras conduces) y se activa a los 30 segundos de bajarte.</div>
         <div class="hint" id="btperm">Comprobando permisos…</div>
         <div class="hint">No se activa en tus lugares seguros (⋮ → Lugares seguros: ${(S.places || []).length}).</div></div>`
       : '<div class="hint" style="margin-left:30px">Disponible en la app Android.</div>'}
@@ -2574,7 +2597,7 @@ async function renderEdit() {
       ch_info: $('#c0').checked, ch_mail: $('#c1').checked, ch_alert: $('#c2').checked, auto_alert: $('#c5').checked, ch_chat: $('#c3').checked, group_chat: $('#c6').checked, ch_call: $('#c3').checked && $('#c4').checked, call_app: !$('#cmT').checked, ch_redirect: $('#c7').checked, redirect_url: urlOk ? url : null, phone: $('#f4').value.trim() || null };
     row.schedule = $('#sch')?.checked ? { days: [...document.querySelectorAll('[data-day]')].filter(x => x.checked).map(x => +x.dataset.day), from: $('#schf').value || '00:00', to: $('#scht').value || '23:59' } : null;
     row.auto_reply = $('#arp')?.value.trim() || null;
-    if (NATIVE && $('#c8')) { const o = $('#f8').selectedOptions[0]; Object.assign(row, { bt_auto: $('#c8').checked && $('#c2').checked && !!$('#cc')?.checked, bt_addr: $('#f8').value || null, bt_name: o && o.value ? o.dataset.name : null, bt_drive_off: $('#c9').checked }); }
+    if (NATIVE && $('#c8')) { const o = $('#f8').selectedOptions[0]; Object.assign(row, { bt_auto: $('#c8').checked && $('#c2').checked && !!$('#cc')?.checked, bt_addr: $('#f8').value || null, bt_name: o && o.value ? o.dataset.name : null, bt_drive_off: true }); }
     S.busy = true; S.err = ''; render();
     const r = isNew ? await sb.from('codes').insert({ ...row, owner_id: S.user.id }).select().single() : await sb.from('codes').update(row).eq('id', c.id).select().single();
     S.busy = false;
@@ -3049,11 +3072,16 @@ const pinsOf = k => ls.get('sa_pin_' + k, []), hidOf = k => ls.get('sa_hid_' + k
 // pinta la conversación: oculta lo borrado para mí, junta las reacciones en su mensaje, citas de respuesta y fijados
 function v2Msgs(k, list, o) {
   const hid = new Set(hidOf(k)), pins = pinsOf(k), rx = {}, shown = [];
-  const dl = new Set(list.map(m => dlParse(m.body)).filter(Boolean));   // borrados para todos por el dueño
-  for (const m of list) { const r = rxParse(m.body); if (r) { (rx[r.to] ||= {})[o.who(m)] = r.e; continue; } if (dlParse(m.body) || dl.has(o.id(m))) continue; if (!hid.has(o.id(m))) shown.push(m); }
-  V2.rx = rx;
+  // «borrar para todos» (chat entre 2): solo vale si lo pide quien envió el mensaje; en su sitio queda «Mensaje borrado»
+  // (la copia sigue guardada en el móvil y va en una denuncia)
+  const byId = new Map(list.map(m => [o.id(m), m])), dl = new Set();
+  for (const m of list) { const t = dlParse(m.body); if (t && byId.has(t) && o.who(byId.get(t)) === o.who(m)) dl.add(t); }
+  for (const m of list) { const r = rxParse(m.body); if (r) { (rx[r.to] ||= {})[o.who(m)] = r.e; continue; } if (dlParse(m.body)) continue; if (!hid.has(o.id(m))) shown.push(m); }
+  V2.rx = rx; V2.dl = dl;
   return withDays(shown, o.at, m => {
-    const id = o.id(m), rp = rpParse(m.body), em = emoParse(rp ? rp.b : m.body), body = em ? em.t : rp ? rp.b : m.body, mine = o.mine(m), pin = pins.includes(id);
+    const id = o.id(m);
+    if (dl.has(id)) { const mn = o.mine(m); return '<div class="m ' + (mn ? 'me' : 'them') + ' mgone" data-id="' + id + '"' + o.pm(m) + '>' + o.top(m) + '<div class="mbor">🚫 ' + (mn ? 'Has borrado este mensaje' : 'Mensaje borrado') + '</div><div class="tm">' + hm(o.at(m)) + '</div></div>'; }
+    const rp = rpParse(m.body), em = emoParse(rp ? rp.b : m.body), body = em ? em.t : rp ? rp.b : m.body, mine = o.mine(m), pin = pins.includes(id);
     const tk = em ? o.tick(m).replace('class="bm"', 'class="bm emo ' + emoKind(em.e) + '"').replace('<i></i>', '<i></i><s class="emj">' + esc(em.e) + '<u>' + emoFood(emoKind(em.e)) + '</u></s>') : o.tick(m);
     const rs = Object.values(rx[id] || {}).filter(Boolean), uniq = [...new Set(rs)];
     const q = rp ? '<div class="quote" data-goto="' + (+rp.i || 0) + '"><b>' + esc(rp.s ? (rp.s === o.side ? 'Tú' : o.other) : (rp.w || '')) + '</b>' + esc(rp.t || '') + '</div>' : '';
@@ -3093,6 +3121,19 @@ async function v2React(id, e) {
 function v2Copy(ids) { const c = v2Ctx(); if (!c) return; const t = ids.map(v2Find).filter(Boolean).map(m => { const b = unwrap(c.body(m)); return isPhoto(b) || isVideo(b) || isAudio(b) || isFile(b) ? b.slice(4).replace(/#.*$/, '') : msgText(b); }).join('\n');
   (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast(ids.length > 1 ? 'Mensajes copiados' : 'Copiado'), () => toast('No se ha podido copiar.')); }
 function v2Pin(id) { const c = v2Ctx(); if (!c) return; const p = pinsOf(c.k), i = p.indexOf(id); if (i >= 0) p.splice(i, 1); else p.push(id); ls.set('sa_pin_' + c.k, p); delete V2.pinIdx[c.k]; toast(i >= 0 ? 'Mensaje desfijado' : 'Mensaje fijado arriba'); render(true); v2After(); }
+// «Borrar para todos»: solo en chats entre 2 personas y solo tus propios mensajes; sin límite de tiempo.
+// Al otro le queda «Mensaje borrado» en su sitio; la copia sigue en su móvil (y en una denuncia sale el texto, marcado como borrado)
+function v2CanAll(c, ids) { if (!c || (c.ch ? c.ch.is_group : c.v?.group)) return false;
+  return ids.length > 0 && ids.every(i => { const m = v2Find(i); return m && i > 0 && c.who(m) === c.me && !V2.dl?.has(i) && !/^(dl|rx|cal):/.test(c.body(m) || ''); }); }
+async function v2DelAll(ids) { const c = v2Ctx(); if (!c) return; v2SelEnd();
+  try { for (const i of ids) await v2Send(c.k, 'dl:' + i); toast(ids.length > 1 ? 'Mensajes borrados para todos' : 'Mensaje borrado para todos'); } catch (e) { toast('No se ha podido borrar. Inténtalo de nuevo.'); }
+  render(true); v2After(); }
+function v2DelAsk(ids) {
+  $('#overlay').innerHTML = `<div class="sheet" id="dls"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
+    <div style="font-weight:700;font-size:18px;margin-bottom:12px">¿Borrar ${ids.length > 1 ? ids.length + ' mensajes' : 'el mensaje'}?</div>
+    <button class="btn" id="dla" style="background:var(--red);margin-bottom:8px">Borrar para todos</button><button class="btn light" id="dlm" style="margin-bottom:8px">Borrar para mí</button><button class="btn light" id="dlx">Cancelar</button></div></div>`;
+  $('#dls').onclick = $('#dlx').onclick = () => { $('#overlay').innerHTML = ''; };
+  $('#dla').onclick = () => { $('#overlay').innerHTML = ''; v2DelAll(ids); }; $('#dlm').onclick = () => { $('#overlay').innerHTML = ''; v2Hide(ids); }; }
 function v2Hide(ids) { const c = v2Ctx(); if (!c) return; ls.set('sa_hid_' + c.k, [...new Set([...hidOf(c.k), ...ids])]); if (S.user) sb.from('msg_hidden').upsert(ids.map(i => ({ chat_key: String(c.k), msg_id: +i })), { onConflict: 'user_id,chat_key,msg_id', ignoreDuplicates: true }).then(() => {}, () => {}); toast(ids.length > 1 ? 'Mensajes borrados para ti' : 'Borrado para ti'); v2SelEnd(); render(true); v2After(); }
 // reenviar: a uno o varios de tus chats; fotos, audios y archivos se reenvían sin volver a subirlos
 function v2Forward(ids) {
@@ -3125,7 +3166,7 @@ function v2SelDraw() {
   document.querySelectorAll('#ms .m[data-id]').forEach(e => { const on = s.ids.has(+e.dataset.id); e.classList.toggle('selm', on); const f = e.querySelector(':scope > .bfr.sf'); if (on && !f) e.insertAdjacentHTML('beforeend', FRAME().replace('class="bfr"', 'class="bfr sf"')); if (!on && f) f.remove(); });
   let b = $('#selbar'); const bar = $('#app > .bar'); if (!bar) return;
   if (!b) { bar.insertAdjacentHTML('beforeend', '<div class="selbar" id="selbar"><button data-s="x">' + V2I.x + '</button><span id="seln"></span><button data-s="rp" title="Responder">' + V2I.reply + '</button><button data-s="cp" title="Copiar">' + V2I.copy + '</button><button data-s="fw" title="Reenviar">' + V2I.fwd + '</button><button data-s="del" title="Borrar para mí">' + V2I.del + '</button></div>'); b = $('#selbar');
-    b.onclick = e => { const a = e.target.closest('[data-s]')?.dataset.s, ids = [...(V2.sel?.ids || [])]; if (!a) return; if (a === 'x') v2SelEnd(); if (a === 'cp') { v2Copy(ids); v2SelEnd(); } if (a === 'fw') v2Forward(ids); if (a === 'del') v2Hide(ids); if (a === 'rp') { v2SelEnd(); v2Reply(ids[0]); } }; }
+    b.onclick = e => { const a = e.target.closest('[data-s]')?.dataset.s, ids = [...(V2.sel?.ids || [])]; if (!a) return; if (a === 'x') v2SelEnd(); if (a === 'cp') { v2Copy(ids); v2SelEnd(); } if (a === 'fw') v2Forward(ids); if (a === 'del') { if (v2CanAll(v2Ctx(), ids)) v2DelAsk(ids); else v2Hide(ids); } if (a === 'rp') { v2SelEnd(); v2Reply(ids[0]); } }; }
   $('#seln').textContent = s.ids.size + (s.ids.size === 1 ? ' seleccionado' : ' seleccionados'); b.querySelector('[data-s="rp"]').style.display = s.ids.size === 1 ? '' : 'none';
 }
 const RXE = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
@@ -3136,9 +3177,10 @@ function v2Menu(el) {
   const r = el.getBoundingClientRect(), H = innerHeight, cur = (V2.rx?.[id] || {})[c.me], pinned = pinsOf(c.k).includes(id), canRx = !isCall(unwrap(c.body(m)));
   const d = document.createElement('div'); d.id = 'mmenu'; d.className = 'mmenu';
   const clone = el.cloneNode(true); clone.classList.add('mclone'); clone.querySelectorAll('.bfr').forEach(x => x.remove());
-  const acts = [['rp', V2I.reply, 'Responder'], ['cp', V2I.copy, 'Copiar'], ['fw', V2I.fwd, 'Reenviar'], ['sel', V2I.sel, 'Elegir'], ['pin', V2I.pin, pinned ? 'Desfijar' : 'Fijar arriba'], ['del', V2I.del, 'Borrar para mí']];
-  d.innerHTML = '<div class="mdim"></div>' + (canRx ? '<div class="mrx">' + RXE.map(e => '<button data-e="' + e + '"' + (cur === e ? ' class="on"' : '') + '>' + e + '</button>').join('') + '</div>' : '')
-    + '<div class="macts">' + acts.map(([k, ic, t]) => '<button data-a="' + k + '"' + (k === 'del' ? ' class="red"' : '') + '>' + ic + '<span>' + t + '</span></button>').join('') + '</div>';
+  const gone = el.classList.contains('mgone'), all = !gone && v2CanAll(c, [id]);
+  const acts = gone ? [['del', V2I.del, 'Quitar de mi chat']] : [['rp', V2I.reply, 'Responder'], ['cp', V2I.copy, 'Copiar'], ['fw', V2I.fwd, 'Reenviar'], ['sel', V2I.sel, 'Elegir'], ['pin', V2I.pin, pinned ? 'Desfijar' : 'Fijar arriba'], ...(all ? [['dla', V2I.del, 'Borrar para todos']] : []), ['del', V2I.del, 'Borrar para mí']];
+  d.innerHTML = '<div class="mdim"></div>' + (canRx && !gone ? '<div class="mrx">' + RXE.map(e => '<button data-e="' + e + '"' + (cur === e ? ' class="on"' : '') + '>' + e + '</button>').join('') + '</div>' : '')
+    + '<div class="macts">' + acts.map(([k, ic, t]) => '<button data-a="' + k + '"' + (k === 'del' || k === 'dla' ? ' class="red"' : '') + '>' + ic + '<span>' + t + '</span></button>').join('') + '</div>';
   d.appendChild(clone); document.body.appendChild(d);
   const rx = d.querySelector('.mrx'), ac = d.querySelector('.macts'), mine = el.classList.contains('me');
   const rxH = rx ? 58 : 0, acH = ac.offsetHeight, h = Math.min(r.height, H * .4);
@@ -3150,7 +3192,7 @@ function v2Menu(el) {
   d.querySelector('.mdim').onclick = close; clone.onclick = close;
   if (rx) rx.onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; close(); v2React(id, b.dataset.e); };
   ac.onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; close();
-    if (a === 'rp') v2Reply(id); if (a === 'cp') v2Copy([id]); if (a === 'fw') v2Forward([id]); if (a === 'sel') v2SelStart(id); if (a === 'pin') v2Pin(id); if (a === 'del') v2Hide([id]); };
+    if (a === 'rp') v2Reply(id); if (a === 'cp') v2Copy([id]); if (a === 'fw') v2Forward([id]); if (a === 'sel') v2SelStart(id); if (a === 'pin') v2Pin(id); if (a === 'del') v2Hide([id]); if (a === 'dla') v2DelAll([id]); };
 }
 // gestos en los mensajes: mantener pulsado (menú), deslizar a la derecha (responder), tocar en modo selección
 (() => {
@@ -3484,6 +3526,7 @@ function renderChat() {
       ${ch.is_group && S.ground?.[ch.id]?.names_fixed ? `<button class="btn" id="ginv" style="margin-bottom:8px;background:#1aa3d9">📲 Invitar a este grupo (QR)</button>` : ''}
       <button class="btn light" id="cfav" style="margin-bottom:8px">${fav ? '★ Quitar de favoritos' : '☆ Marcar como favorito (sale arriba de la lista)'}</button>
       ${ch.is_group ? '' : `<button class="btn light" id="bl" style="margin-bottom:8px">${ch.blocked ? 'Desbloquear contacto' : 'Bloquear contacto'}</button>`}
+      <button class="btn light" id="rep" style="color:var(--red);margin-bottom:8px">🚩 Denunciar</button>
       <button class="btn light" id="dc" style="color:var(--red);margin-bottom:8px">${IC.trash(18)} Borrar chat</button>
       <button class="btn light" id="srch" style="margin-bottom:8px">🔍 Buscar en el chat</button>
       <button class="btn light" id="mute" style="margin-bottom:8px">${isMuted(S.view.id) ? '🔔 Volver a recibir avisos' : '🔕 Silenciar avisos'}</button>
@@ -3496,6 +3539,7 @@ function renderChat() {
     document.querySelectorAll('[data-gb]').forEach(b => b.onclick = async () => { const x = S.gmem[b.dataset.gb]; const v = !x.blocked; const { error } = await sb.from('chat_members').update({ blocked: v }).eq('id', x.id); if (error) return toast('No se ha podido cambiar.'); x.blocked = v; b.textContent = v ? 'Desbloquear' : 'Bloquear'; toast(v ? memName(x) + ' ya no puede escribir' : memName(x) + ' puede volver a escribir'); render(true); });
     if ($('#pc')) $('#pc').onchange = async () => { const v = $('#pc').checked; ch.calls = v; const { error } = await sb.from('chats').update({ calls: v }).eq('id', ch.id); if (error) { ch.calls = !v; $('#pc').checked = !v; toast('No se ha podido cambiar.'); } else toast(v ? 'Te puede llamar desde este chat' : 'Ya no te puede llamar desde este chat'); };
     $('#cfav').onclick = () => { $('#overlay').innerHTML = ''; toggleFav(ch.id); };
+    $('#rep').onclick = () => reportMenu(ch.id, null, S.msgs[ch.id], ch.is_group || ch.blocked ? null : async () => { ch.blocked = true; render(); const { error } = await sb.from('chats').update({ blocked: true }).eq('id', ch.id); if (error) { ch.blocked = false; render(); } });
     if ($('#bl')) $('#bl').onclick = async () => { const v = !ch.blocked; $('#overlay').innerHTML = ''; ch.blocked = v; render(); const { error } = await sb.from('chats').update({ blocked: v }).eq('id', ch.id); if (error) { ch.blocked = !v; render(); toast('No se ha podido cambiar.'); } else toast(v ? 'Contacto bloqueado: ya no puede escribirte' : 'Contacto desbloqueado'); };
     $('#dc').onclick = async () => { if ($('#dc').dataset.sure) { $('#overlay').innerHTML = ''; await sb.from('chats').delete().eq('id', ch.id); S.chats = S.chats.filter(x => x.id !== ch.id); S.view = null; S.tab = 'chats'; toast('Chat borrado'); render(); } else { $('#dc').dataset.sure = 1; $('#dc').textContent = 'Pulsa otra vez para borrar el chat'; } };
   };
@@ -3583,6 +3627,7 @@ async function renderVChat() {
     $('#overlay').innerHTML = `<div class="sheet keep" id="cms"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
       ${v.group && v.fixed ? `<button class="btn" id="ginv" style="margin-bottom:8px;background:#1aa3d9">📲 Invitar a este grupo (QR)</button>` : ''}
       ${v.code_id ? `<button class="btn light" id="og" style="margin-bottom:8px">${IC.eye(18)} Abrir la página del código</button>` : ''}
+      <button class="btn light" id="rep" style="color:var(--red);margin-bottom:8px">🚩 Denunciar</button>
       <button class="btn light" id="dc" style="color:var(--red);margin-bottom:8px">${IC.trash(18)} Quitar de mi lista</button>
       <button class="btn light" id="srch" style="margin-bottom:8px">🔍 Buscar en el chat</button>
       <button class="btn light" id="mute" style="margin-bottom:8px">${isMuted(S.view.id) ? '🔔 Volver a recibir avisos' : '🔕 Silenciar avisos'}</button>
@@ -3591,6 +3636,7 @@ async function renderVChat() {
     $('#hw').onclick = () => chatHelp();
     $('#srch').onclick = () => { $('#overlay').innerHTML = ''; chatSearch(); };
     $('#mute').onclick = () => { $('#overlay').innerHTML = ''; muteMenu(S.view.id); };
+    $('#rep').onclick = () => reportMenu(v.id, v.token, S.vmsgs?.[v.id], null);
     if ($('#og')) $('#og').onclick = () => { location.href = `${SITE}/s/${v.code_id}`; };
     if ($('#ginv')) $('#ginv').onclick = () => groupInvite(v.id, v.token);
     $('#dc').onclick = async () => { if ($('#dc').dataset.sure) { $('#overlay').innerHTML = ''; await sb.rpc('visitor_forget', { p_chat: v.id }); S.vchats = S.vchats.filter(x => x.id !== v.id); S.view = null; S.tab = 'chats'; toast('Chat quitado de tu lista'); render(); } else { $('#dc').dataset.sure = 1; $('#dc').textContent = 'Pulsa otra vez para quitarlo'; } };
@@ -4059,13 +4105,13 @@ function appBack() {
 history.pushState({ sa: 1 }, '');
 addEventListener('popstate', () => { if (appBack()) history.pushState({ sa: 1 }, ''); });
 if (NATIVE && window.Capacitor.Plugins.App) window.Capacitor.Plugins.App.addListener('backButton', () => { if (!appBack()) window.Capacitor.Plugins.App.minimizeApp(); });
-const TERMS_V = '2026-11-23';
+const TERMS_V = '2026-11-29';
 async function checkTerms() {
   if (S.terms === TERMS_V) return;
   if (ls.get('sa_terms_ok_' + (S.user.email || '').toLowerCase(), '') === TERMS_V) { await sb.rpc('accept_terms', { p_version: TERMS_V }); S.terms = TERMS_V; return; }
   $('#overlay').innerHTML = `<div class="sheet keep" id="trm"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
     <div style="font-weight:700;font-size:18px;margin-bottom:6px">Condiciones de uso</div>
-    <div style="font-size:14px;color:#555;margin-bottom:12px">Hemos actualizado las condiciones de uso de Scan2Com. Entre otras cosas, recogen los <b>avisos de la Policía</b>: en los códigos de coche y Alert, la policía puede enviarte un aviso aunque tengas el código apagado.</div>
+    <div style="font-size:14px;color:#555;margin-bottom:12px">Hemos actualizado las condiciones de uso de Scan2Com. Novedades: <b>borrar para todos</b> en los chats entre dos personas y el botón <b>🚩 Denunciar</b>. Los mensajes borrados no se guardan en nuestro servidor: quedan ocultos en el móvil de la otra persona y solo se revelan si denuncia el chat. También recogen los <b>avisos de la Policía</b>.</div>
     <a href="#" data-terms class="btn light" style="text-decoration:none">Leer las condiciones</a>
     <label class="chk" style="margin:14px 0 6px"><input type="checkbox" id="tca"> He leído y acepto las condiciones de uso</label>
     <button class="btn" id="tok" style="margin-top:6px">Aceptar y continuar</button></div></div>`;

@@ -91,6 +91,7 @@ label{font-size:13px;color:var(--mut)}
 .alarm{position:fixed;inset:0;background:#fff;color:#222;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;gap:10px;animation:bgflash 1.2s infinite}
 .sheet{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:rgba(0,0,0,.55)}
 .quota{font-size:13px;color:#777;line-height:1.45}.quota.full{color:#e8352b;background:rgba(232,53,43,.08);border:1px solid rgba(232,53,43,.35);border-radius:12px;padding:10px 12px}
+[data-ccol],[data-cpaint]{position:relative}.swon{outline:3px solid #2fc23a;outline-offset:3px}.swon::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
 .qbox{border:1px solid rgba(128,128,128,.25);border-radius:16px;padding:14px 14px 12px;margin:12px 0 18px}.qbox .qn{display:flex;align-items:baseline;gap:8px}.qbox .qn b{font-size:40px;line-height:1;color:#2fc23a;font-family:Inter,sans-serif}.qbox.full .qn b{color:#e8352b}.qbox .qn span{font-size:16px;font-weight:600}
 .qbox .qbar{height:8px;border-radius:4px;background:rgba(128,128,128,.2);margin:10px 0 6px;overflow:hidden}.qbox .qbar i{display:block;height:100%;background:#2fc23a;border-radius:4px}.qbox.full .qbar i{background:#e8352b}.qbox .qs{font-size:13px;color:#888}
 .stickpad{height:150px}.stickbar{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:var(--appw,none);margin:0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#f7f7f7;box-shadow:0 -6px 14px -8px rgba(0,0,0,.25)}html.dark .stickbar{background:#121212}
@@ -2463,7 +2464,7 @@ async function renderEdit() {
     <label>Información privada (solo tú)</label><input id="f5" value="${esc(c.private_info)}" placeholder="Ej. matrícula, nº de serie…" maxlength="200">
     </details><details class="blk" ${isNew ? 'open' : ''}><summary>DISEÑO DEL QR</summary>
     ${locked ? '<div class="hint" style="margin:2px 0 8px">Este código viene de una pegatina impresa.</div>' : ''}<div class="dsg">${designsFor(c).map(([k, t]) => `<button type="button" data-dsg="${k}" class="${designOf(c) === k ? 'on' : ''}">${FRAME()}<canvas></canvas>${t}</button>`).join('')}</div>
-    <div id="ccol" style="display:${isCar(c) ? 'flex' : 'none'};flex-wrap:wrap;gap:8px;margin:6px 0 4px;align-items:center"><span style="font-size:13px;color:#666;width:100%">Color de la pegatina</span>${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-ccol="${k}" title="${t}" aria-label="${t}" style="width:34px;height:34px;border-radius:50%;background:${h};border:3px solid ${carColor(c)[0] === k ? '#2fc23a' : '#fff'};box-shadow:0 0 0 1px #ccc;cursor:pointer"></button>`).join('')}
+    <div id="ccol" style="display:${isCar(c) ? 'flex' : 'none'};flex-wrap:wrap;gap:8px;margin:6px 0 4px;align-items:center"><span style="font-size:13px;color:#666;width:100%">Color de la pegatina</span>${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-ccol="${k}" title="${t}" aria-label="${t}" style="width:34px;height:34px;border-radius:50%;background:${h};border:0;box-shadow:0 0 0 1px rgba(128,128,128,.5);cursor:pointer"${carColor(c)[0] === k ? ' class="swon"' : ''}></button>`).join('')}
       <label style="width:100%;margin-top:6px">Texto de la pegatina <span style="font-weight:400;color:#888">(donde pone «Alert»)</span></label><input id="ctxt" value="${esc(carText(c))}" maxlength="30" placeholder="Alert" style="width:100%"><div class="hint" id="ctxh" style="width:100%;margin:2px 0 0">Vertical: unas 8 letras (la letra se hace más pequeña). Horizontal: la pegatina se alarga hacia la derecha.</div></div>
     </details><details class="blk" open><summary><span class="req">MEDIOS DE COMUNICACIÓN</span></summary><div class="hint">Elige al menos uno.</div>
     <label class="chk"><input type="checkbox" id="c0" ${c.ch_info ? 'checked' : ''}> <span style="color:#e8b923">${IC.info(20)}</span> Info <span style="color:#999;font-size:13px">· un texto para quien escanee</span></label>
@@ -2477,7 +2478,7 @@ async function renderEdit() {
     <div id="carw" style="display:${c.ch_alert || c.bt_auto ? 'block' : 'none'}">
     <label class="chk sub"><input type="checkbox" id="cc" ${isCarCode(c) ? 'checked' : ''}> <span style="flex:1">🚗 Código de coche <span style="font-size:13px;color:#888">· sale el cochecito en tu lista y en la web de quien lo escanea</span></span></label>
     <div id="carbox" style="display:${isCarCode(c) ? 'block' : 'none'};margin:2px 0 6px 76px;padding-left:12px;border-left:2px solid rgba(128,128,128,.35)">
-      <div style="font-size:13px;color:#666;margin:4px 0 6px">Color del coche <span style="color:#999">(el cochecito de tu lista y de la web)</span></div><div style="display:flex;flex-wrap:wrap;gap:8px">${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-cpaint="${k}" title="${t}" aria-label="${t}" style="width:30px;height:30px;border-radius:50%;background:${h};border:3px solid ${carPaint(c)[0] === k ? '#2fc23a' : '#fff'};box-shadow:0 0 0 1px #ccc;cursor:pointer"></button>`).join('')}</div>
+      <div style="font-size:13px;color:#666;margin:4px 0 6px">Color del coche <span style="color:#999">(el cochecito de tu lista y de la web)</span></div><div style="display:flex;flex-wrap:wrap;gap:8px">${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-cpaint="${k}" title="${t}" aria-label="${t}" style="width:30px;height:30px;border-radius:50%;background:${h};border:0;box-shadow:0 0 0 1px rgba(128,128,128,.5);cursor:pointer"${carPaint(c)[0] === k ? ' class="swon"' : ''}></button>`).join('')}</div>
     <div id="btbox" style="margin-top:4px">
       <label class="chk" style="margin-left:0"><input type="checkbox" id="c8" ${c.bt_auto ? 'checked' : ''} ${NATIVE ? '' : 'disabled'}> <span style="color:#555">${IC.lock(16)}</span> Activar al bajar del coche</label>
       ${NATIVE ? `<div id="btcfg" style="display:${c.bt_auto ? 'block' : 'none'};margin-left:30px">
@@ -2546,8 +2547,8 @@ async function renderEdit() {
     b.onclick = () => { if (b.dataset.dsg === selDsg) return; askUnlock(() => { selDsg = b.dataset.dsg; app.querySelectorAll('[data-dsg]').forEach(x => x.classList.toggle('on', x === b)); $('#ccol').style.display = isCarD(selDsg) ? 'flex' : 'none'; updBt();
       if (selDsg === 'car' && $('#ctxt')) carTextFits(selTxt).then(f => { if (!f.v) { selTxt = 'Alert'; $('#ctxt').value = 'Alert'; $('#ctxh').innerHTML = '<b style="color:#e8352b">Tu texto no cabía en la pegatina vertical: he vuelto a poner «Alert».</b>'; carPrev(); } }); }); };
   });
-  app.querySelectorAll('[data-cpaint]').forEach(b => b.onclick = () => { selPaint = b.dataset.cpaint; app.querySelectorAll('[data-cpaint]').forEach(x => x.style.borderColor = x === b ? '#2fc23a' : '#fff'); });
-  app.querySelectorAll('[data-ccol]').forEach(b => b.onclick = () => askUnlock(() => { selCol = b.dataset.ccol; app.querySelectorAll('[data-ccol]').forEach(x => x.style.borderColor = x === b ? '#2fc23a' : '#fff'); carPrev(); }));
+  app.querySelectorAll('[data-cpaint]').forEach(b => b.onclick = () => { selPaint = b.dataset.cpaint; app.querySelectorAll('[data-cpaint]').forEach(x => x.classList.toggle('swon', x === b)); });
+  app.querySelectorAll('[data-ccol]').forEach(b => b.onclick = () => askUnlock(() => { selCol = b.dataset.ccol; app.querySelectorAll('[data-ccol]').forEach(x => x.classList.toggle('swon', x === b)); carPrev(); }));
   // "Activar al bajar del coche" solo con Alerta y diseño pegatina de coche
   // con la pegatina de coche, Alert queda siempre activo
   // Alert «siempre activo» depende de marcar el código como coche (Activar al bajar del coche), no del diseño de la pegatina
@@ -2744,14 +2745,20 @@ async function drawPrinted(canvas, url, pr, big) {
   x.drawImage(base, 0, 0, canvas.width, canvas.height);
   const qr = await prettyQR(url, Math.round(qs * k * 2)); x.drawImage(qr, qx * k, qy * k, qs * k, qs * k);
 }
+// se dibuja aparte y solo se copia si sigue siendo el último dibujo pedido para ese lienzo
+// (al tocar varios colores seguidos, un dibujo lento ya no tapa al último elegido)
 async function drawDesign(canvas, c, url, big) {
-  const d = designOf(c); canvas.classList.toggle('stk', isCarD(d) || d === 'print'); canvas.classList.toggle('hz', d === 'carh'); canvas.classList.toggle('rnd', d === 'round');
+  const d = designOf(c), gen = canvas._gen = (canvas._gen || 0) + 1, tmp = document.createElement('canvas');
+  canvas.classList.toggle('stk', isCarD(d) || d === 'print'); canvas.classList.toggle('hz', d === 'carh'); canvas.classList.toggle('rnd', d === 'round');
+  let done = false;
   try {
-    if (d === 'print' && c?.style?.print?.src) return await drawPrinted(canvas, url, c.style.print, big);
-    if (isCarD(d)) return await drawSticker(canvas, url, carColor(c)[1], c);
-    if (d === 'round') return await drawRound(canvas, url, big ? 1600 : 480);
-  } catch (e) { canvas.classList.remove('stk', 'rnd'); }
-  drawQR(canvas, url, big ? 24 : 8);
+    if (d === 'print' && c?.style?.print?.src) { await drawPrinted(tmp, url, c.style.print, big); done = true; }
+    else if (isCarD(d)) { await drawSticker(tmp, url, carColor(c)[1], c); done = true; }
+    else if (d === 'round') { await drawRound(tmp, url, big ? 1600 : 480); done = true; }
+  } catch (e) { if (canvas._gen === gen) canvas.classList.remove('stk', 'rnd'); }
+  if (!done) drawQR(tmp, url, big ? 24 : 8);
+  if (canvas._gen !== gen) return;
+  canvas.width = tmp.width; canvas.height = tmp.height; canvas.getContext('2d').drawImage(tmp, 0, 0);
 }
 // compartir el código con la imagen adjunta (WhatsApp, Telegram, email…)
 async function codeImage(c, url) {

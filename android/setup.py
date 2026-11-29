@@ -616,7 +616,20 @@ if _cands:
     for f, sz in (('img2014/icon.png', 192), ('logo.png', 1024), ('icon-192.png', 192), ('icon-512.png', 512)):
         NEW.resize((sz, sz), Image.LANCZOS).save(os.path.join(ROOT, 'app', f))
     print('icono nuevo: ok')
-# icono sin baldosa: sin icono adaptativo, el móvil usa el PNG con fondo transparente fuera de los bumeranes
-# (con el adaptativo, algunos móviles pintaban un cuadrado negro alrededor). Petición de Luis, 28-11-2026.
-shutil.rmtree(os.path.join(RES, 'mipmap-anydpi-v26'), ignore_errors=True)
+# icono adaptativo con fondo oscuro fijo (opción B, Luis 29-11-2026): sin fondo, el Pixel ponía un círculo blanco
+# y Samsung rellena lo transparente de negro; con fondo #1c1c1e se ve igual en todos y más grande.
+_fin = os.path.join(HERE, 'icon-final.png')
+if os.path.exists(_fin):
+    _ic = Image.open(_fin).convert('RGBA'); _ic = _ic.crop(_ic.getchannel('A').getbbox())
+    for d, sz in {'mdpi': 108, 'hdpi': 162, 'xhdpi': 216, 'xxhdpi': 324, 'xxxhdpi': 432}.items():
+        pd = os.path.join(RES, 'mipmap-' + d); os.makedirs(pd, exist_ok=True)
+        fg = Image.new('RGBA', (sz, sz), (0, 0, 0, 0)); side = int(sz * 0.54)
+        fg.alpha_composite(_ic.resize((side, side), Image.LANCZOS), ((sz - side) // 2, (sz - side) // 2))
+        fg.save(os.path.join(pd, 'ic_launcher_foreground.png'))
+    ad = os.path.join(RES, 'mipmap-anydpi-v26'); shutil.rmtree(ad, ignore_errors=True); os.makedirs(ad)
+    xml = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n'
+    for nm in ('ic_launcher.xml', 'ic_launcher_round.xml'): open(os.path.join(ad, nm), 'w').write(xml)
+    os.makedirs(os.path.join(RES, 'values'), exist_ok=True)
+    open(os.path.join(RES, 'values', 'ic_launcher_background.xml'), 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#1C1C1E</color>\n</resources>\n')
+    print('icono adaptativo B: ok')
 print('setup ok')

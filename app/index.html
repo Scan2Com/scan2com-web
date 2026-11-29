@@ -3115,13 +3115,7 @@ function v2Menu(el) {
   d.querySelector('.mdim').onclick = close; clone.onclick = close;
   if (rx) rx.onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; close(); v2React(id, b.dataset.e); };
   ac.onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; close();
-    if (a === 'rp') v2Reply(id); if (a === 'cp') v2Copy([id]); if (a === 'fw') v2Forward([id]); if (a === 'sel') v2SelStart(id); if (a === 'pin') v2Pin(id); if (a === 'del') v2Hide([id]); if (a === 'dla') v2DelAll(id); };
-}
-// dueño de un grupo: quitar un mensaje para todos (queda un aviso que lo oculta en todos los móviles y se vacía en el servidor)
-async function v2DelAll(id) {
-  const c = v2Ctx(); if (!c?.ch) return; if (!confirm('¿Borrar este mensaje para todos los del grupo?')) return;
-  const { data, error } = await sb.from('messages').insert({ chat_id: c.ch.id, from_visitor: false, sender_id: S.user.id, body: 'dl:' + id }).select().single();
-  if (error) return toast('No se ha podido borrar.'); (S.msgs[c.ch.id] ||= []).push(data); sb.rpc('owner_wipe_message', { p_msg: id }).then(() => {}, () => {}); render(true); toast('Mensaje borrado para todos');
+    if (a === 'rp') v2Reply(id); if (a === 'cp') v2Copy([id]); if (a === 'fw') v2Forward([id]); if (a === 'sel') v2SelStart(id); if (a === 'pin') v2Pin(id); if (a === 'del') v2Hide([id]); };
 }
 // gestos en los mensajes: mantener pulsado (menú), deslizar a la derecha (responder), tocar en modo selección
 (() => {

@@ -531,6 +531,7 @@ async function outFlush() {
   try { for (const x of OUT.list.filter(y => y.st === 'q' && !y.fly)) { const r = await outTry(x); if (r.net) break; } } finally { OUT.busy = false; }
 }
 addEventListener('online', () => setTimeout(outFlush, 800));
+document.addEventListener('visibilitychange', () => { if (document.hidden || S.view?.t !== 'vchat') return; const v = (S.vchats || []).find(x => x.id === S.view.id); if (v) vFetch(v); });   // al volver a la app con el chat abierto: leído al momento
 setInterval(() => { if (OUT.list.some(x => x.st === 'q')) outFlush(); }, 15000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(outFlush, 1500); });
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-ob]'); if (!b) return; const x = OUT.list.find(y => y.id === b.dataset.ob); if (!x) return; e.stopPropagation();
@@ -3555,7 +3556,7 @@ async function renderVChat() {
   const send = async () => { const i = $('#oi'), t = i.value.trim(); if (!t) return; if (navigator.onLine) v2SendFly(); i.value = ''; S.bmJustSent = Date.now(); outSend('v', v.id, v2Wrap(v.id, t)); $('#oi')?.focus(); };
   if ($('#os')) { $('#os').onclick = send; $('#oi').onkeydown = e => { if (e.key === 'Enter') send(); }; }
   if ($('#os')) bindCompose(v.id, async b => { S.bmJustSent = Date.now(); const { data } = await sb.rpc('visitor_send', { p_chat: v.id, p_token: v.token, p_body: b }); if (!data?.ok) { if (data?.error === 'muted') toast(mutedMsg(data.until)); throw new Error('send'); } await vFetch(v); });
-  if (!S.vmsgs?.[v.id] || S.vread[v.id] === undefined) vFetch(v);
+  vFetch(v);   // al abrir el chat siempre se pide ya (y se marca leído): antes, si ya estaba cargado, esperaba a la comprobación de reserva (hasta 15 s) y el boomerang del otro tardaba en volver
   clearInterval(vPoll); let vTick = 0; vPoll = setInterval(() => { if (S.view?.t !== 'vchat' || S.view.id !== v.id || document.hidden) return; vTick++; if (!V2.typOk || vTick % 5 === 0) vFetch(v); }, 3000);   // con el aviso en tiempo real conectado: de reserva cada 15 s
 }
 async function vFetch(v, bg) {

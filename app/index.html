@@ -2670,9 +2670,11 @@ function bmHelp() {
     d.innerHTML = `<div class="bmhcap" style="position:absolute;left:12px;top:2px;font-size:12px;color:#5f6368">${cap}</div><div class="bmhb" style="position:absolute;right:8px;top:21px;max-width:72%;background:#ebf8df;color:#222;border-radius:18px;padding:7px 12px 5px;font-size:15px;line-height:1.3">${txt}<div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:11px;color:#7a8a70;margin-top:2px;min-height:16px"><span>10:42</span><span class="pc" style="font-weight:600"></span><span class="sl" style="width:16px;height:16px;position:relative"><span class="tk" style="position:absolute;left:0;top:0;line-height:0;opacity:0">${IC.check(16)}</span></span></div></div>`;
     box.appendChild(d); const f = document.createElement('span'); f.style.cssText = 'position:absolute;left:0;top:0;width:16px;height:16px;pointer-events:none'; f.innerHTML = BMA(0, 16); box.appendChild(f);
     return { dlv, read, pct, f, sl: d.querySelector('.sl'), tk: d.querySelector('.tk'), pc: d.querySelector('.pc'), last: null, fl: 0 }; });
+  const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; box.appendChild(cv); const cx = cv.getContext('2d');   // estelas, como en el chat
   let t0 = performance.now(), on = true; const fx = bmFx(), ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2;
   $('#bmhr').onclick = () => { t0 = performance.now(); R.forEach(r => { r.last = null; r.fl = 0; }); };
-  const fr = now => { if (!on || !box.isConnected) return; const st = (now - t0) / 1000 - .3, cb = box.getBoundingClientRect();
+  const fr = now => { if (!on || !box.isConnected) return; const st = (now - t0) / 1000 - .3, cb = box.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+    if (cv.width !== Math.round(cb.width * dpr)) { cv.width = Math.round(cb.width * dpr); cv.height = Math.round(cb.height * dpr); } cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, cb.width, cb.height);
     R.forEach(r => { const s = r.sl.getBoundingClientRect(), hx = s.left - cb.left, hy = s.top - cb.top, D = hx - 6, out = 1.8; let frac, col, spin = 0, done = false;
       const g = r.dlv !== null && st >= r.dlv;
       if (st < 0) { frac = 0; col = '#9aa0a6'; }
@@ -2682,6 +2684,8 @@ function bmHelp() {
         else { frac = 1; spin = (st - out) * 225; } }
       if (!fx) { frac = st < out ? 1 : frac; spin = 0; }
       if (col !== r.last && r.last && fx) r.fl = now; r.last = col; let sc = 1, br = 1; if (r.fl && now - r.fl < 450) { const k = 1 - (now - r.fl) / 450; sc = 1 + .8 * k; br = 1 + .9 * k; }
+      if (fx && !done) { const a = (225 - frac * 1800 - spin) * Math.PI / 180, x0 = hx - D * frac + 8, y0 = hy + 8; (r.tr ||= [[], []]).forEach((pts, k) => { const [tx, ty] = TIPS[k]; pts.push({ x: x0 + (tx * Math.cos(a) - ty * Math.sin(a)) * 16, y: y0 + (tx * Math.sin(a) + ty * Math.cos(a)) * 16, t: now, c: col }); }); }
+      (r.tr || []).forEach(pts => { while (pts.length && now - pts[0].t > 520) pts.shift(); for (let j = 1; j < pts.length; j++) { const p0 = pts[j - 1], p1 = pts[j], k = 1 - (now - p1.t) / 520; if (k <= 0 || Math.hypot(p1.x - p0.x, p1.y - p0.y) > 40) continue; cx.strokeStyle = p1.c; cx.globalAlpha = .55 * k ** 1.6; cx.lineWidth = .3 + 1.5 * k; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(p0.x, p0.y); cx.lineTo(p1.x, p1.y); cx.stroke(); } }); cx.globalAlpha = 1;
       Object.assign(r.f.style, { left: hx - D * frac + 'px', top: hy + 'px', color: col, transform: `rotate(${225 - frac * 1800 - spin}deg) scale(${sc})`, filter: br > 1 ? `brightness(${br})` : '', opacity: done ? 0 : 1 });
       r.tk.style.opacity = done ? 1 : 0; r.pc.textContent = r.read !== null && st >= r.read + .2 && r.pct < 100 ? r.pct + '%' : ''; });
     requestAnimationFrame(fr); };

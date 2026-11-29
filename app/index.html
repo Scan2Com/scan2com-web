@@ -1514,6 +1514,8 @@ function zoneSheet() {
     else if (r === 'fail') zoneHelp();
   };
 }
+// lugares seguros: también se añaden desde «Activar al bajar del coche» en el código
+const placesHint = () => { const l = S.places || []; return l.length ? `No se activa en tus lugares seguros: <b>${l.map(p => esc(p.name)).join(', ')}</b>.` : 'Aún no tienes lugares seguros (casa, tu parking…): ahí el código no se activa.'; };
 function placesSheet() {
   const list = S.places || [];
   $('#overlay').innerHTML = `<div class="sheet keep" id="pls"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
@@ -1523,7 +1525,7 @@ function placesSheet() {
     <div style="display:flex;gap:6px;margin-top:14px"><input id="pn" placeholder="Nombre (ej. Casa, Parking)" maxlength="40" style="margin:0"><select id="pr" style="margin:0;width:110px"><option value="100">100 m</option><option value="150" selected>150 m</option><option value="300">300 m</option><option value="500">500 m</option></select></div>
     <button class="btn teal" id="padd" style="margin-top:8px">${IC.plus(18)}Estoy aquí: añadir este lugar</button>
     <button class="btn light" id="pclose" style="margin-top:8px">Cerrar</button></div></div>`;
-  $('#pls').onclick = $('#pclose').onclick = () => { $('#overlay').innerHTML = ''; };
+  $('#pls').onclick = $('#pclose').onclick = () => { $('#overlay').innerHTML = ''; S.plCb?.(); S.plCb = null; };
   app.parentNode.querySelectorAll('[data-delp]').forEach(b => b.onclick = async () => { await sb.from('safe_places').delete().eq('id', b.dataset.delp); S.places = S.places.filter(x => String(x.id) !== b.dataset.delp); syncAuto(); placesSheet(); });
   $('#padd').onclick = async () => {
     const name = $('#pn').value.trim(); if (!name) { $('#pn').classList.add('bad'); $('#pn').focus(); return; }
@@ -2482,7 +2484,8 @@ async function renderEdit() {
         <label class="req">Bluetooth del coche</label><select id="f8">${btOptions(c.bt_addr, c.bt_name)}</select>
         <div class="hint">Se desactiva al conectar el móvil al Bluetooth del coche (así nunca suena mientras conduces) y se activa a los 30 segundos de bajarte.</div>
         <div class="hint" id="btperm">Comprobando permisos…</div>
-        <div class="hint">No se activa en tus lugares seguros (⋮ → Lugares seguros: ${(S.places || []).length}).</div></div>`
+        <div class="hint" id="plh">${placesHint()}</div>
+        <button type="button" class="btn sm light" id="pladd" style="margin-top:6px">${IC.lock(16)} Añadir un lugar seguro</button></div>`
       : '<div class="hint" style="margin-left:30px">Disponible en la app Android.</div>'}
     </div>
     </div>
@@ -2557,6 +2560,7 @@ async function renderEdit() {
     $('#c8').addEventListener('change', updBt);
     $('#c8').onchange = async () => { $('#btcfg').style.display = $('#c8').checked ? 'block' : 'none'; if ($('#c8').checked) { await autoPermStep(true); loadBonded(); } };
     if ($('#c8').checked) { refreshAutoPerm(); loadBonded(); }
+    if ($('#pladd')) $('#pladd').onclick = () => { S.plCb = () => { if ($('#plh')) $('#plh').innerHTML = placesHint(); }; placesSheet(); };
   }
   ['c2', 'c5'].forEach(i => { const el = $('#' + i); if (el) el.addEventListener('change', () => { if (el.checked) askNotif(true); }); });
   $('#c0').onchange = () => { $('#ibox').style.display = $('#c0').checked ? 'block' : 'none'; if ($('#c0').checked) $('#f2').focus(); };   // primero el nombre público

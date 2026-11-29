@@ -441,7 +441,7 @@ function render() {
     ${!off && ch.call && code.call_app ? `<button class="act call appcall" id="bCall">${FRAMEW(Array(4).fill('#2fc23a'))}${I.call}Llamar por la app</button>` : !off && ch.call && code.phone ? `<div class="callrow"><a class="act call" href="tel:${esc(code.phone)}">${I.call}${esc(code.phone)}</a></div>` : ''}
     <div class="acts">
       <button class="act mail ${off || !ch.mail ? 'hidden' : ''}" id="bMail">${FRAMEW(Array(4).fill('#1f86e0'))}${I.mail}Mail</button>
-      <button class="act alert ${off || !ch.alert ? 'hidden' : ''} ${busy ? 'busy' : ''}" id="bAlert">${FRAMEW(Array(4).fill('#e8352b'))}${busy ? I.spin : I.alert}Alert</button>
+      <button class="act alert ${off || !ch.alert ? 'hidden' : ''} ${busy ? 'busy' : ''}" id="bAlert">${FRAMEW(Array(4).fill('#e8352b'))}${busy ? I.spin : I.alert}Enviar alerta</button>
       <button class="act chat ${(off && !chat) || !ch.chat ? 'hidden' : ''}" id="bChat">${FRAMEW(Array(4).fill('#2fc23a'))}${I.chat}Chat${chat ? ' ·' : ''}</button>
     </div>
     ${AUTH ? `<button class="act" id="bPol" style="background:#0b2a6b;color:#fff;width:100%;height:64px;margin-top:10px;flex-direction:row;gap:10px;justify-content:center"><img src="/app/img2014/police.png" width="26" height="30" alt="">Aviso de autoridad</button><div style="font-size:12px;color:#777;text-align:center;margin-top:4px">${esc(AUTH.body)} · agente ${esc(AUTH.badge)}. Suena aunque el código esté apagado.</div>` : ''}

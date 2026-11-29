@@ -83,7 +83,8 @@ label{font-size:13px;color:var(--mut)}
 .buybar b{color:#555}
 #app.homepg .fab{bottom:calc(72px + env(safe-area-inset-bottom))}
 .fbk.top{left:auto;right:max(12px,calc(50% - 268px));width:44px;height:44px;opacity:.9}.fbk.top svg{width:20px;height:20px}
-.fbk{position:fixed;left:max(18px,calc(50% - 262px));bottom:calc(22px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:#2a2d31;color:#fff;border:0;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.25);z-index:5;place-items:center;padding:0}.fbk i{position:absolute;top:-4px;right:-6px;font:700 9px/1 Inter,sans-serif;font-style:normal;background:#1aa3d9;color:#fff;border-radius:6px;padding:3px 4px}
+.fbk{position:fixed;left:max(18px,calc(50% - 262px));bottom:calc(22px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:#2a2d31;color:#fff;border:0;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.25);z-index:5;place-items:center;padding:0}.fbk{border:1px solid rgba(255,255,255,.12)}html.dark .fbk{background:#3a3f45;border-color:rgba(255,255,255,.28);box-shadow:0 0 0 1px rgba(26,163,217,.35),0 0 14px rgba(26,163,217,.45)}
+.fbk i{position:absolute;top:-4px;right:-6px;font:700 9px/1 Inter,sans-serif;font-style:normal;background:#1aa3d9;color:#fff;border-radius:6px;padding:3px 4px}
 .fbrec{width:76px;height:76px;border-radius:50%;border:4px solid #e8352b;background:#fff;cursor:pointer;display:grid;place-items:center;padding:0}.fbrec span{width:52px;height:52px;border-radius:50%;background:#e8352b;transition:all .2s}.fbrec.on span{width:28px;height:28px;border-radius:6px}
 .fab{position:fixed;right:max(18px,calc(50% - 262px));bottom:calc(22px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:#2a2d31;color:#fff;border:0;font-size:28px;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.25);z-index:4}
 .toast{position:fixed;left:50%;transform:translate(-50%,-150%);top:10px;width:min(92%,520px);background:#111;color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;transition:.3s;z-index:20;cursor:pointer}
@@ -315,6 +316,7 @@ html.dark .page .ev.new{background:var(--v2card)}
 .chips{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}.chips span{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:8px;background:var(--v2muted);color:var(--v2sub)}
 .sw2{width:46px;height:28px;border-radius:14px;background:#2fc23a;position:relative;flex:none;border:0;cursor:pointer;transition:background .2s}.sw2::after{content:'';position:absolute;top:3px;left:21px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 2px #0003}
 .sw2.off{background:var(--v2muted)}.sw2.off::after{left:3px}
+.sw2.sch::after{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23444' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E") center/16px no-repeat}
 .item .ib.set2{color:var(--v2sub);padding:6px}
 /* marco de 4 boomerangs (forma exacta del icono; las esquinas son espejos) */
 .bfr{position:absolute;inset:-8px;pointer-events:none;z-index:1}
@@ -1144,7 +1146,7 @@ async function avInit() {
 }
 // al volver de los ajustes del sistema se sigue con el siguiente paso
 const avResume = () => { if (S.zoneWait) return zoneResume(); if (S.avOpen) setTimeout(avNext, 500); else if (S.av) avStatus().then(() => { if (S.view?.t === 'edit') refreshAutoPerm(); else render(true); }); };   // en Ajustes del código no se redibuja: se perderían las casillas sin guardar
-try { if (NATIVE && window.Capacitor.Plugins.App) { window.Capacitor.Plugins.App.addListener('resume', () => { S.paused = false; avResume(); callsCheck(); if (Date.now() - (S.verAt || 0) > 300000) { S.verAt = Date.now(); checkVersion(); } }); window.Capacitor.Plugins.App.addListener('pause', () => { S.paused = true; if (S.touring) stopTour(); }); } } catch (e) {}
+try { if (NATIVE && window.Capacitor.Plugins.App) { window.Capacitor.Plugins.App.addListener('resume', () => { S.paused = false; lockBack(); avResume(); callsCheck(); if (Date.now() - (S.verAt || 0) > 300000) { S.verAt = Date.now(); checkVersion(); } }); window.Capacitor.Plugins.App.addListener('pause', () => { S.paused = true; lockAway(); if (S.touring) stopTour(); }); } } catch (e) {}
 /* ---------------- llamadas por la app (call.js) ---------------- */
 const callRpc = async (fn, args) => { const { data } = await sb.rpc(fn, args); return data; };
 const CALL_ERR = { nocall: 'Este código no admite llamadas por la app.', busy: 'Ya hay una llamada en curso en este chat.', closed: 'El chat está cerrado.', limit: 'Demasiadas llamadas seguidas. Prueba más tarde.', forbidden: 'No se puede llamar desde aquí.' };
@@ -1749,7 +1751,7 @@ function trTick() {
   const cv = TR.cv, W = innerWidth, H = innerHeight; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const box = $('#ms'), br = box ? box.getBoundingClientRect() : { left: 0, top: 0 }, seen = new Set();
   [...document.querySelectorAll('#ms .bm i, .bmfly')].forEach(i => {
-    const bmEl = i.closest('.bm'), key = bmEl ? bmEl.dataset.bm : i.dataset.k || 'send'; if (bmEl && (bmEl.style.visibility === 'hidden' || bmEl.classList.contains('home') && !bmEl.classList.contains('fly'))) return;
+    const bmEl = i.closest('.bm'), key = bmEl ? bmEl.dataset.bm : i.dataset.k || 'send'; if (bmEl && (bmEl.style.visibility === 'hidden' || !bmEl.classList.contains('fly') && !bmEl.classList.contains('part') || bmEl.classList.contains('obq'))) return;
     const r = i.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > H) return;
     const m = new DOMMatrix(getComputedStyle(i).transform === 'none' ? undefined : getComputedStyle(i).transform), ang = Math.atan2(m.b, m.a), sc = Math.hypot(m.a, m.b) || 1, half = i.offsetWidth * sc;
     const cx = r.left + r.width / 2 - br.left, cy = r.top + r.height / 2 - br.top, col = getComputedStyle(i).backgroundColor;
@@ -2010,7 +2012,7 @@ function renderHome() {
     body = codes.length ? codes.map(c => `<div class="item ${c.is_on ? '' : 'off'}${S.starterIn?.[c.id] != null && Date.now() - S.starterAt < 8000 ? ' cin" style="animation-delay:' + (S.starterIn[c.id] * .55 - (Date.now() - S.starterAt) / 1000).toFixed(2) + 's' : ''}" data-code="${c.id}">
         <div class="qrt" data-qr="${c.id}" title="Ver código">${FRAME(codeCols(c))}<div class="q">${qrMini(c)}</div></div>
         <div class="grow" style="min-width:0"><div class="t">${carBadge(c)}${esc(c.name || c.public_name || 'Sin nombre')}</div>${c.private_info || c.owner_id !== S.user.id ? `<div class="s">${esc(c.private_info || '')}${c.owner_id !== S.user.id ? ' · compartido contigo' : ''}</div>` : ''}<div class="chips mic">${medios(c).map(([x, col, ic]) => `<span class="mi${c.is_on && !(c.ch_redirect && c.redirect_url && x !== 'Web') ? '' : ' moff'}" style="--mc:${col}" title="${x}" data-mt="${x}">${ic}</span>`).join('') || '<span>Sin medios</span>'}</div>${c.ch_redirect && c.redirect_url ? '<div style="font-size:10.5px;color:#e0249a;margin-top:2px">Redirección: congela los demás medios</div>' : ''}</div>
-        ${c.owner_id === S.user.id ? `<button class="ib set2" data-edit="${c.id}" title="Ajustes">${IC.sliders(22)}</button>` : ''}<button class="sw2 ${c.is_on ? '' : 'off'}" data-pw="${c.id}" title="Encender / apagar"></button></div>`).join('')
+        ${c.owner_id === S.user.id ? `<button class="ib set2" data-edit="${c.id}" title="Ajustes">${IC.sliders(22)}</button>` : ''}<button class="sw2 ${c.is_on ? '' : 'off'}${c.schedule ? ' sch' : ''}" data-pw="${c.id}" title="${c.schedule ? 'Controlado por horario' : 'Encender / apagar'}"></button></div>`).join('')
       : `<div class="empty">Aún no tienes códigos.<br>Pulsa <b>+</b> para crear uno o para vincular un pack de pegatinas.</div>`;
     const nb = NATIVE && S.av ? (avMissing() && avRelevant() ? `<div class="nbar" id="bNotif">${IC.bell(22)}<div style="flex:1"><b>Completa la configuración de avisos</b><br>Sin ella, no te enterarás de alertas ni mensajes con la app cerrada.</div><span class="nbtn">Configurar</span></div>` : '') : !notifOn() && (S.codes.some(c => c.is_on && (c.ch_alert || c.auto_alert || c.ch_chat || c.ch_mail || c.ch_call)) || (S.vchats || []).length) ? `<div class="nbar" id="bNotif">${IC.bell(22)}<div style="flex:1"><b>Activa las notificaciones</b><br>Sin ellas, no te enterarás de alertas ni mensajes con la app cerrada.</div><span class="nbtn">Activar</span></div>` : '';
     body = nb + tourHTML() + body;
@@ -2282,7 +2284,14 @@ function lockScreen() {
   if (useBio()) { $('#lockb').onclick = bio; setTimeout(bio, 300); } else setTimeout(() => $('#lockp')?.focus(), 200);
   $('#lockf').onclick = async () => { if (!confirm('Para quitar el bloqueo hay que cerrar la sesión y volver a entrar con tu email. Los chats de este móvil se conservan. ¿Seguir?')) return; try { localStorage.removeItem('sa_lock'); await sb.auth.signOut(); } catch (e) {} location.reload(); };
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden && appPin()) setTimeout(() => { if (document.hidden) lockScreen(); }, 30000); });
+// bloqueo al volver a la app: los temporizadores no corren con la app en segundo plano (por eso antes no se bloqueaba), así que se mira al volver cuánto ha estado fuera.
+// No se pide si saliste solo para elegir una foto o un archivo desde la propia app.
+const LOCKAWAY = { at: 0, pick: 0 };
+const lockAway = () => { if (!LOCKAWAY.at && !document.getElementById('lockv')) LOCKAWAY.at = Date.now(); };   // con la pantalla de bloqueo puesta (o pidiendo la huella) no cuenta
+const lockBack = () => { const at = LOCKAWAY.at; LOCKAWAY.at = 0; if (!at || !appPin() || document.getElementById('lockv')) return; const picking = at - LOCKAWAY.pick < 3000 && Date.now() - at < 300000; if (!picking && Date.now() - at > 5000) lockScreen(); };
+document.addEventListener('visibilitychange', () => { document.hidden ? lockAway() : lockBack(); });
+try { const oc = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.type === 'file') LOCKAWAY.pick = Date.now(); return oc.apply(this, arguments); }; } catch (e) {}
+document.addEventListener('click', e => { if (e.target.closest?.('input[type=file],label')?.querySelector?.('input[type=file]') || e.target.matches?.('input[type=file]')) LOCKAWAY.pick = Date.now(); }, true);
 setTimeout(lockScreen, 0);
 const mrow = (id, ic, t, sub) => `<button class="mrow" id="${id}"><span class="mri">${ic}</span><span class="mrt"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="mrc">${BMA(135, 13)}</span></button>`;
 const BTCAR = '<svg width="22" height="20" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 5-3 2.5V1.5L9 4 3 9"/><path d="M11 17.5h13M12 17.5v-3l2.2-4.5h6.6l2.2 4.5v3"/><circle cx="15" cy="18.5" r="1.4"/><circle cx="21" cy="18.5" r="1.4"/></svg>';
@@ -2698,7 +2707,7 @@ async function shareCode(c, url) {
 // ayuda del boomerang: un chat de ejemplo con cada caso animado (botón Repetir) y el ajuste del efecto. Luis 29-11-2026
 function bmHelp() {
   const CS = [['1. Texto: la otra persona está en el chat', '¿Bajas ya?', 1.1, 2.6, 100], ['2. Su móvil está apagado: espera en el servidor', 'Te dejo las llaves', null, null, 0],
-    ['3. Le ha llegado, aún no lo abre: espera verde', 'Avísame al llegar', 1.4, 6.5, 100], ['4. Audio escuchado al 40 %', '🎤 Audio 0:42', 1.1, 3.4, 40], ['5. Vídeo visto entero', '🎬 Vídeo 0:15', 1.1, 4.2, 100], ['6. Sin cobertura: aún no ha salido de tu móvil', 'Ya voy', 'q', null, 0], ['7. No se ha podido enviar', 'Llego en 5 minutos', 'e', null, 0]];
+    ['3. Le ha llegado, aún no lo abre: espera verde', 'Avísame al llegar', 1.4, null, 0], ['4. Audio escuchado al 40 %', '🎤 Audio 0:42', 1.1, 3.4, 40], ['5. Vídeo visto entero', '🎬 Vídeo 0:15', 1.1, 4.2, 100], ['6. Sin cobertura: aún no ha salido de tu móvil', 'Ya voy', 'q', null, 0], ['7. No se ha podido enviar', 'Llego en 5 minutos', 'e', null, 0]];
   const L = (c, t) => `<div style="display:flex;gap:10px;align-items:flex-start;margin:7px 0"><span style="width:18px;height:18px;flex:none;margin-top:1px">${c}</span><span>${t}</span></div>`, B = c => `<span style="display:block;color:${c}">${BMA(225, 18)}</span>`;
   $('#overlay').innerHTML = `<div class="sheet keep" id="bmh"><div style="background:#fff;color:#222;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
     <div style="font-size:19px;font-weight:700;text-align:center">El boomerang: qué significa</div>
@@ -2717,7 +2726,7 @@ function bmHelp() {
     return { dlv, read, pct, f, sl: d.querySelector('.sl'), tk: d.querySelector('.tk'), pc: d.querySelector('.pc'), last: null, fl: 0 }; });
   const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; box.appendChild(cv); const cx = cv.getContext('2d');   // estelas, como en el chat
   let t0 = performance.now(), on = true; const fx = bmFx(), ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2;
-  $('#bmhr').onclick = () => { t0 = performance.now(); R.forEach(r => { r.last = null; r.fl = 0; }); };
+  $('#bmhr').onclick = () => { t0 = performance.now(); R.forEach(r => { r.last = null; r.fl = 0; r.tr = null; r.pf = undefined; }); };
   const fr = now => { if (!on || !box.isConnected) return; const st = (now - t0) / 1000 - .3, cb = box.getBoundingClientRect(), dpr = devicePixelRatio || 1;
     if (cv.width !== Math.round(cb.width * dpr)) { cv.width = Math.round(cb.width * dpr); cv.height = Math.round(cb.height * dpr); } cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, cb.width, cb.height);
     R.forEach(r => { const s = r.sl.getBoundingClientRect(), hx = s.left - cb.left, hy = s.top - cb.top, D = hx - 6, out = 1.8; let frac, col, spin = 0, done = false;
@@ -2730,8 +2739,8 @@ function bmHelp() {
         else { frac = 1; spin = (st - out) * 225; } }
       if (!fx) { frac = st < out ? 1 : frac; spin = 0; }
       if (col !== r.last && r.last && fx) r.fl = now; r.last = col; let sc = 1, br = 1; if (r.fl && now - r.fl < 450) { const k = 1 - (now - r.fl) / 450; sc = 1 + .8 * k; br = 1 + .9 * k; }
-      if (fx && !done) { const a = (225 - frac * 1800 - spin) * Math.PI / 180, x0 = hx - D * frac + 8, y0 = hy + 8; (r.tr ||= [[], []]).forEach((pts, k) => { const [tx, ty] = TIPS[k]; pts.push({ x: x0 + (tx * Math.cos(a) - ty * Math.sin(a)) * 16, y: y0 + (tx * Math.sin(a) + ty * Math.cos(a)) * 16, t: now, c: col }); }); }
-      (r.tr || []).forEach(pts => { while (pts.length && now - pts[0].t > 520) pts.shift(); for (let j = 1; j < pts.length; j++) { const p0 = pts[j - 1], p1 = pts[j], k = 1 - (now - p1.t) / 520; if (k <= 0 || Math.hypot(p1.x - p0.x, p1.y - p0.y) > 40) continue; cx.strokeStyle = p1.c; cx.globalAlpha = .55 * k ** 1.6; cx.lineWidth = .3 + 1.5 * k; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(p0.x, p0.y); cx.lineTo(p1.x, p1.y); cx.stroke(); } }); cx.globalAlpha = 1;
+      if (fx && !done && Math.abs(frac - (r.pf ?? frac)) > .0005) { const a = (225 - frac * 1800 - spin) * Math.PI / 180, x0 = hx - D * frac + 8, y0 = hy + 8; (r.tr ||= [[], []]).forEach((pts, k) => { const [tx, ty] = TIPS[k]; pts.push({ x: x0 + (tx * Math.cos(a) - ty * Math.sin(a)) * 16, y: y0 + (tx * Math.sin(a) + ty * Math.cos(a)) * 16, t: now, c: col }); }); }
+      r.pf = frac; (r.tr || []).forEach(pts => { while (pts.length && now - pts[0].t > 520) pts.shift(); for (let j = 1; j < pts.length; j++) { const p0 = pts[j - 1], p1 = pts[j], k = 1 - (now - p1.t) / 520; if (k <= 0 || Math.hypot(p1.x - p0.x, p1.y - p0.y) > 40) continue; cx.strokeStyle = p1.c; cx.globalAlpha = .55 * k ** 1.6; cx.lineWidth = .3 + 1.5 * k; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(p0.x, p0.y); cx.lineTo(p1.x, p1.y); cx.stroke(); } }); cx.globalAlpha = 1;
       Object.assign(r.f.style, { left: hx - D * frac + 'px', top: hy + 'px', color: col, transform: `rotate(${225 - frac * 1800 - spin}deg) scale(${sc})`, filter: br > 1 ? `brightness(${br})` : '', opacity: done ? 0 : 1 });
       r.tk.style.opacity = done ? 1 : 0; r.pc.textContent = r.read !== null && st >= r.read + .2 && r.pct < 100 ? r.pct + '%' : ''; });
     requestAnimationFrame(fr); };

@@ -2428,10 +2428,10 @@ async function renderEdit() {
     <label class="chk sub"><input type="checkbox" id="c5" ${c.auto_alert ? 'checked' : ''}> Sonar en cuanto quien escanea abre la web</label>
     <div id="carw" style="display:${c.ch_alert || c.bt_auto ? 'block' : 'none'}">
     <label class="chk sub"><input type="checkbox" id="cc" ${isCarCode(c) ? 'checked' : ''}> <span style="flex:1">🚗 Código de coche <span style="font-size:13px;color:#888">· sale el cochecito en tu lista y en la web de quien lo escanea</span></span></label>
-    <div id="carbox" class="sub" style="display:${isCarCode(c) ? 'block' : 'none'};margin-left:30px">
+    <div id="carbox" style="display:${isCarCode(c) ? 'block' : 'none'};margin:2px 0 6px 76px;padding-left:12px;border-left:2px solid rgba(128,128,128,.35)">
       <div style="font-size:13px;color:#666;margin:4px 0 6px">Color del coche</div><div style="display:flex;flex-wrap:wrap;gap:8px">${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-ccol="${k}" title="${t}" aria-label="${t}" style="width:30px;height:30px;border-radius:50%;background:${h};border:3px solid ${carColor(c)[0] === k ? '#2fc23a' : '#fff'};box-shadow:0 0 0 1px #ccc;cursor:pointer"></button>`).join('')}</div>
       <div class="hint">Es el mismo color que el de la pegatina de coche, si eliges ese diseño.</div>
-    <div id="btbox">
+    <div id="btbox" style="margin-top:4px">
       <label class="chk" style="margin-left:0"><input type="checkbox" id="c8" ${c.bt_auto ? 'checked' : ''} ${NATIVE ? '' : 'disabled'}> <span style="color:#555">${IC.lock(16)}</span> Activar al bajar del coche</label>
       ${NATIVE ? `<div id="btcfg" style="display:${c.bt_auto ? 'block' : 'none'};margin-left:30px">
         <label class="req">Bluetooth del coche</label><select id="f8">${btOptions(c.bt_addr, c.bt_name)}</select>

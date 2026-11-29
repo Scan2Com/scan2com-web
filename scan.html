@@ -104,7 +104,7 @@ body{background:#121517;color:#e8eaed}
 .blogo{position:relative;width:26px;height:26px;display:inline-block;margin-right:2px}.blogo .bfr{inset:0}.blogo .bfr i{width:11px;height:11px}.blogo .bl-l{position:absolute;left:3px;right:3px;top:12px;height:2px;border-radius:1px;background:#e8352b}
 
 .bfr i svg,.spin2 svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.45)) drop-shadow(0 0 .5px rgba(0,0,0,.35))}
-.scar{position:relative;display:block;width:150px;height:59px;margin:2px auto 8px;isolation:isolate}.scar img{width:100%;height:100%;display:block}.scar i{position:absolute;inset:0;background:var(--cc);-webkit-mask:url(/app/img2014/mustang_mask.png) center/100% 100% no-repeat;mask:url(/app/img2014/mustang_mask.png) center/100% 100% no-repeat;mix-blend-mode:multiply}
+.scar{position:relative;display:block;width:150px;height:59px;margin:2px auto 8px;isolation:isolate}.scar img{width:100%;height:100%;display:block}.scar u{position:absolute;inset:0;background:var(--cs);-webkit-mask:url(/app/img2014/mustang_stk.png) center/100% 100% no-repeat;mask:url(/app/img2014/mustang_stk.png) center/100% 100% no-repeat;mix-blend-mode:multiply}.scar i{position:absolute;inset:0;background:var(--cc);-webkit-mask:url(/app/img2014/mustang_mask.png) center/100% 100% no-repeat;mask:url(/app/img2014/mustang_mask.png) center/100% 100% no-repeat;mix-blend-mode:multiply}
 </style>
 </head>
 <body>
@@ -519,7 +519,7 @@ const BMP2 = 'M53.7 0.0C51.9 0.2 47.7 0.5 44.7 0.9C41.7 1.3 38.7 1.7 35.7 2.3C32
 const BMS = '<svg viewBox="-2 -2 104 104"><defs><radialGradient id="bmg" gradientUnits="userSpaceOnUse" cx="16" cy="16" r="92"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".3" stop-color="#fff" stop-opacity=".12"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient></defs><path d="' + BMP2 + '" fill="currentColor"/><path d="' + BMP2 + '" fill="url(#bmg)"/></svg>';
 // código de coche: el cochecito del color de su pegatina, para que se entienda que es el código de un coche
 const CARC = { rojo: '#fe0000', naranja: '#ff3300', amarillo: '#f6df00', verde: '#2e9e3a', rosa: '#f0599b', azul: '#004c98', celeste: '#009cd7', gris: '#b4b9bc', grafito: '#4a4f53' };
-const carPic = k => k ? `<span class="scar" style="--cc:${CARC[k] || CARC.rojo}" role="img" aria-label="Código de un coche"><img src="/app/img2014/mustang_s.png" alt=""><i></i></span>` : '';
+const carPic = (k, st) => k ? `<span class="scar" style="--cc:${CARC[k] || CARC.rojo};--cs:${CARC[st] || CARC.rojo}" role="img" aria-label="Código de un coche"><img src="/app/img2014/mustang_s2.png" alt=""><i></i><u></u></span>` : '';   // carrocería (--cc) y pegatina de los cristales (--cs)
 const FRAMEW = cols => '<span class="bfr">' + ['tl', 'tr', 'bl', 'br'].map((k, i) => '<i class="' + k + '" style="color:' + cols[i] + '">' + BMS + '</i>').join('') + '</span>';
 const schedTxt = s => { const D = x => new Date(2024, 0, x).toLocaleDateString(window.S2C_LANG, { weekday: 'long' }), d = (s.days || []).slice().sort(); const ds = d.length === 7 ? t('todos los días') : d.length === 5 && d.join() === '1,2,3,4,5' ? t('de lunes a viernes') : d.map(x => D(x)).join(', '); return t('Este código solo está activo {d}, de {a} a {b}.', { d: ds, a: s.from || '00:00', b: s.to || '23:59' }); };   // 1-1-2024 fue lunes
 const BLOGO = `<span class="blogo">${FRAMEW(['#1f86e0', '#2fc23a', '#e8352b', '#e8b923'])}<i class="bl-l"></i></span>`;
@@ -616,7 +616,7 @@ function render() {
   app.innerHTML = `
     <div class="brand">${BLOGO} Scan2Com</div>
     ${off ? `<div class="offbox"><div class="offic"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></div><div class="offt">${code.schedule ? t('Fuera de horario') : t('Código desactivado temporalmente')}</div><div class="offs">${code.schedule ? schedTxt(code.schedule) : t('El dueño lo ha apagado: ahora no se le puede escribir.')}</div></div>` : ''}
-    <div class="card info">${FRAMEW(Array(4).fill('#e8b923'))}${carPic(code.car)}<h1>${esc(code.public_name || 'Scan2Com')}</h1>${off ? '' : `<p>${esc(code.public_desc || '')}</p>`}</div>
+    <div class="card info">${FRAMEW(Array(4).fill('#e8b923'))}${carPic(code.car, code.car_stk)}<h1>${esc(code.public_name || 'Scan2Com')}</h1>${off ? '' : `<p>${esc(code.public_desc || '')}</p>`}</div>
     ${any ? `<div class="ws"><input id="ws" placeholder="${t('Escribe y envía')}" maxlength="1000"></div>` : ''}
     <div id="cool" style="text-align:center;color:#b07800;font-size:15px;min-height:0"></div>
     <div class="status ${statusErr ? 'err' : ''}">${esc(status)}${pending && !statusErr ? '<div style="font-size:14px;margin-top:4px">' + t('Esperando a que el dueño lo lea') + '<span class="wait"></span></div>' + (readKind === 'alert' ? '<button id="evx" style="margin-top:10px;font:inherit;font-size:15px;font-style:normal;font-weight:600;border:0;border-radius:22px;padding:9px 16px;background:#e8f6e7;color:#1a9c16;cursor:pointer">' + t('✅ Ya está solucionado · detener la alerta') + '</button>' : '') : ''}</div>

@@ -453,7 +453,7 @@ html.dark .privbox{background:#1d2a1f!important;border-color:#2f4a33!important;c
 
 .bfr i svg,.spin2 svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.45)) drop-shadow(0 0 .5px rgba(0,0,0,.35))}
 
-.mst{position:relative;display:inline-block;flex:none;width:46px;height:18px;margin-right:8px;vertical-align:-2px;isolation:isolate}.mst img{width:100%;height:100%;display:block}.mst i{position:absolute;inset:0;background:var(--cc);-webkit-mask:url(/app/img2014/mustang_mask.png) center/100% 100% no-repeat;mask:url(/app/img2014/mustang_mask.png) center/100% 100% no-repeat;mix-blend-mode:multiply}.mst .mbt{position:absolute;right:-8px;top:-9px;width:15px;height:15px;border-radius:50%;background:#0a7cff;display:grid;place-items:center;box-shadow:0 0 0 1.5px #fff}html.dark .mst .mbt{box-shadow:0 0 0 1.5px #18191b}
+.mst{position:relative;display:inline-block;flex:none;width:46px;height:18px;margin-right:8px;vertical-align:-2px;isolation:isolate}.mst img{width:100%;height:100%;display:block}.mst u{position:absolute;inset:0;background:var(--cs);-webkit-mask:url(/app/img2014/mustang_stk.png) center/100% 100% no-repeat;mask:url(/app/img2014/mustang_stk.png) center/100% 100% no-repeat;mix-blend-mode:multiply}.mst i{position:absolute;inset:0;background:var(--cc);-webkit-mask:url(/app/img2014/mustang_mask.png) center/100% 100% no-repeat;mask:url(/app/img2014/mustang_mask.png) center/100% 100% no-repeat;mix-blend-mode:multiply}.mst .mbt{position:absolute;right:-8px;top:-9px;width:15px;height:15px;border-radius:50%;background:#0a7cff;display:grid;place-items:center;box-shadow:0 0 0 1.5px #fff}html.dark .mst .mbt{box-shadow:0 0 0 1.5px #18191b}
 </style>
 </head>
 <body>
@@ -2717,7 +2717,7 @@ const carColor = c => CAR_COLORS.find(k => k[0] === c?.style?.car_color) || CAR_
 // color del coche (cochecito de la lista y de la web): independiente de la pegatina; los códigos de antes usan el de su pegatina
 const carPaint = c => CAR_COLORS.find(k => k[0] === (c?.style?.car_paint || c?.style?.car_color)) || CAR_COLORS[0];
 // Mustang pequeño del color de la pegatina a la izquierda del nombre (códigos de coche) + Bluetooth si está vinculado al del coche
-const carBadge = c => isCarCode(c) ? `<span class="mst" style="--cc:${carPaint(c)[1]}" title="Código de coche${c.bt_auto && c.bt_addr ? ' · conectado al Bluetooth del coche' : ''}"><img src="/app/img2014/mustang_s.png" alt="">` + '<i></i>' + (c.bt_auto && c.bt_addr ? '<b class="mbt"><svg width="9" height="11" viewBox="0 0 12 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5l7.5 6.5L6 14V2l3.5 3L2 11.5"/></svg></b>' : '') + '</span>' : '';
+const carBadge = c => isCarCode(c) ? `<span class="mst" style="--cc:${carPaint(c)[1]};--cs:${carColor(c)[1]}" title="Código de coche${c.bt_auto && c.bt_addr ? ' · conectado al Bluetooth del coche' : ''}"><img src="/app/img2014/mustang_s2.png" alt="">` + '<i></i><u></u>' + (c.bt_auto && c.bt_addr ? '<b class="mbt"><svg width="9" height="11" viewBox="0 0 12 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5l7.5 6.5L6 14V2l3.5 3L2 11.5"/></svg></b>' : '') + '</span>' : '';
 // cambia el rojo de la plantilla por otro color, manteniendo el degradado y los bordes suaves
 function tintRed(ctx, w, h, hex) {
   if (!hex || hex === '#fe0000') return;

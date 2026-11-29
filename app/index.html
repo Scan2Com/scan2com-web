@@ -1154,10 +1154,14 @@ async function callStart(chatId, owner) {
   const name = owner ? (S.chats.find(c => c.id === chatId)?.name || 'Chat') : ((S.vchats || []).find(v => v.id === chatId)?.name || (S.vchats || []).find(v => v.id === chatId)?.public_name || 'Scan2Com');
   S2CCall.open({ sb, rpc: callRpc, id: r.call, role: 'caller', name });
 }
+// al contestar desde la notificación, la app puede abrir la llamada dos veces a la vez (el enlace de la notificación y la comprobación al volver):
+// se recuerda que ya se contestó y no se vuelve a preguntar
 async function callIncoming(id, answer) {
-  if (!window.S2CCall || S2CCall.current?.id === id) return;
-  const i = await callRpc('call_info', { p_call: id });
-  if (!i?.ok) return;
+  if (answer) (S.callAns ||= {})[id] = Date.now();
+  if (!window.S2CCall) return; if (S2CCall.current?.id === id) { if (answer) S2CCall.current.answerNow?.(); return; }
+  if ((S.callOpening ||= {})[id]) return; S.callOpening[id] = 1;
+  let i; try { i = await callRpc('call_info', { p_call: id }); } finally { delete S.callOpening[id]; }
+  if (!i?.ok || S2CCall.current?.id === id) return; answer = answer || Date.now() - (S.callAns?.[id] || 0) < 60000;
   if (i.state !== 'ringing' || Date.now() - Date.parse(i.created_at) > 60000) { try { AUTO()?.callStop?.(); } catch (e) {} if (i.state === 'ringing' || i.state === 'missed') toast('📞 Llamada perdida de ' + i.name); return; }
   S2CCall.open({ sb, rpc: callRpc, id, role: 'callee', name: i.name, answer, onEnd: () => render(true) });
 }
@@ -1182,7 +1186,7 @@ function openUrl(u) {
   render();
   if (q.get('zone')) { S.tab = 'alerts'; S.view = null; render(); setTimeout(() => zoneMap(q.get('zone')), 300); }
   if (q.get('feedback')) setTimeout(fbList, 300);
-  if (q.get('call')) setTimeout(() => callIncoming(q.get('call'), q.get('answer') === '1'), 200);
+  if (q.get('call')) { if (q.get('answer') === '1') (S.callAns ||= {})[q.get('call')] = Date.now(); setTimeout(() => callIncoming(q.get('call'), q.get('answer') === '1'), 200); }
 }
 
 /* ---------------- opiniones de la beta ----------------

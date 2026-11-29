@@ -72,6 +72,7 @@
     ]);
     // como una llamada normal: por el auricular; el botón Altavoz lo cambia (solo en la app de Android)
     const spk = on => { try { window.Capacitor?.Plugins?.ScanAuto?.callAudio?.({ speaker: !!on }); } catch (e) {} };
+    const spkKeep = () => [0, 400, 1200, 2500].forEach(ms => setTimeout(() => { if (!done) spk(!!c.spk); }, ms));
     async function getMic() {
       try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); return true; }
       catch (e) { status('Sin permiso de micrófono'); setTimeout(() => end(o.role === 'caller' ? 'ended' : 'declined'), 1800); return false; }
@@ -79,11 +80,11 @@
     function makePc() {
       pc = new RTCPeerConnection({ iceServers: ICE });
       mic.getTracks().forEach(t => pc.addTrack(t, mic));
-      pc.ontrack = e => { au.srcObject = e.streams[0]; au.play?.().catch(() => {}); };
+      pc.ontrack = e => { au.srcObject = e.streams[0]; au.play?.().catch(() => {}); spkKeep(); };   // al empezar a sonar el otro, algunos móviles pasan solos al altavoz: se vuelve a poner lo elegido
       pc.onicecandidate = e => { if (e.candidate) send('ice', { c: e.candidate.toJSON() }); };
       pc.onconnectionstatechange = () => {
         if (pc.connectionState === 'connected' && !t0) { stopTone(); el.classList.remove('s2ring'); t0 = Date.now(); tick = setInterval(() => status(mmss(Math.round((Date.now() - t0) / 1000))), 1000); status('0:00'); }
-        if (pc.connectionState === 'connected') { clearTimeout(c.rT); c.tries = 0; if (t0) status(mmss(Math.round((Date.now() - t0) / 1000))); }
+        if (pc.connectionState === 'connected') { spkKeep(); clearTimeout(c.rT); c.tries = 0; if (t0) status(mmss(Math.round((Date.now() - t0) / 1000))); }
         // se corta la red un momento (cambio de wifi a datos, cobertura…): quien llamó renegocia la conexión en vez de dejar la llamada muda
         if (pc.connectionState === 'disconnected' || (pc.connectionState === 'failed' && t0)) { clearTimeout(c.rT); c.rT = setTimeout(restart, pc.connectionState === 'failed' ? 0 : 2500); }
         if (pc.connectionState === 'failed' && !t0) { status('No se ha podido conectar'); setTimeout(() => end('ended'), 1500); }
@@ -140,6 +141,7 @@
       let n = 0; send('ready'); readyT = setInterval(() => { if (++n > 15 || gotOffer) return clearInterval(readyT); send('ready'); }, 1000);
       inCall();
     }
+    c.answerNow = () => { if (!c.answering && !done) answer(); };
     if (o.role === 'caller') {
       status('Llamando…'); tone('back'); buttons([{ k: 'end', t: 'Colgar', c: 'red', i: IC.down, f: () => end('ended') }]);
       c.micP = getMic();

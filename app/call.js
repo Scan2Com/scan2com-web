@@ -72,7 +72,7 @@
     ]);
     // como una llamada normal: por el auricular; el botón Altavoz lo cambia (solo en la app de Android)
     // si el móvil no obedece (se queda en altavoz o en auricular), se enseña un dato técnico pequeño para poder arreglarlo
-    const spk = on => { try { const p = window.Capacitor?.Plugins?.ScanAuto?.callAudio?.({ speaker: !!on }); p?.then?.(r => { if (!r || !('ok' in r) || done) return; let d = el.querySelector('.audi'); if (!d) { d = document.createElement('div'); d.className = 'audi'; d.style.cssText = 'font-size:10px;opacity:.55;margin-top:6px;text-align:center;padding:0 12px;word-break:break-all'; $st.after(d); } d.textContent = r.ok ? '' : 'Audio: ' + r.info; }, () => {}); } catch (e) {} };
+    const spk = on => { try { const p = window.Capacitor?.Plugins?.ScanAuto?.callAudio?.({ speaker: !!on }); p?.then?.(r => { if (!r || !('ok' in r) || done) return; let d = el.querySelector('.audi'); if (!d) { d = document.createElement('div'); d.className = 'audi'; d.style.cssText = 'font-size:10px;opacity:.55;margin-top:6px;text-align:center;padding:0 12px;word-break:break-all'; $st.after(d); } d.textContent = r.ok ? '' : 'Audio: ' + r.info; if (!r.ok) window.errLog?.('llamada', 'El audio no cambia a ' + (on ? 'altavoz' : 'auricular'), r.info); }, () => {}); } catch (e) {} };
     const spkKeep = () => [0, 400, 1200, 2500].forEach(ms => setTimeout(() => { if (!done && !c.webRoute) spk(!!c.spk); }, ms));
     const AUD = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
     const routeDev = async sp => { try { return (await navigator.mediaDevices.enumerateDevices()).find(d => d.kind === 'audioinput' && (sp ? /speakerphone/i : /earpiece/i).test(d.label)) || null; } catch (e) { return null; } };
@@ -91,7 +91,7 @@
         // (en algunos móviles, p. ej. Xiaomi con Android 12, cambiarlo desde fuera no hace efecto: siempre sonaba por el altavoz)
         const d = await routeDev(false); if (d) { const s2 = await micOn(d); if (s2) { mic = s2; c.webRoute = true; } }
         return true; }
-      catch (e) { status('Sin permiso de micrófono'); setTimeout(() => end(o.role === 'caller' ? 'ended' : 'declined'), 1800); return false; }
+      catch (e) { window.errLog?.('llamada', 'Sin micrófono: ' + (e?.name || ''), e?.message); status('Sin permiso de micrófono'); setTimeout(() => end(o.role === 'caller' ? 'ended' : 'declined'), 1800); return false; }
     }
     function makePc() {
       pc = new RTCPeerConnection({ iceServers: ICE });
@@ -103,12 +103,13 @@
         if (pc.connectionState === 'connected') { spkKeep(); clearTimeout(c.rT); c.tries = 0; if (t0) status(mmss(Math.round((Date.now() - t0) / 1000))); }
         // se corta la red un momento (cambio de wifi a datos, cobertura…): quien llamó renegocia la conexión en vez de dejar la llamada muda
         if (pc.connectionState === 'disconnected' || (pc.connectionState === 'failed' && t0)) { clearTimeout(c.rT); c.rT = setTimeout(restart, pc.connectionState === 'failed' ? 0 : 2500); }
-        if (pc.connectionState === 'failed' && !t0) { status('No se ha podido conectar'); setTimeout(() => end('ended'), 1500); }
+        if (pc.connectionState === 'failed' && !t0) { window.errLog?.('llamada', 'No conecta (sin camino directo entre los dos móviles)', o.role); status('No se ha podido conectar'); setTimeout(() => end('ended'), 1500); }
       };
     }
     async function restart() {
       if (done || !pc || pc.connectionState === 'connected') return;
       if ((c.tries = (c.tries || 0) + 1) > 4) { status('Se ha perdido la conexión'); return setTimeout(() => end('ended'), 1500); }
+      window.errLog?.('llamada', 'Reconectando (se cortó la conexión)', o.role);
       status('Reconectando…');
       if (o.role === 'caller') { try { pc.restartIce?.(); await pc.setLocalDescription(await pc.createOffer({ iceRestart: true })); send('offer', { sdp: pc.localDescription.toJSON(), re: 1 }); } catch (e) {} }
       clearTimeout(c.rT); c.rT = setTimeout(restart, 6000);

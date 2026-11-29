@@ -109,7 +109,41 @@ body{background:#121517;color:#e8eaed}
 <script src="/app/call.js"></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const sb = createClient('https://kbkyosyenotqjcgujbmn.supabase.co', 'sb_publishable_Ac2fFMZTIWXMGfEURbVc8Q_Z2gcpujt', { auth: { persistSession: false } });
+// ---------- registro de errores (beta) ----------
+// Cuando algo falla (error de JavaScript, respuesta de error del servidor, fallo de red o aviso «No se ha podido…»), se apunta en el servidor
+// qué ha fallado, en qué pantalla y con qué versión, asociado al usuario. No se guarda el contenido de mensajes ni lo que se envía.
+// Es ligero: no hace nada mientras no hay errores; los junta y los manda de una vez; como mucho 30 por sesión y sin repetir el mismo.
+const ERRQ = { q: [], seen: new Set(), n: 0, t: 0 };
+function errLog(kind, msg, extra) {
+  try {
+    msg = String(msg ?? '').slice(0, 300); if (!msg || ERRQ.n >= 30) return;
+    const k = kind + '|' + msg; if (ERRQ.seen.has(k)) return; ERRQ.seen.add(k); ERRQ.n++;
+    let where = ''; try { where = 'escaneo'; } catch (e) {}
+    ERRQ.q.push({ kind, msg, extra: extra ? String(extra).slice(0, 300) : null, where: String(where || '').slice(0, 60), at: new Date().toISOString() });
+    clearTimeout(ERRQ.t); ERRQ.t = setTimeout(errFlush, 3000);
+  } catch (e) {}
+}
+function errFlush() {
+  try {
+    const items = ERRQ.q.splice(0); if (!items.length) return;
+    let ver = ''; try { ver = document.querySelector('meta[name=s2c-ver]')?.content || ''; } catch (e) {}
+    sb.rpc('log_client_errors', { p_items: items, p_ctx: { app: 'scan', ver, native: !!window.Capacitor?.isNativePlatform?.(), online: navigator.onLine, ua: navigator.userAgent.slice(0, 140) } }).then(() => {}, () => {});
+  } catch (e) {}
+}
+// todas las llamadas al servidor pasan por aquí: si responde con error o no hay red, se apunta (solo la dirección y la respuesta de error)
+async function errFetch(input, init) {
+  const url = typeof input === 'string' ? input : input?.url || '', path = url.replace(/^https?:\/\/[^/]+/, '').split('?')[0], own = path.endsWith('/log_client_errors');
+  try {
+    const r = await fetch(input, init);
+    if (!r.ok && !own && r.status !== 401) { let b = ''; try { b = (await r.clone().text()).slice(0, 240); } catch (e) {} errLog('api', (init?.method || 'GET') + ' ' + path + ' → ' + r.status, b); }
+    return r;
+  } catch (e) { if (!own && navigator.onLine && e?.name !== 'AbortError') errLog('net', (init?.method || 'GET') + ' ' + path, e?.message); throw e; }
+}
+addEventListener('error', e => errLog('js', e.message, (e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno));
+addEventListener('unhandledrejection', e => errLog('promise', e.reason?.message || e.reason, String(e.reason?.stack || '').split('\n')[1]));
+addEventListener('pagehide', errFlush);
+window.errLog = errLog;
+const sb = createClient('https://kbkyosyenotqjcgujbmn.supabase.co', 'sb_publishable_Ac2fFMZTIWXMGfEURbVc8Q_Z2gcpujt', { auth: { persistSession: false }, global: { fetch: errFetch } });
 // ---- fotos en el chat: el mensaje lleva "img:" + la dirección de la foto (comprimida en el móvil, sin datos de ubicación)
 const PHOTO_URL = 'https://kbkyosyenotqjcgujbmn.supabase.co/storage/v1/object/public/chat-photos/';
 const isPhoto = b => typeof b === 'string' && b.startsWith('img:' + PHOTO_URL);
@@ -309,7 +343,6 @@ const CARC = { rojo: '#fe0000', naranja: '#ff3300', amarillo: '#f6df00', verde: 
 const carPic = k => k ? `<span class="scar" style="--cc:${CARC[k] || CARC.rojo}" role="img" aria-label="Código de un coche"><img src="/app/img2014/mustang_s.png" alt=""><i></i></span>` : '';
 const FRAMEW = cols => '<span class="bfr">' + ['tl', 'tr', 'bl', 'br'].map((k, i) => '<i class="' + k + '" style="color:' + cols[i] + '">' + BMS + '</i>').join('') + '</span>';
 const schedTxt = s => { const D = ['', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'], d = (s.days || []).slice().sort(); const ds = d.length === 7 ? 'todos los días' : d.length === 5 && d.join() === '1,2,3,4,5' ? 'de lunes a viernes' : d.map(x => D[x]).join(', '); return `Este código solo está activo ${ds}, de ${s.from || '00:00'} a ${s.to || '23:59'}.`; };
-const codeColsW = c => { const g = '#8d979b', ch = c.channels || {}; if (c.status === 'off') return [g, g, g, g]; if (c.group) return ['#2fc23a', '#2fc23a', '#2fc23a', '#2fc23a']; return [ch.mail ? '#1f86e0' : g, ch.chat || ch.call ? '#2fc23a' : g, ch.alert || c.auto_alert ? '#e8352b' : g, c.public_desc ? '#e8b923' : g]; };
 const BLOGO = `<span class="blogo">${FRAMEW(['#1f86e0', '#2fc23a', '#e8352b', '#e8b923'])}<i class="bl-l"></i></span>`;
 const LOGO = `<img src="/app/logo.png" width="28" height="28" alt="Scan2Com">`;
 const I = {

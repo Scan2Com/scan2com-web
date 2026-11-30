@@ -53,7 +53,7 @@ h2{font-size:clamp(28px,3.6vw,40px);line-height:1.15;letter-spacing:-.01em;margi
 .k{border-radius:22px;padding:24px 22px;color:#fff;min-height:190px;display:flex;flex-direction:column}
 .k b{font-family:Comfortaa;font-size:24px;display:block;margin-bottom:8px}
 .k p{margin:0;font-size:15.5px;opacity:.95}
-.k.a{background:var(--red)}.k.c{background:var(--yel);color:#222}.k.l{background:var(--gris)}.k.t{background:var(--azul)}
+.k.a{background:var(--red)}.k.c{background:var(--yel);color:#222}.k.l{background:#e0249a}.k.t{background:var(--azul)}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
 .bg{background:var(--bg)}
 ul.ok{list-style:none;padding:0;margin:0 0 28px}
@@ -185,8 +185,8 @@ footer a{color:#fff;text-decoration:none}
   <p class="sub">Luces encendidas, mal aparcado, un golpe… Te avisan en segundos, sin tu número. Gratis: la pegatina la imprimes en casa.<br><b style="color:var(--ink)">Quien escanea no necesita ninguna app: basta con la cámara del móvil.</b></p>
   <div class="carrow">
     <figure class="cf big"><img class="tint" src="/img/coche.png?v=2" alt="Coche con las pegatinas Scan 2 Alert en el parabrisas y la ventanilla"><figcaption>Pégala por dentro del cristal, en espejo.<br>Elige un rojo intenso o un color más discreto: <span class="sw"><button type="button" class="swb on" data-c="#fe0000" title="Rojo" aria-label="Rojo" style="background:#fe0000"></button><button type="button" class="swb" data-c="#ff3300" title="Naranja" aria-label="Naranja" style="background:#ff3300"></button><button type="button" class="swb" data-c="#f6df00" title="Amarillo" aria-label="Amarillo" style="background:#f6df00"></button><button type="button" class="swb" data-c="#2e9e3a" title="Verde" aria-label="Verde" style="background:#2e9e3a"></button><button type="button" class="swb" data-c="#f0599b" title="Rosa" aria-label="Rosa" style="background:#f0599b"></button><button type="button" class="swb" data-c="#004c98" title="Azul" aria-label="Azul" style="background:#004c98"></button><button type="button" class="swb" data-c="#009cd7" title="Azul claro" aria-label="Azul claro" style="background:#009cd7"></button><button type="button" class="swb" data-c="#b4b9bc" title="Gris claro" aria-label="Gris claro" style="background:#b4b9bc"></button><button type="button" class="swb" data-c="#4a4f53" title="Gris oscuro" aria-label="Gris oscuro" style="background:#4a4f53"></button><button type="button" class="swb" data-c="#f7f7f7" title="Blanco" aria-label="Blanco" style="background:#f7f7f7"></button></span></figcaption></figure>
-    <figure class="cf"><img class="tint" src="/img/pegatina-qr-redondeado.png" alt="Pegatina vertical"><figcaption>Parabrisas y luna trasera</figcaption></figure>
-    <figure class="cf"><img class="tint" src="/img/pegatina-horizontal.png?v=2" alt="Pegatina horizontal" style="width:100%"><figcaption>Ventanillas laterales</figcaption></figure>
+    <figure class="cf"><img class="tint" src="/img/pegatina-qr-redondeado.png" data-s2="/img/pegatina-qr-redondeado-s2.png?v=2,129,442,140,285,441,108" alt="Pegatina vertical"><figcaption>Parabrisas y luna trasera</figcaption></figure>
+    <figure class="cf"><img class="tint" src="/img/pegatina-horizontal.png?v=2" data-s2="/img/pegatina-horizontal-s2.png?v=2,128,51,111,253,51,84" alt="Pegatina horizontal" style="width:100%"><figcaption>Ventanillas laterales</figcaption></figure>
     <figure class="cf"><div class="phw"><img class="bm tl" src="/img/boomerang-rojo.png" alt=""><img class="bm tr" src="/img/boomerang-rojo.png" alt=""><img class="bm bl" src="/img/boomerang-rojo.png" alt=""><img class="bm br" src="/img/boomerang-rojo.png" alt=""><div class="ph" aria-label="Móvil sonando con la alerta a pantalla completa"><div class="scr"><small class="mm">Mi coche molesta</small><span class="sir"><img class="bn" src="/img/sirena-bn.webp" alt=""><img class="rj" src="/img/sirena.webp" alt=""></span><b>¡ALERTA!</b><em>Te avisan de tu coche</em></div></div></div><figcaption>Sirena en tu móvil</figcaption></figure>
   </div>
   <div class="tiles"><div><i><svg viewBox="0 0 24 24" width="40" height="40" style="display:block;margin:0 auto"><rect width="24" height="24" rx="7" fill="#1f86e0"/><path d="M8 8l8 8-4 3V5l4 3-8 8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Se activa sola</b><small>al desconectarse del Bluetooth del coche</small></div><div><i>🚗</i><b>Se apaga</b><small>al conducir</small></div><div><i>🏠</i><b>No suena</b><small>en lugares seguros</small></div><div><i>🚨</i><b>Sirena</b><small>a pantalla completa</small></div><div><i>💬</i><b>Chat</b><small>sin dar tu número</small></div><div><i>✅</i><b>Sabes</b><small>si lo han leído</small></div></div>
@@ -219,10 +219,10 @@ footer a{color:#fff;text-decoration:none}
   <div class="kinds">
     <div class="k a"><b>Scan 2 Alert</b><p>Avisos urgentes: coche, moto, bici, puerta del garaje, maleta.</p></div>
     <div class="k c"><b>Scan 2 Chat</b><p>Conversación directa: objetos perdidos, mascotas, buzón, anuncios… o para ligar.</p></div>
-    <div class="k l"><b>Scan 2 Link</b><p>Lleva a quien escanea a la web o enlace que tú elijas.</p></div>
+    <div class="k l"><b>Scan 2 Link</b><p>Enlace web dinámico: lleva a quien escanea a la web que tú elijas, y la cambias cuando quieras sin cambiar el QR.</p></div>
     <div class="k t"><b>Scan 2 Contact</b><p>Para que te escriban o te llamen sin publicar tu número.</p></div>
   </div>
-  <div class="medios"><span class="ml">Elige los medios de cada código:</span><span class="md" style="--c:#e8352b">🚨 Alerta</span><span class="md" style="--c:#2fc23a">💬 Chat</span><span class="md" style="--c:#1f86e0">✉️ Mensaje</span><span class="md" style="--c:#1d1f22">📞 Llamada</span><span class="md" style="--c:#8d9396">🔗 Enlace</span><span class="md" style="--c:#c98a2b">ℹ️ Info</span></div>
+  <div class="medios"><span class="ml">Elige los medios de cada código:</span><span class="md" style="--c:#e8352b">🚨 Alerta</span><span class="md" style="--c:#2fc23a">💬 Chat</span><span class="md" style="--c:#1f86e0">✉️ Mensaje</span><span class="md" style="--c:#1d1f22">📞 Llamada</span><span class="md" style="--c:#e0249a">🔗 Enlace web dinámico</span><span class="md" style="--c:#c98a2b">ℹ️ Info</span></div>
 </div></section>
 
 <section id="grupos"><div class="w split">
@@ -445,29 +445,29 @@ setInterval(() => document.querySelectorAll('.ph').forEach(ph => { const off = p
 (() => {
   const imgs = [...document.querySelectorAll('img.tint')], orig = new Map(), cache = {};
   const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
+  const s2Font = () => s2Font.p ||= Promise.all([new FontFace('S2CScan', 'url(/app/fonts/liberation-sans-scan2.woff2)').load().then(f => document.fonts.add(f)).catch(() => {}),
+    new FontFace('S2CAlert', 'url(/app/fonts/comic-neue-latin-700-italic.woff2)', { style: 'italic', weight: '700' }).load().then(f => document.fonts.add(f)).catch(() => {})]);
   async function tint(hex) {
     if (cache[hex]) return cache[hex];
     const T = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), out = [];
     for (const im of imgs) {
       const src = orig.get(im) || im.src; orig.set(im, src);
-      if (hex === '#fe0000') { out.push(src); continue; }
-      const i = await load(src), c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
+      if (hex === '#fe0000' && !im.dataset.s2) { out.push(src); continue; }
+      const s2 = im.dataset.s2 ? im.dataset.s2.split(',') : null;   // imagen sin «Scan 2» y [x, línea base, ancho] para escribirlo
+      const i = await load(s2 ? s2[0] : src), c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
       const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
-      const W = c.width, H = c.height, isRed = new Uint8Array(W * H);
-      for (let k = 0, j = 0; k < p.length; k += 4, j++) { const m = Math.max(p[k + 1], p[k + 2]), red = p[k] - m; if (red > 25) { isRed[j] = 1; const f = red / 254; p[k] = T[0] * f + m; p[k + 1] = T[1] * f + m; p[k + 2] = T[2] * f + m; } }
-      // colores claros (blanco, amarillo, gris claro): las letras blancas que iban sobre el rojo pasan a negro, como en la app
-      if (T[0] * .3 + T[1] * .59 + T[2] * .11 > 170) {
-        const seen = new Uint8Array(W * H), wh = j => !isRed[j] && p[j * 4 + 3] > 100 && Math.min(p[j * 4], p[j * 4 + 1], p[j * 4 + 2]) > 215;
-        for (let s0 = 0; s0 < W * H; s0++) {
-          if (seen[s0] || !wh(s0)) continue;
-          const comp = [s0], st = [s0]; seen[s0] = 1; let touchesRed = false;
-          while (st.length) { const j = st.pop(), x = j % W, y = (j / W) | 0;
-            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const n = Y * W + X;
-              if (isRed[n]) touchesRed = true; else if (!seen[n] && wh(n)) { seen[n] = 1; st.push(n); comp.push(n); } } }
-          if (touchesRed && comp.length < W * H * 0.012) comp.forEach(j => { p[j * 4] = p[j * 4 + 1] = p[j * 4 + 2] = 0; });
+      for (let k = 0; k < p.length; k += 4) { const m = Math.max(p[k + 1], p[k + 2]), red = p[k] - m; if (red > 25) { const f = red / 254; p[k] = T[0] * f + m; p[k + 1] = T[1] * f + m; p[k + 2] = T[2] * f + m; } }
+      x.putImageData(d, 0, 0);
+      if (s2) {   // «Scan 2» como texto: blanco en los colores oscuros, negro en los claros (como en la app y en el PDF)
+        await s2Font(); const [, X, B, Wd, AX, AB, AW] = s2.map(Number); x.fillStyle = T[0] * .3 + T[1] * .59 + T[2] * .11 > 170 ? '#000' : '#fff';
+        // «Scan 2» y «Alert» del mismo color, como en la app y en el PDF
+        for (const [t, f, X0, B0, W0] of [['Scan 2', 'S2CScan, Arial, sans-serif', X, B, Wd], ['Alert', 'italic 700 FONT S2CAlert, cursive', AX, AB, AW]]) {
+          const font = sz => f.includes('FONT') ? f.replace('FONT', sz + 'px') : `${sz}px ${f}`;
+          x.font = font(100); const m = x.measureText(t), k = W0 / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
+          x.font = font(100 * k); x.fillText(t, X0 + m.actualBoundingBoxLeft * k, B0 - m.actualBoundingBoxDescent * k);
         }
       }
-      x.putImageData(d, 0, 0); out.push(c.toDataURL());
+      out.push(c.toDataURL());
     }
     return cache[hex] = out;
   }

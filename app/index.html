@@ -2586,7 +2586,7 @@ async function renderEdit() {
       <label class="chk sub" style="margin-left:0"><input type="radio" name="cm" id="cmT" ${c.call_app === false ? 'checked' : ''}> A mi teléfono · <span style="font-size:13px;color:#888">se muestra el número</span></label></div>
     <div id="pbox" style="display:${c.ch_call && c.call_app === false ? 'block' : 'none'}"><div class="hint" style="color:#e8352b;font-weight:600;margin:4px 0 6px">⚠️ Quien escanee verá tu número. Para no darlo, elige «Por la app».</div><label id="l4" class="req">Teléfono que se mostrará</label><input id="f4" value="${esc(c.phone)}" placeholder="Ej. 600 000 000" type="tel" maxlength="20"></div>
     </div>
-    <label class="chk"><input type="checkbox" id="c7" ${c.ch_redirect ? 'checked' : ''}> <span style="color:#7e868b">${IC.globe(20)}</span> Redirección web</label>
+    <label class="chk"><input type="checkbox" id="c7" ${c.ch_redirect ? 'checked' : ''}> <span style="color:#e0249a">${IC.globe(20)}</span> Enlace web dinámico</label>
     <div id="rbox" style="display:${c.ch_redirect ? 'block' : 'none'}"><label class="req">Dirección web</label><input id="f7" type="url" inputmode="url" value="${esc(c.redirect_url)}" placeholder="www.ejemplo.com" maxlength="500">
       <div class="hint" id="rdw" style="color:#d63cc8;font-weight:600;display:none">Los demás medios quedan congelados mientras uses la redirección: se mantienen como los dejaste y vuelven al quitarla.</div><div class="hint">Quien escanee irá directamente a esta web, sin ver los demás medios. Puedes cambiarla cuando quieras, aunque el código ya esté impreso.</div></div>
     </details><details class="blk"><summary>AVANZADO</summary>
@@ -2739,18 +2739,21 @@ async function prettyQR(text, side) {
 }
 // texto de la pegatina (donde pone «Alert»): editable, en la letra Comic Neue (libre, parecida a la original)
 const carText = c => { const t = c?.style?.car_text; return typeof t === 'string' && t.trim() ? t.trim() : 'Alert'; };
-const carFont = () => carFont.p ||= (async () => { try { const f = await new FontFace('S2CAlert', 'url(/app/fonts/comic-neue-latin-700-italic.woff2)', { style: 'italic', weight: '700' }).load(); document.fonts.add(f); } catch (e) {} })();
+const carFont = () => carFont.p ||= (async () => { try { const f = await new FontFace('S2CAlert', 'url(/app/fonts/comic-neue-latin-700-italic.woff2)', { style: 'italic', weight: '700' }).load(); document.fonts.add(f); } catch (e) {}
+  try { const g = await new FontFace('S2CScan', 'url(/app/fonts/liberation-sans-scan2.woff2)').load(); document.fonts.add(g); } catch (e) {} })();
 // sitio del texto en cada base: [x izquierda, línea base, ancho de «Alert» original, ancho máximo]
 const CAR_TXT = { v: [763, 1183, 290, 332], h: [1209, 240, 400, 466] };
 // «Scan 2» (blanco en la plantilla): [x0, x1, y0, y1]
-const CAR_SCAN2 = { v: [347, 721, 1093, 1184], h: [608, 1141, 109, 236] };
+// «Scan 2» se escribe como texto (30-11-2026): [x izquierda, línea base, ancho] en las imágenes sin ese texto; blanco en los colores oscuros y negro en los claros
+const CAR_SCAN2 = { v: [347, 1183, 373], h: [608, 235, 532] };
+function drawScan2(ctx, [x, base, w], col) {
+  ctx.save(); ctx.font = '100px S2CScan, Arial, Helvetica, sans-serif'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  const m = ctx.measureText('Scan 2'), iw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, k = w / iw;
+  ctx.font = `${100 * k}px S2CScan, Arial, Helvetica, sans-serif`; ctx.fillStyle = col;
+  ctx.fillText('Scan 2', x + m.actualBoundingBoxLeft * k, base - m.actualBoundingBoxDescent * k); ctx.restore();
+}
 // en las pegatinas claras (amarillo, gris claro) todo el texto va en negro para que se lea
 const carLight = c => ['amarillo', 'gris', 'blanco'].includes(carColor(c)[0]);
-function blackScan2(ctx, [x0, x1, y0, y1], hex) {
-  const cm = Math.min(...[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))), d = ctx.getImageData(x0 - 4, y0 - 4, x1 - x0 + 9, y1 - y0 + 9), p = d.data;
-  for (let i = 0; i < p.length; i += 4) { const t = Math.max(0, Math.min(1, (Math.min(p[i], p[i + 1], p[i + 2]) - cm) / (255 - cm))); if (t > 0) { p[i] -= 255 * t; p[i + 1] -= 255 * t; p[i + 2] -= 255 * t; } }
-  ctx.putImageData(d, x0 - 4, y0 - 4);
-}
 // tamaño de letra para que el texto quepa; null si no cabe ni encogiéndolo (mín. la mitad)
 function carTextSize(ctx, text, ref, maxw, force) {
   ctx.font = 'italic 700 100px S2CAlert'; const s0 = 100 * ref / ctx.measureText('Alert').width, w = ctx.measureText(text).width * s0 / 100;
@@ -2792,7 +2795,7 @@ async function drawSticker(canvas, url, hex, c) {
     const k = base.width / 1124, side = 784 * k, qr = await prettyQR(url, Math.round(side * 2));
     x.drawImage(qr, 562.5 * k - side / 2, 568.5 * k - side / 2, side, side);
   }
-  const light = carLight(c); if (light) blackScan2(x, CAR_SCAN2[hz ? 'h' : 'v'], hex);
+  const light = carLight(c); drawScan2(x, CAR_SCAN2[hz ? 'h' : 'v'], light ? '#000' : '#fff');
   if (own) { const t = CAR_TXT[hz ? 'h' : 'v']; drawCarText(x, text, ext ? [t[0], t[1], t[2], t[3] + ext] : t, false, light ? '#000' : '#fff'); }   // texto propio en blanco como «Scan 2» (negro en las claras)
 }
 const DESIGNS = [['square', 'Clásico'], ['round', 'Redondeado'], ['car', 'Pegatina vertical'], ['carh', 'Pegatina horizontal']];
@@ -3040,7 +3043,7 @@ function renderQR() {
 /* ---------- ayuda "¿Cómo se usa?" (plegable; se recuerda si la abres) ---------- */
 const HOWTO = {
   chats: ['¿Cómo funcionan los chats?', ['Aquí están las conversaciones de <b>tus códigos</b> (alguien escaneó un código tuyo) y de los <b>códigos que tú escaneas</b> con la cámara de la app.', 'Toca un chat para escribir. Nadie ve tu teléfono ni tu email.', '<b>Ponles nombre a tus chats</b>: aquí no hay números de teléfono y el anonimato es total (solo existe el email de tu cuenta, que nadie ve), así que cada chat llega con un nombre genérico. Entra en él y pulsa el lápiz ✎.', 'Un chat abierto sigue funcionando aunque apagues o borres el código: el código es solo la puerta de entrada. Solo lo cierra el bloqueo (⋮).', '★ marca un chat como favorito: sube arriba de la lista.', 'Activa <b>Mostrar trazabilidad</b> (abajo) para verlos agrupados por código y saber de dónde sale cada nombre.']],
-  edit: ['¿Cómo se configura un código?', ['<b>Nombre</b> e <b>información privada</b>: solo los ves tú.', '<b>Diseño del QR</b>: Clásico, Redondeado o Pegatina de coche.', '<b>Medios de comunicación</b>: elige cómo te pueden contactar quienes lo escaneen (Info, Mail, Alert, Chat —con o sin llamadas— o Redirección web).', 'Con <b>Info</b> marcado escribes el nombre público y el texto que verá quien escanee.', 'Pulsa <b>Guardar</b>. Puedes apagar el código cuando quieras con el botón de encendido.']],
+  edit: ['¿Cómo se configura un código?', ['<b>Nombre</b> e <b>información privada</b>: solo los ves tú.', '<b>Diseño del QR</b>: Clásico, Redondeado o Pegatina de coche.', '<b>Medios de comunicación</b>: elige cómo te pueden contactar quienes lo escaneen (Info, Mail, Alert, Chat —con o sin llamadas— o Enlace web dinámico).', 'Con <b>Info</b> marcado escribes el nombre público y el texto que verá quien escanee.', 'Pulsa <b>Guardar</b>. Puedes apagar el código cuando quieras con el botón de encendido.']],
   qr: ['¿Cómo se usa este código?', ['Pégalo o compártelo: quien lo escanee con la cámara del móvil verá tu pantalla pública y podrá contactarte por los medios activos.', '<b>Ver lo que ve quien escanea</b> te enseña esa pantalla.', 'El botón de encendido lo activa o desactiva al momento.', 'Arriba: <b>compartir</b> la imagen, <b>guardarla</b> y, en las pegatinas de coche, <b>PDF</b> para imprimir la hoja de 4 pegatinas a tamaño real.']]
 };
 const howto = k => { const [t, items] = HOWTO[k]; return `<details class="howto" data-howto="${k}" ${ls.get('sa_howto_' + k, false) ? 'open' : ''}><summary>${t}</summary><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul></details>`; };
@@ -3103,7 +3106,7 @@ async function carSheetBin(c, url, mirror) {
     const [base, spec] = await Promise.all([loadImg(`/app/img2014/plantilla_coche${own ? '_txt' : ''}.png`), fetch('/app/img2014/plantilla_coche.json').then(r => r.json())]);
     const cv = document.createElement('canvas'); cv.width = base.width; cv.height = base.height;
     const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(base, 0, 0); tintRed(x, cv.width, cv.height, carColor(c)[1]); x.imageSmoothingQuality = 'high';
-    const light = carLight(c); if (light) (spec.scan2 || []).forEach(b => blackScan2(x, b, carColor(c)[1]));
+    const light = carLight(c); (spec.s2 || []).forEach(b => drawScan2(x, b, light ? '#000' : '#fff'));
     if (own) (spec.texts || []).forEach(t => drawCarText(x, text, t, true, light ? '#000' : '#fff'));   // el texto propio va en las 4 pegatinas
     const big = Math.max(...spec.panels.map(p => p[2])), q = await prettyQR(url, Math.round(big * 2));
     for (const [px, py, pw, ph] of spec.panels) {
@@ -4160,7 +4163,7 @@ async function ensureStarter() {
     { ...base, name: 'Para recibir mensajes', public_name: 'Déjame un mensaje', public_desc: 'Escanea este código para dejarme un mensaje. Me llega al momento, sin que veas mi email ni mi teléfono.', ch_mail: true,
       private_info: 'Solo lo ves tú. Ponlo donde quieras que te dejen recados (buzón, puerta, mesa): los mensajes te llegan a AVISOS sin dar tu email ni tu teléfono.' },
     { ...base, name: 'Mi página web', public_name: 'Mi página web', public_desc: 'Este código está configurado para llevar a una página web. Cambia la dirección escrita (scan2com.com) por la de tu sitio web.', ch_redirect: true, redirect_url: 'https://scan2com.com',
-      private_info: 'Solo lo ves tú. En «Redirección web» cambia scan2com.com por la dirección de tu web: quien escanee el código irá directo a ella.' }];
+      private_info: 'Solo lo ves tú. En «Enlace web dinámico» cambia scan2com.com por la dirección de tu web: quien escanee el código irá directo a ella.' }];
   let ok = false; S.starterIn = {}; S.starterAt = Date.now();
   for (const r of rows) { const { data, error } = await sb.from('codes').insert(r).select().single(); if (!error && data) { S.codes.push(data); S.starterIn[data.id] = Object.keys(S.starterIn).length; ok = true; } }
   if (ok) { ls.set('sa_starter_' + S.user.id, 1); S.starterHelp = 1; }

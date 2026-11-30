@@ -388,6 +388,7 @@ html.dark .page .ev.new{background:var(--v2card)}
 .gppl{display:inline-flex;align-items:center;margin:2px 0 0}.gico{display:block;font-size:18px;line-height:20px;text-align:center;width:18px}.gppl i{display:grid;place-items:center;width:32px;height:32px;margin-right:-7px;border-radius:50%;font-size:15px;box-shadow:0 0 0 2px var(--v2card,#1b2023)}.gppl i svg{width:72%;height:72%}.gppl b{margin:0 10px 0 16px;color:#888;font-size:18px}
 .chd{display:block;font-size:13px;color:#888;line-height:1.35;margin-top:2px}label.chk:has(.chd){align-items:flex-start}label.chk:has(.chd)>input{margin-top:1px}
 .ggs{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:6px;vertical-align:1px}.ggs i,.ggs button{font-style:normal;font-weight:600;font-size:11px;padding:1px 7px;border-radius:10px;background:rgba(127,127,127,.2);color:inherit;border:0}.ggs b{opacity:.75}.ggs .me{background:rgba(26,163,217,.3)}.ggs.big{margin:0}.ggs.big button{font-size:14px;padding:6px 12px;cursor:pointer}
+.tmrow{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(128,128,128,.2)}
 .asec{border:1px solid rgba(140,146,152,.35);border-radius:16px;margin:12px 0;padding:0 12px 10px}.asech{display:flex;align-items:center;gap:8px;background:rgba(140,146,152,.18);color:inherit;font-weight:800;font-size:12.5px;letter-spacing:.05em;padding:8px 12px;border-radius:13px 13px 0 0;margin:0 -12px 8px}
 /* trazabilidad: cada sección enmarcada con su color y el título fijo arriba al bajar */
 .tsec{--tc:#2fc23a;margin:14px 8px 6px;border:2px solid var(--tc);border-radius:18px;padding-bottom:6px}.tsec.tscan{--tc:#1f86e0}.tsec.tgrp{--tc:#7a52c7}.tsech{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;background:var(--tc);color:#fff;font-weight:800;font-size:12.5px;letter-spacing:.05em;padding:9px 14px;border-radius:15px 15px 0 0;margin:-1px -1px 4px}.tsech span{flex:1}.tsech small{background:rgba(255,255,255,.25);border-radius:10px;padding:1px 8px;font-size:12px}.tsech svg{flex:none}
@@ -2679,9 +2680,14 @@ async function renderEdit() {
     <textarea id="arp" rows="2" maxlength="300" placeholder="Ej. Estoy conduciendo, te contesto en cuanto pueda." style="margin-top:6px">${esc(c.auto_reply || '')}</textarea></div>
     ${isNew ? '' : `<div class="asec"><div class="asech">${IC.transfer(17)}TRANSFERIR ESTE CÓDIGO</div><div style="font-size:13px;color:#777">Pásalo a otra cuenta de Scan2Com (p. ej. si vendes el coche). Tus chats de este código se quedan contigo.</div>
       <div style="display:flex;gap:6px;align-items:center"><input id="trf" type="email" placeholder="Email de la nueva cuenta" style="margin:6px 0"><button class="btn sm light" id="trb">Transferir</button></div></div>`}
-    ${isNew ? '' : `<div class="asec"><div class="asech">${IC.users(17)}USUARIOS VINCULADOS</div><div style="font-size:13px;color:#777">También reciben las alertas y los chats de este código.</div>
-      <div>${mem.map(m => `<span class="pill">${IC.avatar(16, true)} ${esc(m.display_name || 'usuario')}<button class="back" style="font-size:13px" data-rm="${m.user_id}">✕</button></span>`).join('') || '<div style="font-size:13px;color:#999;margin:6px 0">Nadie vinculado.</div>'}</div>
-      <div style="display:flex;gap:6px;align-items:center"><input id="f6" type="email" placeholder="Email de otro usuario de Scan2Com" style="margin:6px 0"><button class="btn sm light" id="addm">Vincular</button></div></div>`}
+    ${isNew ? '' : `<div class="asec"><div class="asech">${IC.users(17)}USUARIOS VINCULADOS</div><div style="font-size:13px;color:#777">También reciben las alertas y los chats de este código. <a href="#" data-linkhelp onclick="event.preventDefault()">¿Cómo funciona?</a></div>
+      <label style="margin-top:8px">Tu nombre en el equipo${mem.length ? ' <span style="color:#e8352b">*</span>' : ''}</label><input id="tmn" maxlength="30" placeholder="Ej. Luis" value="${esc(c.style?.team_name || '')}" style="margin:2px 0 6px">
+      <div class="chd" style="margin:0 0 8px">Es el que ven tus compañeros encima de tus mensajes. Puede ser un apodo.</div>
+      <div>${mem.map(m => `<div class="tmrow">${IC.avatar(18, true)}<span style="flex:1;min-width:0"><b>${esc(m.team_name || m.display_name || 'Sin nombre')}</b>${m.team_name ? '' : ' <span style="color:#e8352b;font-size:12px">· ponle un nombre</span>'}</span><button class="btn sm light" data-tmed="${m.user_id}" style="width:auto;padding:4px 10px">${IC.pencil(14)}</button><button class="back" style="font-size:13px" data-rm="${m.user_id}">✕</button></div>`).join('') || '<div style="font-size:13px;color:#999;margin:6px 0">Nadie vinculado.</div>'}</div>
+      <label class="chk" style="margin:10px 0 4px"><input type="checkbox" id="shtm" ${c.style?.show_team ? 'checked' : ''}> <span>Mostrar al cliente quién responde<span class="chd">Quien escanea verá vuestro nombre en el equipo encima de cada respuesta (por ejemplo «Marta»). Sin marcar, verá una sola conversación sin nombres.</span></span></label>
+      <div class="chd" style="margin:8px 0 2px">Vincular a alguien: su email de Scan2Com y el nombre con el que le verá el equipo.</div>
+      <input id="f6" type="email" placeholder="Email de otro usuario de Scan2Com" style="margin:4px 0">
+      <div style="display:flex;gap:6px;align-items:center"><input id="f6n" maxlength="30" placeholder="Su nombre (ej. Marta)" style="margin:2px 0 4px"><button class="btn sm light" id="addm">Vincular</button></div></div>`}
     <div class="asec"><div class="asech">${IC.route(17)}TRAZABILIDAD</div><label class="chk" style="margin-top:4px"><input type="checkbox" id="ht" ${c.style?.hide_trace ? 'checked' : ''}> <span>Ocultar trazabilidad <span class="chd">Quien escanee no verá el número de este código en sus chats (verá «Código con trazabilidad oculta»). Solo afecta a los chats nuevos: los ya creados se quedan como estaban.</span></span></label></div>
     </details>
     ${S.err ? `<div class="err">${esc(S.err)}</div>` : ''}
@@ -2744,6 +2750,8 @@ async function renderEdit() {
   updRd();
   const callUi = focus => { const on = $('#c4').checked, tel = on && $('#cmT').checked; $('#cbox').style.display = on ? 'block' : 'none'; $('#pbox').style.display = tel ? 'block' : 'none'; if (tel && focus) $('#f4').focus(); };
   $('#c4').onchange = () => callUi(true); $('#c3').addEventListener('change', () => { const on = $('#c3').checked; $('#chbox').style.display = on ? 'block' : 'none'; if (!on) { $('#c4').checked = false; callUi(); } }); $('#cmA').onchange = () => callUi(true); $('#cmT').onchange = () => { callUi(true); toast('⚠️ Quien escanee verá tu número.'); };
+  app.querySelectorAll('[data-tmed]').forEach(b => b.onclick = async () => { const m = mem.find(x => x.user_id === b.dataset.tmed); const n = prompt('Nombre con el que le verá el equipo:', m?.team_name || m?.display_name || ''); if (!n?.trim()) return;
+    const { error } = await sb.from('code_members').update({ team_name: n.trim().slice(0, 30) }).eq('code_id', c.id).eq('user_id', b.dataset.tmed); if (error) return toast('No se ha podido cambiar' + (error.message?.includes('team_name') ? ' (falta una actualización del servidor).' : '.')); loadMembers(c.id); });
   app.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { await sb.from('code_members').delete().eq('code_id', c.id).eq('user_id', b.dataset.rm); await loadMembers(c.id); });
   if ($('#c6')) $('#c6').addEventListener('change', () => { if ($('#c6').checked) groupGame(); });
   if ($('#sch')) $('#sch').onchange = () => { $('#schw').style.display = $('#sch').checked ? 'block' : 'none'; };
@@ -2752,7 +2760,7 @@ async function renderEdit() {
     const { data, error } = await sb.rpc('transfer_code', { p_code: c.id, p_email: em });
     if (error || !data?.ok) return toast({ no_user: 'No hay ninguna cuenta de Scan2Com con ese email.', self: 'Ese email es el tuyo.' }[data?.error] || 'No se ha podido transferir.');
     S.codes = S.codes.filter(x => x.id !== c.id); S.view = null; toast('Código transferido.'); render(); };
-  if ($('#addm')) $('#addm').onclick = async () => { const em = $('#f6').value.trim(); if (!em) return; const { data } = await sb.rpc('add_member', { p_code: c.id, p_email: em }); if (data?.ok) { toast('Usuario vinculado'); loadMembers(c.id); } else toast(data?.error === 'user_not_found' ? 'Ese email no tiene cuenta en Scan2Com. Pídele que se registre primero.' : 'No se ha podido vincular.'); };
+  if ($('#addm')) $('#addm').onclick = async () => { const em = $('#f6').value.trim(), nm = $('#f6n').value.trim(); if (!em) return; if (!nm) { $('#f6n').focus(); return toast('Escribe también su nombre: es el que verá el equipo.'); } const { data } = await sb.rpc('add_member', { p_code: c.id, p_email: em, p_name: nm }); if (data?.ok) { toast('Usuario vinculado'); loadMembers(c.id); } else toast(data?.error === 'user_not_found' ? 'Ese email no tiene cuenta en Scan2Com. Pídele que se registre primero.' : 'No se ha podido vincular.'); };
   if ($('#del')) $('#del').onclick = () => codeDelete(c);
   bindScreenTour('edit');
   $('#sv').onclick = async () => {
@@ -2765,10 +2773,11 @@ async function renderEdit() {
     if (!chans) miss.push('al menos un medio de comunicación');
     if ($('#c7').checked && !urlOk) { $('#f7').classList.add('bad'); miss.push('una dirección web válida (ej. www.ejemplo.com)'); }
     if (NATIVE && $('#c8')?.checked && $('#c2').checked && !$('#f8').value) { $('#f8').classList.add('bad'); miss.push('el Bluetooth del coche'); }
+    if ((S.members[c.id] || []).length && $('#tmn') && !$('#tmn').value.trim()) { $('#tmn').classList.add('bad'); miss.push('tu nombre en el equipo (tienes usuarios vinculados)'); }
     if ($('#c4').checked && $('#cmT').checked && !$('#f4').value.trim()) { $('#f4').classList.add('bad'); miss.push('el teléfono (has activado Llamada)'); }
     if (miss.length) app.querySelectorAll('details.blk').forEach(d => { if (d.querySelector('.bad')) d.open = true; });
     if (miss.length) { const e = app.querySelector('.err') || Object.assign(document.createElement('div'), { className: 'err' }); e.textContent = 'Falta ' + miss.join(', ') + '.'; $('#sv').before(e); (app.querySelector('.bad') || $('#sv')).scrollIntoView({ block: 'center' }); return; }
-    const style = { ...(c.style || {}), design: selDsg, car: !!$('#cc')?.checked && !!$('#c2')?.checked, car_paint: selPaint, car_color: selCol, car_text: c.vip ? c.style?.car_text : selTxt === 'Alert' ? undefined : selTxt, car_line: c.vip ? (selTxt === 'Scan 2 Alert' ? undefined : selTxt) : c.style?.car_line, hide_trace: !!$('#ht')?.checked, car_icons: selIc.length ? selIc : undefined }; if (c.style?.car || c.style?.car_code) style.car_code = true;
+    const style = { ...(c.style || {}), design: selDsg, car: !!$('#cc')?.checked && !!$('#c2')?.checked, car_paint: selPaint, car_color: selCol, car_text: c.vip ? c.style?.car_text : selTxt === 'Alert' ? undefined : selTxt, car_line: c.vip ? (selTxt === 'Scan 2 Alert' ? undefined : selTxt) : c.style?.car_line, hide_trace: !!$('#ht')?.checked, car_icons: selIc.length ? selIc : undefined, team_name: ($('#tmn')?.value.trim() || '').slice(0, 30) || undefined, show_team: $('#shtm') ? $('#shtm').checked || undefined : c.style?.show_team }; if (c.style?.car || c.style?.car_code) style.car_code = true;
     if (locked && unlocked) style.print_override = true;  // confirmado: el diseño de la pegatina impresa se puede cambiar
     const row = { type: selType, style, name, private_info: $('#f5').value.trim() || null, public_name: pub || null, public_desc: $('#f3').value.trim() || null,
       ch_info: $('#c0').checked, ch_mail: $('#c1').checked, ch_alert: $('#c2').checked, auto_alert: $('#c5').checked, ch_chat: $('#c3').checked, group_chat: $('#c6').checked, ch_call: $('#c3').checked && $('#c4').checked, call_app: !$('#cmT').checked, ch_redirect: $('#c7').checked, redirect_url: urlOk ? url : null, phone: $('#f4').value.trim() || null };
@@ -2784,10 +2793,11 @@ async function renderEdit() {
   };
 }
 async function loadMembers(id) {
-  const { data: m } = await sb.from('code_members').select('user_id').eq('code_id', id);
+  let { data: m, error } = await sb.from('code_members').select('user_id,team_name').eq('code_id', id);
+  if (error) ({ data: m } = await sb.from('code_members').select('user_id').eq('code_id', id));
   const ids = (m || []).map(x => x.user_id); let prof = [];
   if (ids.length) prof = (await sb.from('profiles').select('id,display_name').in('id', ids)).data || [];
-  S.members[id] = ids.map(u => ({ user_id: u, display_name: prof.find(p => p.id === u)?.display_name }));
+  S.members[id] = ids.map(u => ({ user_id: u, team_name: m.find(x => x.user_id === u)?.team_name || '', display_name: prof.find(p => p.id === u)?.display_name }));
   if (S.view?.t === 'edit') render(true);
 }
 
@@ -3653,6 +3663,26 @@ document.addEventListener('click', async e => {
   toast(has ? '🙈 Vuelves a ser anónimo' : '🪪 Ahora los demás ven el nombre que has escrito');
   if (v) { v.gk = null; try { await vFetch(v); } catch (e) {} } else await loadGMembers(); render(true);
 });
+// ayuda de «Usuarios vinculados»: un mismo chat, el equipo siempre del mismo lado (ejemplo de una tienda)
+function linkHelp() {
+  const b = (side, who, txt, col) => `<div style="display:flex;justify-content:${side === 'r' ? 'flex-end' : 'flex-start'};margin:4px 0"><div style="max-width:78%;background:${side === 'r' ? 'rgba(47,194,58,.22)' : 'rgba(127,127,127,.18)'};border-radius:14px;padding:5px 10px 6px;font-size:13.5px;line-height:1.3">${who ? `<div style="font-size:11px;font-weight:700;color:${col}">${who}</div>` : ''}${txt}</div></div>`;
+  const sides = (l, r) => `<div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin:0 2px 4px;padding-bottom:4px;border-bottom:1px dashed rgba(128,128,128,.4)"><span>${l}</span><span>${r}</span></div>`;
+  const phone = (title, lr, inner) => `<div style="flex:1;min-width:0;border:1.5px solid rgba(128,128,128,.4);border-radius:14px;padding:6px 8px 8px"><div style="font-size:11.5px;font-weight:700;opacity:.7;text-align:center;margin-bottom:4px">${title}</div>${lr}${inner}</div>`;
+  $('#overlay').innerHTML = zoneSheetBox(`<div style="text-align:center;font-size:40px;line-height:1">🏪</div>
+    <div style="font-weight:800;font-size:19px;text-align:center;margin:6px 0 8px">Usuarios vinculados</div>
+    <div style="font-size:14px;line-height:1.5;margin-bottom:10px">Sirve para <b>atender entre varios</b>, por ejemplo en una tienda: el código está en el mostrador y lo vinculas con tus empleados. Quien escanea abre <b>un solo chat</b>, y todos los del equipo lo reciben y pueden contestar en él.</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      ${phone('Lo ve la tienda', sides('👤 Cliente', 'Tienda 🏪'), b('l', 'Cliente', '¿Tenéis la talla M?', '#8d979b') + b('r', 'Empleado 1', 'Miro en el almacén 👀', '#1aa3d9') + b('r', 'Yo', '¡Sí! Te la guardo', '#2fc23a'))}
+      ${phone('Lo ve el cliente', sides('🏪 Tienda', 'Yo 👤'), b('r', '', '¿Tenéis la talla M?') + b('l', 'Empleado 1', 'Miro en el almacén 👀', '#1aa3d9') + b('l', 'Empleado 2', '¡Sí! Te la guardo', '#1aa3d9'))}</div>
+    <ul style="font-size:13.5px;line-height:1.45;padding-left:18px;margin:0 0 10px">
+      <li>🏪 <b>A la derecha hablan los de la tienda</b>, siempre del mismo lado: los mensajes de tus compañeros salen con su nombre y los tuyos con «Yo». 👤 <b>A la izquierda, el cliente.</b></li>
+      <li>Todos reciben las <b>alertas</b> y los mensajes, y ven lo que contestan los demás: nadie responde dos veces.</li>
+      <li>El cliente ve una sola conversación. Puede ver quién le contesta (Empleado 1, Empleado 2…).</li>
+      <li>Nadie ve el teléfono ni el email de nadie.</li></ul>
+    <button class="btn teal" id="lhok">Entendido</button>`);
+  $('#zs').onclick = $('#lhok').onclick = () => { $('#overlay').innerHTML = ''; };
+}
+document.addEventListener('click', e => { if (e.target.closest?.('[data-linkhelp]')) { e.preventDefault(); linkHelp(); } });
 // cómo funciona la barra de automoderación
 function modHelp() {
   $('#overlay').innerHTML = zoneSheetBox(`<div class="ambw"><span>🤖</span><div class="amb"><i></i><b></b></div><svg class="ambf" viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="18" fill="#f5d33a" stroke="#c9a514" stroke-width="1.2"/><path d="M5.5 15.5c4.2-4.6 10.4-4.4 14.5 0 4.1-4.4 10.3-4.6 14.5 0-1.3 6.6-6.8 8.6-11.3 5.4-1.2-.9-2.2-1.1-3.2-1.1s-2 .2-3.2 1.1C12.3 24.1 6.8 22.1 5.5 15.5z" fill="#1d1f22"/><ellipse cx="13" cy="16.6" rx="2.6" ry="2" fill="#f5d33a"/><ellipse cx="27" cy="16.6" rx="2.6" ry="2" fill="#f5d33a"/><path class="amo" d="M12.5 26.5c2.2 3.6 12.8 3.6 15 0-2.4 1.2-12.6 1.2-15 0z" fill="#7a2b12" stroke="#1d1f22" stroke-width="1.3" stroke-linejoin="round"/><g class="amz" stroke="#1d1f22" stroke-linecap="round"><path d="M11.5 28h17" stroke-width="1.8"/><path d="M13.5 26.3v3.4M16.3 26.3v3.4M19.1 26.3v3.4M21.9 26.3v3.4M24.7 26.3v3.4" stroke-width="1.2"/><rect x="26.6" y="26.2" width="3.4" height="4.2" rx=".8" fill="#9aa0a6" stroke-width="1"/><rect class="amt" x="26.9" y="30" width="2.8" height="5.4" rx="1.2" fill="#b8bec4" stroke-width="1"/><circle cx="28.3" cy="33.6" r=".6" fill="#1d1f22" stroke="none"/></g></svg></div>
@@ -3767,14 +3797,22 @@ const callDone = b => /^cal:\d+$/.test(b || '');
 const avG = (html, g) => g ? `<span class="avg">${html}<i title="Chat de grupo"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.3 4.5 2.2 4.5 5"/></svg></i></span>` : html;
 const lastOther = (list, other) => { let n = 0; for (const x of list || []) if (other(x) && +x.id > n) n = +x.id; return n; };
 const ownerFlag = m => !!m.flagged;
+// equipo (usuarios vinculados): en el chat del equipo, los mensajes de un compañero salen a la derecha con su nombre, y los míos con «Yo»
+S.pnames = {};
+const teamChat = list => (list || []).some(m => !m.from_visitor && m.sender_id && m.sender_id !== S.user.id);
+// nombre en el equipo: el del dueño va en el estilo del código; el de cada vinculado, en code_members.team_name
+const tName = (codeId, uid) => { const c = (S.codes || []).find(x => x.id === codeId); if (!c) return null; if (c.owner_id === uid) return c.style?.team_name || null;
+  if (!S.members[codeId] && !S.memAsk?.[codeId]) { (S.memAsk ||= {})[codeId] = 1; loadMembers(codeId).then(() => { app.dataset.cv = ''; render(true); }); }
+  return (S.members[codeId] || []).find(x => x.user_id === uid)?.team_name || null; };
+const pName = (id, codeId) => { const t = codeId && tName(codeId, id); if (t) return t; if (S.pnames[id] === undefined) { S.pnames[id] = 'Compañero'; sb.from('profiles').select('id,display_name').eq('id', id).maybeSingle().then(r => { if (r.data?.display_name) { S.pnames[id] = r.data.display_name; app.dataset.cv = ''; render(true); } }, () => {}); } return S.pnames[id]; };
 const ownerMsgs = (ch, list) => (ch.is_group ? (g => { const mem = Object.values(S.gmem || {}).filter(x => x.chat_id === ch.id && !x.blocked), sh = S.gshake?.[ch.id] || {};
     return gameBar({ mod: modNow(g.owner_mod_score, g.owner_mod_at), muted: g.owner_muted_until && new Date(g.owner_muted_until) > new Date() ? g.owner_muted_until : null, fixed: g.names_fixed, alias: g.owner_alias, color: g.owner_color, rounds: g.rounds, name: g.owner_name, named: mem.filter(x => x.revealed).length + (g.owner_alias && !g.owner_name ? 0 : 1), total: mem.length + 1, votes: sh.votes || 0, needed: sh.needed || Math.floor((mem.length + 1) / 2) + 1, mine: sh.mine, end: S.ggame[ch.id] }); })(S.ground?.[ch.id] || {}) : '') + (v2Msgs(ch.id, list, { side: 'o', other: ch.name || 'Chat', flag: ownerFlag, id: m => m.id, at: m => m.created_at, mine: m => !m.from_visitor, who: m => m.from_visitor ? 'v' + (m.member_id || '') : 'o:' + (m.sender_id || ''),
   pm: m => m.from_visitor && isPlayable(unwrap(m.body)) ? ` data-pm="${m.id}" data-secs="${+(unwrap(m.body).match(/#(\d+)$/) || [])[1] || 0}"` : '',
-  top: m => m.from_visitor && ch.is_group && m.id <= (S.ground?.[ch.id]?.round_from || 0) ? ANON : m.from_visitor && m.member_id ? memTop(m.member_id) : !m.from_visitor && m.sender_id !== S.user.id ? '<div class="who">otro vinculado</div>' : '',
+  top: m => m.from_visitor && ch.is_group && m.id <= (S.ground?.[ch.id]?.round_from || 0) ? ANON : m.from_visitor && m.member_id ? memTop(m.member_id) : !m.from_visitor && m.sender_id !== S.user.id ? `<div class="who" style="color:#1aa3d9;font-weight:700;opacity:1">${esc(pName(m.sender_id, ch.code_id))}</div>` : !m.from_visitor && !ch.is_group && teamChat(list) ? `<div class="who" style="color:#2fc23a;font-weight:700;opacity:1">Yo${tName(ch.code_id, S.user.id) ? ' · ' + esc(tName(ch.code_id, S.user.id)) : ''}</div>` : '',
   tick: m => m.from_visitor ? '' : ch.is_group ? groupTick(ch.id, m.id, m.created_at) : bm(m.id, isPlayable(unwrap(m.body)) ? !!(m.played_at || pctOf(m.id) >= 100) : (callDone(m.body) || m.read_at || m.id <= (S.reads?.[ch.id]?.visitor_upto || 0)), m.created_at, isPlayable(unwrap(m.body)) ? Math.max(m.played_pct || 0, pctOf(m.id)) : 0, m.id <= Math.max(S.dlv?.[ch.id] || 0, lastOther(list, x => x.from_visitor))) }) + pendHtml(ch.id)) || '<div class="empty">Sin mensajes todavía.</div>';
 const visitorMsgs = (v, list) => (v.group && v.me ? (() => { const mem = Object.values(v.gm || {}); return gameBar({ mod: v.me.mod || 0, muted: v.me.muted || null, fixed: v.fixed, alias: v.me.alias, color: v.me.color, rounds: v.rounds, name: v.me.revealed && v.me.name, named: mem.filter(x => x.name).length + (v.oa && !v.on ? 0 : 1), total: mem.length + 1, votes: v.sv || 0, needed: v.sn || Math.floor((mem.length + 1) / 2) + 1, mine: v.sm, end: S.ggame[v.id] }); })() : '') + (v2Msgs(v.id, list, { side: 'v', flag: m => !!m.flag, other: v.name || v.public_name || 'Chat', id: m => m.id, at: m => m.at, mine: m => m.mine, who: m => m.mid ? 'm' + m.mid : m.mine ? 'v' : 'o',
   pm: m => !m.mine && isPlayable(unwrap(m.body)) ? ` data-pm="${m.id}" data-secs="${+(unwrap(m.body).match(/#(\d+)$/) || [])[1] || 0}"` : '',
-  top: m => v.group && !m.mine ? (v.rf && m.id <= v.rf ? ANON : m.owner ? (v.oa ? gLabel(v.id, 'o', v.oa, v.on, v.oc, v.fixed, v.fixed ? '' : modBar(v.om || 0, !!v.omu)) : `<div class="who" style="font-weight:700;opacity:1">${esc(v.public_name || 'Dueño')}</div>`) : (x => x ? gLabel(v.id, 'p' + m.mid, x.alias, x.name, x.color, v.fixed, x.out ? ' · 🚫 expulsado por insultos' : v.fixed ? '' : modBar(x.mod || 0, !!x.muted)) : `<div class="who" style="color:#8d979b;font-weight:700;opacity:1">Participante</div>`)(v.gm?.[m.mid])) : '',
+  top: m => !v.group && !m.mine && m.by ? `<div class="who" style="color:#1aa3d9;font-weight:700;opacity:1">${esc(m.by)}</div>` : v.group && !m.mine ? (v.rf && m.id <= v.rf ? ANON : m.owner ? (v.oa ? gLabel(v.id, 'o', v.oa, v.on, v.oc, v.fixed, v.fixed ? '' : modBar(v.om || 0, !!v.omu)) : `<div class="who" style="font-weight:700;opacity:1">${esc(v.public_name || 'Dueño')}</div>`) : (x => x ? gLabel(v.id, 'p' + m.mid, x.alias, x.name, x.color, v.fixed, x.out ? ' · 🚫 expulsado por insultos' : v.fixed ? '' : modBar(x.mod || 0, !!x.muted)) : `<div class="who" style="color:#8d979b;font-weight:700;opacity:1">Participante</div>`)(v.gm?.[m.mid])) : '',
   tick: m => v.group && m.mine ? groupTick(v.id, m.id, m.at).replace('data-bm="', 'data-bm="v') : !v.group && m.mine && S.vread[v.id] !== undefined ? bm('v' + m.id, isPlayable(unwrap(m.body)) ? pctOf(m.id) >= 100 : callDone(m.body) || m.id <= S.vread[v.id], m.at, isPlayable(unwrap(m.body)) ? pctOf(m.id) : 0, m.id <= Math.max(S.dlv?.[v.id] || 0, lastOther(list, x => !x.mine))) : '' }) + pendHtml(v.id)) || '<div class="empty">Sin mensajes todavía.</div>';
 // al abrir un chat: ir al primer mensaje sin leer (con separador) o al final, y mantener esa posición
 // mientras cargan fotos, vídeos y mapas, hasta que el usuario toque o desplace la conversación

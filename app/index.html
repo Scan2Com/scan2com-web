@@ -218,6 +218,13 @@ html.dark .lzl span{animation-name:lzw,lzhd}html.dark .lz.done .lzl span{animati
 .wss b{display:block;margin-bottom:4px}.wss a{display:inline-block;margin-top:6px;font-weight:700;color:#1a8f2e;text-decoration:none}
 .wsn{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px}
 .wsa{width:44px;height:40px;display:grid;place-items:center;background:none;border:0;padding:0;color:#2fc23a;cursor:pointer;-webkit-tap-highlight-color:transparent}.wsa:active{transform:scale(.88)}
+/* carrusel: al pasar con un boomerang, este vuela alrededor del cuadro (gris → azul → verde) y se queda como tic abajo a la derecha. Luis 30-11-2026 */
+.wsl{position:relative}.wsc{position:relative}
+.wsfly{position:absolute;left:0;top:0;width:26px;height:26px;pointer-events:none;z-index:6;color:#9aa0a6;transition:none}
+.wsfly svg{width:100%;height:100%}
+.wstk{position:absolute;right:9px;bottom:7px;width:18px;height:18px;color:#2fc23a;pointer-events:none;opacity:0}
+.wstk.on{opacity:1;animation:wstk .45s ease-out}@keyframes wstk{0%{scale:1.8;filter:brightness(1.9)}100%{scale:1;filter:none}}
+.wstk svg{width:100%;height:100%}
 .wsd{display:flex;gap:7px}.wsd i{width:7px;height:7px;border-radius:50%;background:#c3c8cc}.wsd i.on{background:#2fc23a}
 html.dark .wsc{background:#1d2a1f;border-color:#2f4a33;color:#dfe9e0}html.dark .wss a{color:#4ad15a}html.dark .wsd i{background:#4a4f55}html.dark .wsd i.on{background:#2fc23a}
 @media (max-height:700px){.welcome{padding-top:18px;gap:12px}.welcome>div:first-child{margin-top:6px!important}.welcome>div:first-child img{width:140px;height:140px}}
@@ -2021,6 +2028,28 @@ function privHow() {
     <button class="btn teal" id="phok" style="margin-top:14px">Entendido</button>`);
   $('#zs').onclick = $('#phok').onclick = () => { $('#overlay').innerHTML = ''; };
 }
+// carrusel: el boomerang que tocas sale volando alrededor del cuadro verde (gris al salir, azul a medio camino, verde al llegar)
+// y acaba como el tic de los chats, abajo a la derecha. Con el efecto del boomerang desactivado, solo aparece el tic
+function wsFly(d) {
+  const box = $('#wsl'), card = $('#wsc'), btn = $(d > 0 ? '#wsN' : '#wsP'), tk = $('#wstk'); if (!box || !card || !btn || !tk) return;
+  const showTick = () => { tk.classList.remove('on'); void tk.offsetWidth; tk.classList.add('on'); };
+  box.querySelectorAll('.wsfly').forEach(x => x.remove()); tk.classList.remove('on');
+  if (!bmFx()) { showTick(); return; }
+  const B = box.getBoundingClientRect(), c = card.getBoundingClientRect(), b = btn.getBoundingClientRect(), t = tk.getBoundingClientRect();
+  const o = 13, L = c.left - B.left - o, T = c.top - B.top - o, R = c.right - B.left + o, Bo = c.bottom - B.top + o, r = 18;
+  const sx = b.left - B.left + b.width / 2, sy = b.top - B.top + b.height / 2, ex = t.left - B.left + t.width / 2, ey = t.top - B.top + t.height / 2;
+  const f = n => n.toFixed(1);
+  // derecha: sube por la derecha, cruza arriba hacia la izquierda, baja y vuelve por abajo; izquierda: al revés
+  const p = d > 0
+    ? `M${f(sx)} ${f(sy)} L${f(R)} ${f(Bo - r)} L${f(R)} ${f(T + r)} Q${f(R)} ${f(T)} ${f(R - r)} ${f(T)} L${f(L + r)} ${f(T)} Q${f(L)} ${f(T)} ${f(L)} ${f(T + r)} L${f(L)} ${f(Bo - r)} Q${f(L)} ${f(Bo)} ${f(L + r)} ${f(Bo)} L${f(R - r * 2)} ${f(Bo)} L${f(ex)} ${f(ey)}`
+    : `M${f(sx)} ${f(sy)} L${f(L)} ${f(Bo - r)} L${f(L)} ${f(T + r)} Q${f(L)} ${f(T)} ${f(L + r)} ${f(T)} L${f(R - r)} ${f(T)} Q${f(R)} ${f(T)} ${f(R)} ${f(T + r)} L${f(R)} ${f(Bo - r)} L${f(ex)} ${f(ey)}`;
+  const sp = document.createElementNS('http://www.w3.org/2000/svg', 'path'); sp.setAttribute('d', p); const len = sp.getTotalLength(), N = 64;
+  const el = document.createElement('div'); el.className = 'wsfly'; el.innerHTML = BMA(d > 0 ? 135 : -45, 26); box.appendChild(el);
+  const ms = 1500, ease = 'cubic-bezier(.45,.05,.35,1)', col = k => k < .15 ? '#9aa0a6' : k < .7 ? '#1f86e0' : '#2fc23a';
+  el.animate(Array.from({ length: N + 1 }, (_, k) => { const q = sp.getPointAtLength(len * k / N), u = k / N; return { transform: `translate(${(q.x - 13).toFixed(1)}px,${(q.y - 13).toFixed(1)}px) scale(${u > .9 ? 1 - (u - .9) * 4 : 1})`, color: col(u), opacity: u > .94 ? 1 - (u - .94) / .06 : 1 }; }), { duration: ms, easing: ease, fill: 'forwards' });
+  el.firstChild.animate([{ rotate: '0deg' }, { rotate: (d > 0 ? -1440 : 1440) + 'deg' }], { duration: ms, easing: ease, fill: 'forwards' });
+  setTimeout(() => { el.remove(); showTick(); }, ms);
+}
 function renderAuth() {
   if (S.screen === 'welcome') {
     const wi = S.wsl || 0;
@@ -2028,14 +2057,14 @@ function renderAuth() {
       <div class="feat feat5">${[['Alert', '#e8352b', IC.alert(26)], ['Chat y<br>llamadas', '#2fc23a', IC.chat(26) + '<em class="mcp">' + IC.phone(12) + '</em>'], ['Info', '#e8b923', IC.info(26)], ['Mail', '#1f86e0', IC.mail(26)], ['Enlaces web<br>dinámicos', '#e0249a', IC.globe(26)]].map(([l, c, i]) => `<span><div class="fi" style="color:${c}">${i}</div><i style="color:${c}">${l}</i></span>`).join('')}</div>
       <div class="lz${S.lzDone ? ' done' : ''}" id="lz" aria-label="Nueva tecnología, nuevas propiedades, nuevos usos. Gratis.">${['Nueva tecnología', 'Nuevas propiedades', 'Nuevos usos', 'Gratis'].map((t, i) => `<div class="lzl${i === 3 ? ' lzg' : ''}" style="--i:${i}"><span>${t}</span><i></i></div>`).join('')}</div>
       <div class="wsl lzp${S.lzDone ? ' done' : ''}" id="wsl">
-        <div class="wsc" id="wsc">${WSL.map(([e, t, d, how], k) => `<div class="wss${k === wi ? ' on' : ''}"><b>${e} ${t}</b><div>${d}</div>${how ? '<a href="#" id="gHow">Conoce cómo ›</a>' : ''}</div>`).join('')}</div>
+        <div class="wsc" id="wsc">${WSL.map(([e, t, d, how], k) => `<div class="wss${k === wi ? ' on' : ''}"><b>${e} ${t}</b><div>${d}</div>${how ? '<a href="#" id="gHow">Conoce cómo ›</a>' : ''}</div>`).join('')}<span class="wstk" id="wstk">${IC.check(18)}</span></div>
         <div class="wsn"><button class="wsa" id="wsP" aria-label="Anterior">${BMA(-45, 28)}</button><div class="wsd" id="wsd">${WSL.map((x, k) => `<i${k === wi ? ' class="on"' : ''}></i>`).join('')}</div><button class="wsa" id="wsN" aria-label="Siguiente">${BMA(135, 28)}</button></div>
       </div>
       <div class="row2" style="margin-top:auto"><button class="btn light" id="gL">Entrar</button><button class="btn" id="gR">Crear cuenta</button></div></div>`;
     $('#gHow').onclick = e => { e.preventDefault(); privHow(); };
     // carrusel de la entrada: se pasa con los dos boomerangs o deslizando; no se mueve solo
     const wsGo = d => { S.wsl = ((S.wsl || 0) + d + WSL.length) % WSL.length; app.querySelectorAll('#wsc .wss').forEach((x, k) => x.classList.toggle('on', k === S.wsl)); app.querySelectorAll('#wsd i').forEach((x, k) => x.classList.toggle('on', k === S.wsl)); };
-    $('#wsP').onclick = () => wsGo(-1); $('#wsN').onclick = () => wsGo(1);
+    $('#wsP').onclick = () => { wsGo(-1); wsFly(-1); }; $('#wsN').onclick = () => { wsGo(1); wsFly(1); };
     let wx = null; $('#wsc').addEventListener('touchstart', e => { wx = e.touches[0].clientX; }, { passive: true });
     $('#wsc').addEventListener('touchend', e => { if (wx === null) return; const d = e.changedTouches[0].clientX - wx; wx = null; if (Math.abs(d) > 40) wsGo(d < 0 ? 1 : -1); }, { passive: true });
     setTimeout(() => { S.lzDone = 1; }, 4200);   // el láser graba las frases una sola vez; después quedan fijas

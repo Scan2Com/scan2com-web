@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Scan2Com · Avisos por zona</title>
 <link rel="icon" href="/app/logo.png">
@@ -10,123 +10,196 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-:root{--ink:#1d1f22;--mut:#6b7078;--line:#e1e4e8;--bg:#f3f4f6;--red:#e8352b;--teal:#1aa3d9;--or:#f28c00}
+:root{--ink:#1d1f22;--mut:#6b7078;--line:#e1e4e8;--bg:#f3f4f6;--red:#e8352b;--teal:#1aa3d9;--or:#f28c00;--sh:0 3px 14px rgba(0,0,0,.22)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-header{background:#1e1e1e;color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px}
-header img{width:34px;height:34px}header b{font-size:18px;flex:1}header span{font-size:13px;color:#bbb}header a{color:#9fd8f0;font-size:13px}
-@media(max-width:600px){header span,header a.pg{display:none}}
-.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:6px}
-.kinds button{background:#f3f4f6;color:var(--ink);border:2px solid transparent;font-weight:600;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:flex-start;text-align:left;padding:10px}
-.kinds button.on{border-color:var(--or);background:#fff4e5}.kinds button span{font-size:20px}
-main{max-width:1200px;margin:0 auto;padding:18px;display:grid;grid-template-columns:360px minmax(0,1fr);gap:18px}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px}main>div:last-child{order:-1}#map{height:40vh!important;min-height:240px}header{padding:10px 14px}header b{font-size:16px}.box{padding:14px}}
-.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;font:15px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{background:#1e1e1e;color:#fff;padding:8px 12px;display:flex;align-items:center;gap:10px;flex:none}
+header img{width:28px;height:28px}header b{font-size:16px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header span{font-size:12px;color:#bbb}header a{color:#9fd8f0;font-size:13px}
+header button{min-height:30px;padding:0 10px;font-size:12px;background:#3a3d42}
+@media(max-width:700px){header span,header a.pg{display:none}}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px auto;max-width:380px;width:calc(100% - 24px)}
 h2{font-size:14px;margin:0 0 10px;color:var(--mut)}
-label{display:block;font-size:13px;color:var(--mut);margin-top:10px}
-input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:4px;background:#fff}
-textarea{min-height:90px;resize:vertical}
-button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 14px;cursor:pointer;background:#2a2d31;color:#fff;min-height:44px}
-button.or{background:var(--or)}button.light{background:#e6e8eb;color:var(--ink)}button:disabled{opacity:.5;cursor:default}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row>*{flex:1}
-.msg{font-size:14px;margin-top:10px}.err{color:#b3261e}.ok{color:#1a7a1a}
-#map{height:calc(100vh - 140px);min-height:420px;border-radius:14px;border:1px solid var(--line)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
-.stat{background:#f7f8fa;border-radius:10px;padding:10px;text-align:center}.stat b{display:block;font-size:24px;line-height:1.1}.stat small{color:var(--mut);font-size:12px}
+label{display:block;font-size:12px;color:var(--mut);margin-top:10px;font-weight:600}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-top:4px;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:#2a2d31;color:#fff;min-height:42px}
+button.or{background:var(--or)}button.light{background:#e9ebee;color:var(--ink)}button:disabled{opacity:.5;cursor:default}
+button.sm{min-height:32px;padding:0 8px;font-size:13px;white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row>*{flex:1}
+.msg{font-size:14px;margin-top:8px}.err{color:#b3261e}.ok{color:#1a7a1a}
 .hint{font-size:12px;color:var(--mut);margin-top:6px}
-#ptools{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:500;display:flex;gap:6px;align-items:center;background:#fff;border-radius:24px;padding:5px 6px 5px 12px;box-shadow:0 3px 12px rgba(0,0,0,.25);white-space:nowrap}#ptools[hidden]{display:none}#ptools span{font-size:13px;font-weight:600;color:#555}#ptools button{min-height:36px;padding:6px 12px;border-radius:18px;font-size:14px;background:#2a2d31}#ptools button:disabled{opacity:.4}
-.zmode{display:flex;gap:6px;margin:4px 0 10px}.zmode button{flex:1;background:#eef1f4;color:#2a2d31}.zmode button.on{background:#f28c00;color:#fff}
-.rng{display:flex;gap:8px;align-items:center}.rng input[type=range]{flex:1;padding:0;border:0}.rng output{width:72px;text-align:right;font-weight:600}
-#hist .h{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}#hist .h:hover b{color:var(--or)}#hist .h small{display:block;color:var(--mut)}
 .empty{color:var(--mut);font-size:13px}
-#mapw{position:relative}#badge{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:500;background:#fff;border-radius:22px;padding:7px 14px;font-size:14px;font-weight:600;box-shadow:0 3px 12px rgba(0,0,0,.25);white-space:nowrap;pointer-events:none}#badge[hidden]{display:none}#badge b{color:var(--or);font-size:16px}
+/* todo ocurre sobre el mapa: buscador y filtros arriba, barra de acciones abajo y un panel flotante */
+#tool{flex:1;position:relative;min-height:0}
+#map{position:absolute;inset:0;background:#e8eef3}
+.fl{position:absolute;z-index:1001}
+#top{left:10px;right:10px;top:10px;max-width:460px;display:flex;flex-direction:column;gap:7px;pointer-events:none}#top>*{pointer-events:auto}
+#sbar{display:flex;background:#fff;border-radius:24px;box-shadow:var(--sh);padding:3px 4px 3px 14px;align-items:center}
+#sbar input{border:0;margin:0;padding:8px 0;background:none;outline:0}
+#sbar button{background:none;color:var(--ink);font-size:19px;min-height:38px;padding:0 10px}
+.sug{background:#fff;border-radius:14px;box-shadow:var(--sh);overflow:hidden}.sug[hidden]{display:none}
+.sug div{padding:9px 14px;font-size:14px;cursor:pointer;border-top:1px solid var(--line)}.sug div:first-child{border-top:0}.sug div:hover{background:#f3f6f8}.sug small{display:block;color:var(--mut);font-size:12px}
+#chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:#fff;color:var(--ink);border-radius:18px;min-height:34px;padding:0 12px;font-size:13px;box-shadow:0 1px 6px rgba(0,0,0,.2);display:flex;align-items:center;gap:6px;border:2px solid transparent}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip.off{opacity:.55;background:#eef0f2}.chip.off i{background:#b9bec4!important}
+#lym{background:#fff;border-radius:14px;box-shadow:var(--sh);padding:6px 12px;width:max-content;max-width:100%}#lym[hidden]{display:none}
+#lym label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);font-weight:400;margin:0;padding:7px 0}#lym input{width:18px;height:18px;margin:0}
+#dock{left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:2px;background:#fff;border-radius:26px;box-shadow:var(--sh);padding:4px}
+#dock button{background:none;color:var(--ink);border-radius:22px;min-height:46px;padding:2px 12px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.2;white-space:nowrap}
+#dock button span{font-size:19px;line-height:1.15}#dock button.on{background:#fff1dc;color:#b45f00}#dock button[hidden]{display:none}
+#panel{left:0;right:0;bottom:0;z-index:1100;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.25);max-height:58%;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}#panel[hidden]{display:none}
+#ph{display:flex;align-items:center;gap:6px;padding:8px 8px 6px 16px;flex:none}#ph b{flex:1;font-size:16px}#ph button{background:#eef0f2;color:var(--ink);min-height:34px;width:38px;padding:0;font-size:15px}
+#pstrip{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 16px 8px;flex:none;font-size:13px}#pstrip:empty{display:none}
+#badge{background:#fff4e5;color:#8a4b00;border-radius:16px;padding:4px 10px;font-weight:600}#panel:not([data-p=send]) #badge{display:none}
+#ptools{display:flex;gap:6px;align-items:center}#ptools[hidden]{display:none}#ptools button{min-height:30px;padding:0 9px;font-size:12px;background:#e9ebee;color:var(--ink)}
+#pb{overflow:auto;padding:0 16px 16px;-webkit-overflow-scrolling:touch}
+#panel.min #pb{display:none}
+.pane[hidden]{display:none}
+@media(min-width:860px){#panel{left:10px;right:auto;top:112px;bottom:12px;width:390px;max-height:none;border-radius:18px;box-shadow:var(--sh)}#panel.min{bottom:auto}}
+.zmode{display:flex;gap:6px;margin:4px 0 6px;flex-wrap:wrap}.zmode button{flex:1;background:#eef1f4;color:#2a2d31;padding:6px 8px;font-size:13px;min-height:40px}.zmode button.on{background:#f28c00;color:#fff}#gkind button{flex:1 1 44%}
+.rng{display:flex;gap:8px;align-items:center}.rng input[type=range]{flex:1;padding:0;border:0}.rng output{width:64px;text-align:right;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.stat{background:#f7f8fa;border-radius:10px;padding:7px;text-align:center}.stat b{display:block;font-size:20px;line-height:1.1}.stat small{color:var(--mut);font-size:11px}
+.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-top:4px}
+.kinds button{background:#f3f4f6;color:var(--ink);border:2px solid transparent;font-size:13px;display:flex;gap:6px;align-items:center;justify-content:flex-start;text-align:left;padding:7px 8px;min-height:40px}
+.kinds button.on{border-color:var(--or);background:#fff4e5}.kinds button span{font-size:18px}
+details.g{border-bottom:1px solid var(--line);padding:2px 0}details.g summary{list-style:none;display:flex;align-items:center;gap:8px;padding:9px 0;cursor:pointer}details.g summary::-webkit-details-marker{display:none}
+details.g summary i{width:12px;height:12px;border-radius:50%;flex:none}details.g summary span{flex:1}details.g summary small{display:block;color:var(--mut);font-size:12px;font-weight:400}details.g summary::after{content:"▾";color:var(--mut)}details.g[open] summary::after{content:"▴"}
+details.g .in{padding:0 0 10px 20px}
+details.sec{margin-top:10px}details.sec summary{font-size:13px;color:var(--mut);cursor:pointer;padding:4px 0}
+#hist .h{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}#hist .h small{display:block;color:var(--mut)}
+.leaflet-popup-content{margin:12px 14px;font:14px/1.4 Inter,system-ui,sans-serif}.pp b{font-size:15px}.pp small{display:block;color:var(--mut);margin:2px 0 8px}.pp .row{margin-top:6px;gap:6px}.pp{min-width:236px}.pp button{min-height:36px;padding:0 6px;font-size:13px;white-space:nowrap}
+.leaflet-bottom.leaflet-right{margin-bottom:70px}
+@media(max-width:859px){.leaflet-control-zoom{display:none}}
 </style>
 </head>
 <body>
-<header><a href="/app/" title="Volver a la app" style="font-size:22px;text-decoration:none;color:#fff">‹</a><img src="/app/logo.png" alt=""><b>Avisos por zona</b><a class="pg" href="/admin/pegatinas.html">Pegatinas</a><span id="who"></span></header>
-<main>
-  <div>
-    <div class="box" id="login">
-      <h2>Entrar como administrador</h2>
-      <label>Email</label><input id="em" type="email" autocomplete="email">
-      <label>Contraseña</label><input id="pw" type="password" autocomplete="current-password">
-      <div class="row"><button id="go">Entrar</button></div>
-      <div class="msg err" id="lerr"></div>
+<header><a href="/app/" title="Volver a la app" style="font-size:22px;text-decoration:none;color:#fff">‹</a><img src="/app/logo.png" alt=""><b>Avisos por zona</b><a class="pg" href="/admin/pegatinas.html">Pegatinas</a><span id="who"></span><button id="out" hidden>Salir</button></header>
+<div class="box" id="login">
+  <h2>Entrar como administrador</h2>
+  <label>Email</label><input id="em" type="email" autocomplete="email">
+  <label>Contraseña</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="row"><button id="go">Entrar</button></div>
+  <div class="msg err" id="lerr"></div>
+</div>
+<div class="box" id="noadm" hidden><h2>Sin permiso</h2><p class="msg err">Esta cuenta no puede enviar avisos por zona. Pide a Scan2Com que la añada al grupo de tu institución.</p><div class="row"><button class="light" id="out2">Cerrar sesión</button></div></div>
+<div id="tool" hidden>
+  <div id="map"></div>
+  <div id="top" class="fl">
+    <div id="sbar"><input id="q" placeholder="Buscar ciudad, región o dirección…" autocomplete="off" enterkeyhint="search"><button id="me" title="Mi ubicación">📍</button></div>
+    <div class="sug" id="sug" hidden></div>
+    <div id="chips"><button class="chip" id="lyb">👁 Ver ▾</button></div>
+    <div id="lym" hidden>
+      <label><input type="checkbox" id="lyG" checked>Zonas de los grupos</label>
+      <label id="lyPw"><input type="checkbox" id="lyP" checked>Zonas con envíos pausados</label>
+      <label><input type="checkbox" id="lyH">Avisos ya enviados</label>
     </div>
-    <div class="box" id="noadm" hidden><h2>Sin permiso</h2><p class="msg err">Esta cuenta no puede enviar avisos por zona. Pide a Scan2Com que la añada al grupo de tu institución.</p><div class="row"><button class="light" id="out2">Cerrar sesión</button></div></div>
-    <div id="tool" hidden>
-      <div class="box">
-        <h2>1 · Zona</h2>
-        <p class="msg" style="margin:0 0 10px">Estos avisos son <b>locales o comarcales</b>: los envía directamente tu policía local, ayuntamiento o servicio de emergencias a quien está en la zona. Para emergencias de toda España o de una comunidad autónoma está <b>ES-Alert</b>, el sistema oficial de Protección Civil.</p>
-        <div class="row" style="margin-top:0"><input id="q" placeholder="Buscar dirección o lugar…" style="flex:3;margin:0"><button class="light" id="qs" style="flex:1">Buscar</button></div>
-        <div class="row" style="margin-top:8px"><button class="light" id="me">📍 Usar mi ubicación</button></div>
-        <label>Forma de la zona</label>
-        <div class="zmode"><button type="button" class="on" data-m="circle">⭕ Círculo</button><button type="button" data-m="poly">✏️ Dibujar con puntos</button><button type="button" data-m="whole" id="mwholeb" hidden>🗺️ Toda la zona</button></div>
-        <div class="hint" id="garea" hidden style="margin:-4px 0 8px"></div>
+  </div>
+  <nav id="dock" class="fl">
+    <button data-p="send"><span>📢</span>Aviso</button>
+    <button data-p="groups" id="dkG" hidden><span>👥</span>Grupos</button>
+    <button data-p="pause" id="dkP" hidden><span>🛑</span>Pausas</button>
+    <button data-p="hist"><span>🕘</span>Enviados</button>
+  </nav>
+  <section id="panel" class="fl" hidden>
+    <div id="ph"><b id="ptl"></b><button id="pmin" title="Plegar para ver el mapa">▾</button><button id="px" title="Cerrar">✕</button></div>
+    <div id="pstrip"><span id="badge" hidden></span><div id="ptools" hidden><span id="pcount">0 puntos</span><button type="button" id="pundo">↶ Quitar último</button><button type="button" id="pclr">🗑 Borrar</button></div></div>
+    <div id="pb">
+      <div class="pane" data-pane="send" hidden>
+        <div id="asw" hidden><label style="margin-top:0">Enviar como</label><select id="grp"></select></div>
+        <label>Zona del aviso</label>
+        <div id="zslot"><div id="zshape">
+        <div class="zmode"><button type="button" class="on" data-m="circle">⭕ Círculo</button><button type="button" data-m="poly">✏️ Dibujar</button><button type="button" data-m="whole" id="mwholeb" hidden>🗺️ Toda la zona</button></div>
+        <div class="hint" id="garea" hidden style="margin:0 0 6px"></div>
         <div id="mcircle">
-          <div class="hint" style="margin-top:0">Toca el mapa para fijar el centro del área (puedes arrastrar el marcador).</div>
-          <label>Radio</label>
+          <div class="hint" style="margin-top:0">Toca el mapa para fijar el centro (puedes arrastrar el marcador).</div>
           <div class="rng"><input type="range" id="rad" min="0" max="100" value="34"><output id="radv">300 m</output></div>
         </div>
         <div id="mwhole" hidden><div class="hint" style="margin-top:0" id="mwholet"></div></div>
         <div id="mpoly" hidden>
-          <div class="hint" style="margin-top:0">Toca el mapa para marcar los puntos del borde de la zona, en orden (mínimo 3; hasta 50 km desde el centro).</div>
+          <div class="hint" style="margin-top:0">Toca el mapa para marcar el borde de la zona, punto a punto (mínimo 3; hasta 50 km desde el centro).</div>
           <div class="hint" id="pinfo">0 puntos.</div>
         </div>
+        </div></div>
         <label>A quién avisar</label>
         <select id="tg"><option value="both">Coches aparcados y personas en la zona</option><option value="cars">Solo dueños de coches aparcados en la zona</option><option value="people">Solo personas que están en la zona</option></select>
-        <div class="hint">Se usa la última ubicación conocida de cada persona y de cada coche. Quien recibe el aviso ve la zona en un mapa y sabe si le afecta.</div>
-      </div>
-      <div class="box">
-        <h2>2 · Destinatarios</h2>
         <div class="stats"><div class="stat"><b id="sU">–</b><small>personas avisadas</small></div><div class="stat"><b id="sC">–</b><small>coches en la zona</small></div><div class="stat"><b id="sP">–</b><small>personas en la zona</small></div></div>
         <div class="hint" id="sT">Elige un punto en el mapa.</div>
-      </div>
-      <div class="box">
-        <h2>3 · Aviso</h2>
-        <div id="asw" hidden><label>Enviar como</label><select id="grp"></select></div>
         <label>Tipo de aviso</label>
         <div class="kinds" id="kinds"></div>
         <label>Título</label><input id="ti" maxlength="80" placeholder="Ej. Retirada de vehículos">
         <label>Mensaje</label><textarea id="bo" maxlength="1000" placeholder="Ej. Por obras urgentes, retira tu coche de la calle Mayor antes de las 8:00."></textarea>
         <div class="row"><button class="or" id="send" disabled>Enviar aviso</button></div>
         <div class="msg" id="smsg"></div>
+        <details class="sec"><summary>Cómo funcionan estos avisos</summary><div class="hint">Son avisos <b>locales o comarcales</b>: los envía directamente tu policía local, ayuntamiento o servicio de emergencias a quien está en la zona. Para emergencias de toda España o de una comunidad autónoma ya existe ES-Alert. Se usa la última ubicación conocida de cada persona y de cada coche. Quien recibe el aviso ve la zona en un mapa y sabe si le afecta.</div></details>
       </div>
-      <div class="box" id="pbox" hidden><h2>🛑 Pausar envíos (solo administración, ante un hackeo)</h2>
-        <div class="hint" style="margin-top:0">Mientras haya una pausa activa nadie puede enviar avisos que la toquen. No sirve para aprobar avisos: los servicios siguen enviando solos.</div>
-        <div class="row"><button id="pzall" style="background:#b3261e">🛑 Pausar en toda la app</button><button class="light" id="pzarea">🗺️ Pausar en la zona del mapa</button></div>
-        <div class="hint">Para la zona: marca primero en el mapa el círculo o los puntos (como para enviar un aviso). Para un servicio concreto, usa «Pausar» en su grupo, más abajo.</div>
-        <div id="plist" style="margin-top:8px"></div><div class="msg" id="pmsg"></div></div>
-      <div class="box" id="gbox" hidden><h2>Grupos que pueden enviar avisos</h2>
-        <div class="hint" style="margin-top:0">Cada grupo (Policía de Logroño, Ayuntamiento, Bomberos…) envía y ve solo sus avisos. Añade a sus miembros por el email de su cuenta de Scan2Com.</div>
-        <div id="glist"></div>
-        <div class="row"><button class="light" id="gadd">➕ Nuevo grupo</button></div>
-        <div id="gform" hidden style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fafbfc">
+      <div class="pane" data-pane="groups" hidden><div id="gbox" hidden>
+        <div id="glw">
+          <div class="hint" style="margin-top:0">Cada grupo envía y ve solo sus avisos, dentro de su zona. Toca un grupo para ver sus opciones, o tócalo en el mapa.</div>
+          <div id="glist"></div>
+          <div class="row"><button id="gadd">➕ Nuevo grupo</button></div>
+        </div>
+        <div id="gform" hidden>
           <b id="gft">Nuevo grupo</b>
-          <div class="hint" style="margin-top:2px">El país, la región y la ciudad marcan la zona a la que podrá enviar avisos: si no pones ciudad, toda la región; si no pones región, todo el país.</div>
-          <label>País</label><input id="gco" placeholder="España">
-          <label>Región</label><input id="gre" placeholder="p. ej. Asturias (opcional)">
-          <label>Ciudad</label><input id="gci" placeholder="p. ej. Cangas de Onís (opcional)">
-          <div class="row" style="margin-top:8px"><button class="light" id="gloc">📍 Rellenar con mi ubicación</button><button class="light" id="gsee">🗺️ Ver la zona</button></div>
+          <label>Lugar</label><input id="gq" placeholder="Escribe la ciudad, la región o el país" autocomplete="off" enterkeyhint="search">
+          <div class="sug" id="gsug" hidden style="box-shadow:none;border:1px solid var(--line);margin-top:4px"></div>
+          <div class="row" style="margin-top:6px"><button class="light sm" id="gloc">📍 Usar mi ubicación</button></div>
+          <label id="glevl" hidden>Zona a la que puede enviar</label>
+          <div class="zmode" id="glev" hidden></div>
           <div class="hint" id="garea2"></div>
+          <details class="sec" id="gman"><summary>Escribirlo a mano</summary>
+            <label>País</label><input id="gco" placeholder="España">
+            <label>Región</label><input id="gre" placeholder="p. ej. Asturias (opcional)">
+            <label>Ciudad</label><input id="gci" placeholder="p. ej. Cangas de Onís (opcional)">
+            <div class="hint">Si no pones ciudad, toda la región; si no pones región, todo el país.</div>
+            <div class="row"><button class="light sm" id="gsee">🗺️ Ver la zona en el mapa</button></div>
+          </details>
+          <label>Tipo de servicio</label>
+          <div class="zmode" id="gkind"></div>
           <label>Nombre del grupo (lo ve quien recibe el aviso)</label><input id="gnm" maxlength="80" placeholder="p. ej. Policía Local de Cangas de Onís">
           <div class="row"><button id="gsave">Guardar</button><button class="light" id="gcancel">Cancelar</button></div>
         </div>
-        <div class="msg" id="gmsg"></div></div>
-      <div class="box"><h2>Avisos enviados</h2><div id="hist"><div class="empty">Cargando…</div></div><div class="row"><button class="light" id="out">Cerrar sesión</button></div></div>
+        <div class="msg" id="gmsg"></div></div></div>
+      <div class="pane" data-pane="pause" hidden><div id="pbox" hidden>
+        <div class="hint" style="margin-top:0">Solo administración, ante un hackeo. Mientras haya una pausa activa nadie puede enviar avisos que la toquen. Las zonas pausadas se ven en negro, con rayas, en el mapa: tócalas para reanudar.</div>
+        <div class="row"><button id="pzall" style="background:#b3261e">🛑 Pausar toda la app</button><button class="light" id="pzarea">🗺️ Pausar una zona</button></div>
+        <div id="pzslot"></div>
+        <div class="row" id="pzgow" hidden><button id="pzgo" style="background:#b3261e">🛑 Pausar esta zona</button><button class="light" id="pzno">Cancelar</button></div>
+        <div class="hint" id="pzh">Para un servicio concreto, toca su zona en el mapa y pulsa «Pausar».</div>
+        <div id="plist" style="margin-top:8px"></div><div class="msg" id="pmsg"></div></div></div>
+      <div class="pane" data-pane="hist" hidden><div id="hist"><div class="empty">Cargando…</div></div></div>
     </div>
-  </div>
-  <div id="mapw"><div id="map"></div><div id="badge" hidden></div><div id="ptools" hidden><span id="pcount">0 puntos</span><button type="button" id="pundo">↶ Quitar último</button><button type="button" id="pclr">🗑 Borrar</button></div></div>
-</main>
+  </section>
+</div>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const $ = s => document.querySelector(s);
 const sb = createClient('https://kbkyosyenotqjcgujbmn.supabase.co', 'sb_publishable_Ac2fFMZTIWXMGfEURbVc8Q_Z2gcpujt');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const S = { c: null, sent: false };
+const S = { c: null, sent: false, panel: null, f: { police: true, fire: true, council: true, other: true } };
+// tipos de servicio: color en el mapa y filtro
+const GK = { police: ['🚓', 'Policía', '#2f6fe0'], fire: ['🚒', 'Bomberos', '#e8352b'], council: ['🏛️', 'Ayuntamiento', '#1a9c16'], other: ['📣', 'Otros', '#7a52c7'] };
+const kindOf = g => GK[g.kind] ? g.kind : /polic|guardia|mossos|ertzain/i.test(g.name) ? 'police' : /bomber|emergenc|protecci|112/i.test(g.name) ? 'fire' : /ayuntam|ajuntament|concello|udala|concejo/i.test(g.name) ? 'council' : 'other';
+// márgenes al encuadrar: que lo encuadrado no quede debajo del buscador ni del panel
+const pad = () => { const p = $('#panel'), mob = innerWidth < 860, open = !p.hidden && !p.classList.contains('min');
+  return { paddingTopLeft: [!mob && open ? 420 : 24, 110], paddingBottomRight: [24, mob && open ? p.offsetHeight + 12 : 84] }; };
+// panel flotante: una sola cosa a la vez (aviso, grupos, pausas, enviados); se pliega para dejar ver el mapa
+const PT = { send: '📢 Nuevo aviso', groups: '👥 Grupos que envían avisos', pause: '🛑 Pausar envíos', hist: '🕘 Avisos enviados' };
+function panel(p) {
+  S.panel = p; $('#panel').hidden = !p; $('#panel').dataset.p = p || ''; $('#panel').classList.remove('min'); $('#pmin').textContent = '▾';
+  document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p);
+  document.querySelectorAll('#dock [data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  if (p) $('#ptl').textContent = PT[p]; $('#pstrip').style.display = p === 'send' || p === 'pause' ? '' : 'none'; $('#dock').style.visibility = p && innerWidth < 860 ? 'hidden' : '';
+  if (p !== 'groups' && !$('#gform').hidden) $('#gcancel').onclick();
+  if (p !== 'pause') pzPick(false);
+  map.closePopup(); $('#pb').scrollTop = 0;
+}
 
 /* ---------- mapa (OpenStreetMap) ---------- */
-const map = L.map('map').setView([40.4168, -3.7038], 6);
+const map = L.map('map', { zoomControl: false, zoomSnap: .25 }).setView([40.4168, -3.7038], 6); L.control.zoom({ position: 'bottomright' }).addTo(map);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
 let mk = null, circ = null, past = null, pl = null, pmk = [];
 S.mode = 'circle'; S.pts = [];
@@ -138,14 +211,17 @@ function draw(fit) {
   if (!S.c) return;
   if (!mk) { mk = L.marker(S.c, { draggable: true }).addTo(map); mk.on('dragend', () => { S.c = mk.getLatLng(); draw(); }); } else mk.setLatLng(S.c);
   if (!circ) circ = L.circle(S.c, { radius: radM(), color: '#f28c00', weight: 2, fillOpacity: .15 }).addTo(map); else { circ.setLatLng(S.c); circ.setRadius(radM()); }
-  if (fit) map.fitBounds(circ.getBounds(), { padding: [30, 30] });
+  if (fit) map.fitBounds(circ.getBounds(), pad());
   preview();
 }
-map.on('click', e => {
-  if (S.mode === 'whole') return;
+// solo se marca la zona con el panel del aviso (o al elegir la zona de una pausa); si no, el mapa sirve para tocar las zonas
+const placing = () => (S.panel === 'send' && S.mode !== 'whole') || S.pzPick;
+function mapClick(e) {
+  if (!placing()) return;
   if (S.mode === 'poly') { if (S.pts.length >= 60) return alert('Máximo 60 puntos.'); S.pts.push(e.latlng); return drawPoly(); }
   S.c = e.latlng; draw(map.getZoom() < 12);   // si el mapa está muy alejado, se acerca al área
-});
+}
+map.on('click', mapClick);
 // zona dibujada con puntos: centro = media de los puntos, radio = distancia al punto más lejano (el servidor filtra por el polígono exacto)
 function polyFit() {
   const n = S.pts.length; if (n < 3) { S.c = null; S.r = 0; return; }
@@ -170,7 +246,7 @@ function setMode(m) {
   if (mk) { mk.remove(); mk = null; } if (circ) { circ.remove(); circ = null; } pmk.forEach(x => x.remove()); pmk = []; if (pl) { pl.remove(); pl = null; }
   S.c = null; S.pts = []; S.users = null; $('#badge').hidden = true; $('#sU').textContent = $('#sC').textContent = $('#sP').textContent = '–';
   $('#sT').textContent = m === 'poly' ? 'Marca al menos 3 puntos en el mapa.' : 'Elige un punto en el mapa.';
-  if (m === 'whole') { const g = curGroup(); S.c = L.latLng(g.area_lat, g.area_lng); if (areaL) map.fitBounds(areaL.getBounds(), { padding: [20, 20] }); $('#mwholet').textContent = 'El aviso llegará a quien esté en toda la zona de ' + g.name + ' (' + placeOf(g) + ').'; preview(); checkSend(); return; }
+  if (m === 'whole') { const g = curGroup(); S.c = L.latLng(g.area_lat, g.area_lng); if (areaL) map.fitBounds(areaL.getBounds(), pad()); $('#mwholet').textContent = 'El aviso llegará a quien esté en toda la zona de ' + g.name + ' (' + placeOf(g) + ').'; preview(); checkSend(); return; }
   if (m === 'poly') drawPoly(); else draw(); checkSend();
 }
 $('.zmode').querySelectorAll('[data-m]').forEach(b => b.onclick = () => setMode(b.dataset.m));
@@ -178,15 +254,22 @@ $('#pundo').onclick = () => { S.pts.pop(); drawPoly(); };
 $('#pclr').onclick = () => { S.pts = []; drawPoly(); };
 $('#rad').oninput = () => draw();
 $('#tg').onchange = () => preview();
-$('#qs').onclick = async () => {
-  const q = $('#q').value.trim(); if (!q) return;
-  try {
-    const r = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=es&q=' + encodeURIComponent(q))).json();
-    if (!r[0]) return alert('No se ha encontrado ese lugar.');
-    if (S.mode === 'poly') map.setView([+r[0].lat, +r[0].lon], 15); else { S.c = L.latLng(+r[0].lat, +r[0].lon); draw(true); }
-  } catch (e) { alert('No se ha podido buscar ahora.'); }
-};
-$('#q').onkeydown = e => { if (e.key === 'Enter') $('#qs').click(); };
+// buscador con sugerencias (OpenStreetMap): espera a que se deje de escribir, o Enter
+function suggest(inp, box, onPick) {
+  let t = null, n = 0;
+  const run = async () => { const q = inp.value.trim(); if (q.length < 3) { box.hidden = true; return; } const k = ++n;
+    box.hidden = false; box.innerHTML = '<div style="color:var(--mut)">Buscando…</div>';
+    try { const r = await (await fetch('https://nominatim.openstreetmap.org/search?' + new URLSearchParams({ format: 'jsonv2', limit: '6', addressdetails: '1', 'accept-language': 'es', q }))).json();
+      if (k !== n) return;
+      box.innerHTML = r.length ? r.map((f, i) => { const [a, ...b] = f.display_name.split(', '); return `<div data-i="${i}">${esc(a)}<small>${esc(b.join(', '))}</small></div>`; }).join('') : '<div style="color:var(--mut)">No se ha encontrado ese lugar.</div>';
+      box.querySelectorAll('[data-i]').forEach(d => d.onclick = () => { box.hidden = true; onPick(r[+d.dataset.i]); });
+    } catch (e) { if (k === n) box.innerHTML = '<div style="color:var(--mut)">No se ha podido buscar ahora.</div>'; } };
+  inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 900); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(t); run(); } });
+}
+const bbOf = f => f.boundingbox ? L.latLngBounds([+f.boundingbox[0], +f.boundingbox[2]], [+f.boundingbox[1], +f.boundingbox[3]]) : L.latLng(+f.lat, +f.lon).toBounds(800);
+suggest($('#q'), $('#sug'), f => { $('#q').value = f.display_name.split(', ')[0]; $('#q').blur();
+  if (S.panel === 'send' && S.mode === 'circle') { S.c = L.latLng(+f.lat, +f.lon); draw(true); } else map.fitBounds(bbOf(f), pad()); });
 
 /* ---------- tipos de aviso: rellenan título y mensaje (editables); «Otro» deja escribir libremente ---------- */
 const KINDS = [
@@ -209,9 +292,9 @@ $('#kinds').querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
 });
 $('#me').onclick = () => {
   if (!navigator.geolocation) return alert('Este navegador no da la ubicación.');
-  $('#me').disabled = true; $('#me').textContent = 'Buscando…';
-  navigator.geolocation.getCurrentPosition(p => { if (S.mode === 'poly') map.setView([p.coords.latitude, p.coords.longitude], 15); else { S.c = L.latLng(p.coords.latitude, p.coords.longitude); draw(true); } $('#me').disabled = false; $('#me').textContent = '📍 Usar mi ubicación'; },
-    () => { alert('No se ha podido obtener tu ubicación.'); $('#me').disabled = false; $('#me').textContent = '📍 Usar mi ubicación'; }, { enableHighAccuracy: true, timeout: 15000 });
+  $('#me').disabled = true;
+  navigator.geolocation.getCurrentPosition(p => { if (S.panel === 'send' && S.mode === 'circle') { S.c = L.latLng(p.coords.latitude, p.coords.longitude); draw(true); } else map.setView([p.coords.latitude, p.coords.longitude], 15); $('#me').disabled = false; },
+    () => { alert('No se ha podido obtener tu ubicación.'); $('#me').disabled = false; }, { enableHighAccuracy: true, timeout: 15000 });
 };
 
 /* ---------- destinatarios ---------- */
@@ -250,7 +333,7 @@ $('#send').onclick = async () => {
 /* ---------- historial ---------- */
 async function hist() {
   const { data } = await sb.rpc('zone_history');
-  const it = data?.items || [];
+  const it = data?.items || []; S.hist = it; histLayer();
   $('#hist').innerHTML = it.length ? it.map((h, i) => `<div class="h" data-i="${i}">${(KINDS.find(k => k[0] === h.kind) || KINDS[4])[1]} <b>${esc(h.title)}</b>${h.group && (S.role.admin || S.role.groups.length > 1) ? ` <span style="color:var(--mut)">· ${esc(h.group)}</span>` : ''} · ${h.users} avisad${h.users === 1 ? 'a' : 'as'}, ${h.read} lo ${h.read === 1 ? 'ha' : 'han'} leído<small>${new Date(h.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })} · ${Array.isArray(h.poly) ? 'zona dibujada' : fmtM(h.radius)} · ${{ both: 'coches y personas', cars: 'coches', people: 'personas' }[h.targets]} · ${h.ended_at ? `<b style="color:#1a9c16">${h.end_kind === 'error' ? '↩️ Anulado' : '✅ Terminado'}</b>${h.end_note ? ' (' + esc(h.end_note) + ')' : ''}` : '<b style="color:#e8352b">Activo</b>'}</small><small>${esc(h.body)}</small>${h.ended_at ? '' : `<div class="row" style="margin-top:6px"><button type="button" data-end="${h.id}" data-k="ended" style="background:#1a9c16;min-height:36px;padding:6px 10px">✅ Dar por terminado</button><button type="button" class="light" data-end="${h.id}" data-k="error" style="min-height:36px;padding:6px 10px">↩️ Anular (error)</button></div>`}</div>`).join('') : '<div class="empty">Todavía no has enviado ningún aviso.</div>';
   $('#hist').querySelectorAll('[data-end]').forEach(b => b.onclick = async ev => {
     ev.stopPropagation(); const k = b.dataset.k;
@@ -264,7 +347,7 @@ async function hist() {
   $('#hist').querySelectorAll('[data-i]').forEach(d => d.onclick = () => {
     const h = it[+d.dataset.i]; if (past) past.remove();
     past = (Array.isArray(h.poly) && h.poly.length >= 3 ? L.polygon(h.poly, { color: '#888', dashArray: '6 6', weight: 2, fillOpacity: .06 }) : L.circle([h.lat, h.lng], { radius: h.radius, color: '#888', dashArray: '6 6', weight: 2, fillOpacity: .06 })).addTo(map).bindTooltip(h.title).openTooltip();
-    map.fitBounds(past.getBounds(), { padding: [30, 30] });
+    map.fitBounds(past.getBounds(), pad());
   });
 }
 
@@ -279,7 +362,7 @@ function showArea(fit) {
   if (!g?.area) { if (S.mode === 'whole') setMode('circle'); return; }
   $('#garea').innerHTML = `Zona de <b>${esc(g.name)}</b>: ${esc(placeOf(g))}. El aviso solo llega a quien esté dentro (línea azul).`;
   areaL = L.polygon(g.area, { color: '#1aa3d9', weight: 2, dashArray: '6 5', fill: false, interactive: false }).addTo(map);
-  if (fit && !S.c) map.fitBounds(areaL.getBounds(), { padding: [20, 20] });
+  if (fit && !S.c) map.fitBounds(areaL.getBounds(), pad());
   if (S.mode === 'whole') setMode('whole'); else preview();
 }
 // busca la zona en OpenStreetMap: ciudad, si no la región, si no el país
@@ -300,114 +383,229 @@ async function geoArea(country, region, city) {
   return { area: rings, lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6), radius: rad, label: f.display_name };
 }
 let GF = null, gfL = null;
-function gform(g) {
-  GF = { id: g?.id ?? null, geo: g?.area ? { area: g.area, lat: g.area_lat, lng: g.area_lng, radius: g.area_radius } : null, key: g ? [g.country, g.region || '', g.city || ''].join('|') : '' };
-  $('#gform').hidden = false; $('#gft').textContent = g ? 'Editar «' + g.name + '»' : 'Nuevo grupo';
-  $('#gnm').value = g?.name || ''; $('#gco').value = g?.country || ''; $('#gre').value = g?.region || ''; $('#gci').value = g?.city || ''; $('#garea2').textContent = g?.area ? 'Zona: ' + placeOf(g) : '';
-  if (!g) gloc(true);   // por defecto, país y región de donde estás
-  $('#gform').scrollIntoView({ block: 'nearest' });
+$('#gkind').innerHTML = Object.keys(GK).map(k => `<button type="button" data-k="${k}">${GK[k][0]} ${k === 'other' ? 'Otro' : GK[k][1]}</button>`).join('');
+$('#gkind').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { GF.kind = b.dataset.k; gkDraw(); nameFill(); });
+const gkDraw = () => $('#gkind').querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === GF.kind));
+// nombre propuesto según el tipo y el lugar; solo se pone si el nombre está vacío o es el propuesto antes (no pisa lo que se ha escrito)
+const autoName = () => { const p = $('#gci').value.trim() || $('#gre').value.trim() || $('#gco').value.trim(); return p && GF.kind && GF.kind !== 'other' ? { police: 'Policía Local de ', fire: 'Bomberos de ', council: 'Ayuntamiento de ' }[GF.kind] + p : ''; };
+function nameFill() { const cur = $('#gnm').value.trim(); if (document.activeElement === $('#gnm')) return; if (!cur || cur === GF.auto) { GF.auto = autoName(); $('#gnm').value = GF.auto; } }
+// niveles del lugar elegido: la ciudad, toda su región o todo el país
+function glevDraw() {
+  const a = GF.addr, lv = a ? [['city', '🏙️', a.city], ['region', '🗺️', a.region], ['country', '🌍', a.country]].filter(x => x[2]) : [];
+  $('#glev').hidden = $('#glevl').hidden = !lv.length;
+  $('#glev').innerHTML = lv.map(([k, e, n]) => `<button type="button" data-l="${k}" class="${GF.level === k ? 'on' : ''}">${e} ${esc(n)}</button>`).join('');
+  $('#glev').querySelectorAll('[data-l]').forEach(b => b.onclick = () => glevSet(b.dataset.l));
 }
-async function gloc(quiet) {
-  if (!navigator.geolocation) return quiet || alert('Este navegador no da la ubicación.');
+async function glevSet(l) {
+  const a = GF.addr; GF.level = l; $('#gco').value = a.country; $('#gre').value = l === 'country' ? '' : a.region; $('#gci').value = l === 'city' ? a.city : '';
+  glevDraw(); nameFill(); await gsee();
+}
+const addrOf = (a, t, name) => ({ country: a.country || '', region: (t === 'province' ? a.province : a.state || a.province || a.region) || '',
+  city: a.city || a.town || a.village || a.municipality || (/^(city|town|village|municipality|hamlet)$/.test(t) ? name : '') || '' });
+suggest($('#gq'), $('#gsug'), f => {
+  const t = f.addresstype || f.type || ''; GF.addr = addrOf(f.address || {}, t, f.name);
+  $('#gq').value = f.display_name.split(', ').slice(0, 2).join(', '); $('#gq').blur();
+  glevSet(t === 'country' ? 'country' : /state|province|region|county/.test(t) || !GF.addr.city ? (GF.addr.region ? 'region' : 'country') : 'city');
+});
+function gform(g) {
+  GF = { id: g?.id ?? null, geo: g?.area ? { area: g.area, lat: g.area_lat, lng: g.area_lng, radius: g.area_radius } : null, key: g ? [g.country, g.region || '', g.city || ''].join('|') : '',
+    kind: g ? kindOf(g) : null, auto: '', addr: g?.country ? { country: g.country, region: g.region || '', city: g.city || '' } : null, level: g?.country ? (g.city ? 'city' : g.region ? 'region' : 'country') : null };
+  $('#glw').hidden = true; $('#gform').hidden = false; $('#gmsg').textContent = ''; $('#gft').textContent = g ? 'Editar «' + g.name + '»' : 'Nuevo grupo';
+  $('#gq').value = g?.country ? placeOf(g) : ''; $('#gsug').hidden = true; $('#gman').open = false;
+  $('#gnm').value = g?.name || ''; $('#gco').value = g?.country || ''; $('#gre').value = g?.region || ''; $('#gci').value = g?.city || ''; $('#garea2').textContent = g?.area ? 'Zona: ' + placeOf(g) : '';
+  gkDraw(); glevDraw(); if (gfL) { gfL.remove(); gfL = null; }
+  if (g?.area) { gfL = L.polygon(g.area.map(r => [r]), { color: '#1aa3d9', weight: 3, fillOpacity: .1, interactive: false }).addTo(map); map.fitBounds(gfL.getBounds(), pad()); }
+  $('#pb').scrollTop = 0;
+}
+function gloc() {
+  if (!navigator.geolocation) return alert('Este navegador no da la ubicación.');
   navigator.geolocation.getCurrentPosition(async p => {
-    try { const r = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&addressdetails=1&accept-language=es&lat=${p.coords.latitude}&lon=${p.coords.longitude}`)).json(), a = r.address || {};
-      if (!quiet || !$('#gco').value) $('#gco').value = a.country || ''; if (!quiet || !$('#gre').value) $('#gre').value = a.state || a.province || '';
-      if (!quiet) $('#gci').value = a.city || a.town || a.village || a.municipality || ''; } catch (e) { if (!quiet) alert('No se ha podido saber dónde estás.'); }
-  }, () => { if (!quiet) alert('No se ha podido obtener tu ubicación.'); }, { timeout: 15000 });
-  if (quiet && !$('#gco').value) $('#gco').value = 'España';
+    try { const r = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&addressdetails=1&accept-language=es&lat=${p.coords.latitude}&lon=${p.coords.longitude}`)).json();
+      GF.addr = addrOf(r.address || {}, '', ''); $('#gq').value = [GF.addr.city, GF.addr.region].filter(Boolean).join(', '); glevSet(GF.addr.city ? 'city' : GF.addr.region ? 'region' : 'country');
+    } catch (e) { alert('No se ha podido saber dónde estás.'); }
+  }, () => alert('No se ha podido obtener tu ubicación.'), { timeout: 15000 });
 }
 async function gsee() {
-  const co = $('#gco').value.trim(), re = $('#gre').value.trim(), ci = $('#gci').value.trim(); if (!co) { $('#garea2').innerHTML = '<span class="err">Escribe al menos el país.</span>'; return null; }
-  $('#garea2').textContent = 'Buscando la zona…';
+  const co = $('#gco').value.trim(), re = $('#gre').value.trim(), ci = $('#gci').value.trim(); if (!co) { $('#garea2').innerHTML = '<span class="err">Elige un lugar o escribe al menos el país.</span>'; return null; }
+  $('#garea2').textContent = 'Buscando la zona…'; $('#gsave').disabled = true;
   let z = null; try { z = await geoArea(co, re, ci); } catch (e) {}
+  $('#gsave').disabled = false;
   if (!z) { $('#garea2').innerHTML = '<span class="err">No se ha encontrado esa zona. Revisa cómo está escrita.</span>'; return null; }
   GF.geo = z; GF.key = [co, re, ci].join('|');
-  if (gfL) gfL.remove(); gfL = L.polygon(z.area, { color: '#1aa3d9', weight: 2, fillOpacity: .08 }).addTo(map); map.fitBounds(gfL.getBounds(), { padding: [20, 20] });
+  if (gfL) gfL.remove(); gfL = L.polygon(z.area.map(r => [r]), { color: '#1aa3d9', weight: 3, fillOpacity: .1, interactive: false }).addTo(map); map.fitBounds(gfL.getBounds(), pad());
   $('#garea2').innerHTML = `✓ Zona: ${esc(z.label)} <span class="hint">(unos ${fmtM(z.radius)} desde el centro)</span>`;
-  if (!$('#gnm').value.trim()) $('#gnm').value = '';
   return z;
 }
-$('#gloc').onclick = () => gloc(false);
-$('#gsee').onclick = gsee;
-$('#gcancel').onclick = () => { $('#gform').hidden = true; if (gfL) { gfL.remove(); gfL = null; } };
+$('#gloc').onclick = gloc;
+// escrito a mano: los tres campos mandan y los botones de nivel se ponen al día
+$('#gsee').onclick = () => { const co = $('#gco').value.trim(), re = $('#gre').value.trim(), ci = $('#gci').value.trim(); if (co) { GF.addr = { country: co, region: re, city: ci }; GF.level = ci ? 'city' : re ? 'region' : 'country'; glevDraw(); nameFill(); } gsee(); };
+$('#gcancel').onclick = () => { $('#gform').hidden = true; $('#glw').hidden = false; if (gfL) { gfL.remove(); gfL = null; } };
 $('#gsave').onclick = async () => {
   const nm = $('#gnm').value.trim(), co = $('#gco').value.trim(), re = $('#gre').value.trim(), ci = $('#gci').value.trim();
-  if (nm.length < 2) return alert('Escribe el nombre del grupo.'); if (!co) return alert('Escribe al menos el país.');
+  if (!co) return alert('Elige el lugar del grupo.'); if (!GF.kind) return alert('Elige el tipo de servicio.'); if (nm.length < 2) return alert('Escribe el nombre del grupo.');
   if (!GF.geo || GF.key !== [co, re, ci].join('|')) { if (!await gsee()) return; }
   $('#gsave').disabled = true;
-  const { data, error } = await sb.rpc('admin_zone_group_save', { p_id: GF.id, p_name: nm, p_country: co, p_region: re || null, p_city: ci || null, p_area: GF.geo.area, p_lat: GF.geo.lat, p_lng: GF.geo.lng, p_radius: GF.geo.radius });
+  const a = { p_id: GF.id, p_name: nm, p_country: co, p_region: re || null, p_city: ci || null, p_area: GF.geo.area, p_lat: GF.geo.lat, p_lng: GF.geo.lng, p_radius: GF.geo.radius };
+  let { data, error } = await sb.rpc('admin_zone_group_save', { ...a, p_kind: GF.kind });
+  if (error) ({ data, error } = await sb.rpc('admin_zone_group_save', a));   // servidor sin la actualización 068: se guarda sin el tipo (se deduce del nombre)
   $('#gsave').disabled = false;
-  if (error || !data?.ok) return alert(error ? 'Falta aplicar la actualización 056 en el servidor.' : { name_taken: 'Ya hay un grupo con ese nombre.', bad_area: 'La zona es demasiado detallada.' }[data?.error] || 'No se ha podido guardar.');
-  $('#gmsg').className = 'msg ok'; $('#gmsg').textContent = `✓ Grupo «${nm}» guardado · zona: ${[ci, re, co].filter(Boolean).join(', ')}`;
-  $('#gcancel').onclick(); groups();
+  if (error || !data?.ok) return alert(error ? 'No se ha podido guardar (falta una actualización del servidor).' : { name_taken: 'Ya hay un grupo con ese nombre.', bad_area: 'La zona es demasiado detallada.' }[data?.error] || 'No se ha podido guardar.');
+  $('#gcancel').onclick(); $('#gmsg').className = 'msg ok'; $('#gmsg').textContent = `✓ Grupo «${nm}» guardado · zona: ${[ci, re, co].filter(Boolean).join(', ')}`;
+  groups();
 };
 
-/* ---------- grupos: «Enviar como» y, para administradores, crear grupos y añadir miembros ---------- */
+/* ---------- grupos en el mapa y en la lista; filtros por tipo ---------- */
+const gAll = () => S.allGroups || S.role?.groups || [];
+const gFit = g => { if (g?.area) map.fitBounds(L.polygon(g.area).getBounds(), pad()); };
+let gLayers = [];
+function drawGroups() {
+  gLayers.forEach(l => l.remove()); gLayers = [];
+  if (!$('#lyG').checked) return;
+  // primero las zonas grandes, para que las pequeñas queden encima y se puedan tocar
+  gAll().filter(g => g.area && S.f[kindOf(g)]).sort((a, b) => b.area_radius - a.area_radius).forEach(g => {
+    const c = GK[kindOf(g)][2], l = L.polygon(g.area.map(r => [r]), { color: c, weight: 2, fillColor: c, fillOpacity: .12 }).addTo(map);
+    l.on('click', e => { L.DomEvent.stopPropagation(e); if (placing()) return mapClick(e); gPop(g, e.latlng); }); gLayers.push(l);
+  });
+  if (areaL) areaL.bringToFront();
+}
+// menú flotante de un grupo, sobre su zona
+function gPop(g, at) {
+  const k = kindOf(g), adm = S.role.admin;
+  L.popup({ maxWidth: 290, autoPanPaddingTopLeft: [10, 120] }).setLatLng(at || [g.area_lat, g.area_lng]).setContent(`<div class="pp"><b>${GK[k][0]} ${esc(g.name)}</b><small>${esc(placeOf(g))}${g.sent != null ? ` · ${g.sent} aviso${g.sent === 1 ? '' : 's'}` : ''}${g.members ? ` · ${g.members.length} miembro${g.members.length === 1 ? '' : 's'}` : ''}</small>
+    <div class="row"><button class="or" data-act="gsend" data-id="${g.id}">📢 Enviar aviso</button>${adm ? `<button class="light" data-act="gedit" data-id="${g.id}">✏️ Editar</button>` : ''}</div>
+    ${adm ? `<div class="row"><button class="light" data-act="gmem" data-id="${g.id}">👥 Miembros</button><button class="light" data-act="gpause" data-id="${g.id}">🛑 Pausar</button></div>` : ''}</div>`).openOn(map);
+}
+function glistDraw() {
+  const all = gAll().filter(g => S.f[kindOf(g)]);
+  $('#glist').innerHTML = all.length ? all.map(g => `<details class="g" data-g="${g.id}"${S.gopen?.has(String(g.id)) ? ' open' : ''}><summary><i style="background:${GK[kindOf(g)][2]}"></i><span><b>${esc(g.name)}</b><small>${g.country ? esc(placeOf(g)) : '<span class="err">Sin zona: puede enviar a cualquier sitio</span>'} · ${g.sent} aviso${g.sent === 1 ? '' : 's'} · ${g.members.length} miembro${g.members.length === 1 ? '' : 's'}</small></span></summary>
+      <div class="in"><div class="row" style="margin-top:0"><button class="light sm" data-act="gsee" data-id="${g.id}">🗺️ Ver</button><button class="light sm" data-act="gedit" data-id="${g.id}">✏️ Editar</button><button class="light sm" data-act="gpause" data-id="${g.id}">🛑 Pausar</button><button class="light sm" data-act="gdel" data-id="${g.id}">🗑 Borrar</button></div>
+      ${g.members.map(m => `<div style="font-size:13px;display:flex;align-items:center;gap:6px;margin-top:6px"><span style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(m.email)}</span><button class="light sm" data-mdel="${g.id}:${m.user_id}">quitar</button></div>`).join('') || '<div class="hint">Sin miembros todavía.</div>'}
+      <div class="row" style="margin-top:6px"><input data-mem="${g.id}" type="email" placeholder="email del miembro" style="flex:3;margin:0;font-size:14px;padding:7px"><button class="light sm" data-madd="${g.id}" style="flex:1">Añadir</button></div></div></details>`).join('')
+    : `<div class="hint">${gAll().length ? 'Ningún grupo con los filtros de arriba.' : 'Todavía no hay grupos.'}</div>`;
+  S.gopen = S.gopen || new Set();
+  $('#glist').querySelectorAll('details.g').forEach(d => d.ontoggle = () => S.gopen[d.open ? 'add' : 'delete'](d.dataset.g));
+  $('#glist').querySelectorAll('[data-madd]').forEach(b => b.onclick = async () => {
+    const em = $(`[data-mem="${b.dataset.madd}"]`).value.trim(); if (!em) return;
+    const { data } = await sb.rpc('admin_zone_member_add', { p_group: +b.dataset.madd, p_email: em });
+    $('#gmsg').className = 'msg ' + (data?.ok ? 'ok' : 'err'); $('#gmsg').textContent = data?.ok ? `✓ ${em} añadido` : data?.error === 'user_not_found' ? `No hay ninguna cuenta de Scan2Com con el email ${em}. Tiene que registrarse primero en la app.` : 'No se ha podido añadir.';
+    groups();
+  });
+  $('#glist').querySelectorAll('[data-mdel]').forEach(b => b.onclick = async () => { const [g, u] = b.dataset.mdel.split(':'); await sb.rpc('admin_zone_member_del', { p_group: +g, p_user: u }); groups(); });
+}
+// botones de los menús flotantes y de la lista
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const g = gAll().find(x => String(x.id) === b.dataset.id); map.closePopup();
+  ({ gsend: () => { $('#grp').value = String(g.id); panel('send'); showArea(false); gFit(g); },
+     gedit: () => { panel('groups'); gform(g); },
+     gmem: () => { panel('groups'); S.gopen = new Set([String(g.id)]); glistDraw(); $('#glist').querySelector(`[data-g="${g.id}"]`)?.scrollIntoView({ block: 'nearest' }); },
+     gsee: () => { if (innerWidth < 860) { $('#panel').classList.add('min'); $('#pmin').textContent = '▴'; } gFit(g); gPop(g); },
+     gpause: () => pauseDo('group', { p_group: g.id }, 'este servicio'),
+     gdel: async () => { if (!confirm('¿Borrar este grupo? Sus miembros ya no podrán enviar avisos. Los avisos enviados se conservan.')) return; await sb.rpc('admin_zone_group_del', { p_group: g.id }); groups(); hist(); },
+     presume: async () => { if (!confirm('¿Reanudar los envíos aquí?')) return; await sb.rpc('zone_resume', { p_id: +b.dataset.id }); pauses(); }
+  })[b.dataset.act]?.();
+});
+// filtros por tipo de servicio, junto al buscador
+function chips() {
+  const ks = new Set(gAll().map(kindOf)); $('#chips').querySelectorAll('[data-f]').forEach(x => x.remove());
+  if (!S.role.admin && gAll().length < 2) return;
+  Object.keys(GK).filter(k => ks.has(k) || (S.role.admin && k !== 'other')).forEach(k => {
+    const b = document.createElement('button'); b.className = 'chip' + (S.f[k] ? '' : ' off'); b.dataset.f = k; b.innerHTML = `<i style="background:${GK[k][2]}"></i>${GK[k][1]}`;
+    b.onclick = () => { S.f[k] = !S.f[k]; b.classList.toggle('off', !S.f[k]); map.closePopup(); drawGroups(); if (S.role.admin) glistDraw(); }; $('#chips').appendChild(b);
+  });
+}
 async function groups() {
   let all = S.role.groups;
   if (S.role.admin) {
     const { data } = await sb.rpc('admin_zone_groups'); all = data?.items || [];
-    $('#gbox').hidden = false; $('#pbox').hidden = false; pauses();
-    $('#glist').innerHTML = all.length ? all.map(g => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(g.name)}</b> <button class="light" data-gedit="${g.id}" style="min-height:26px;padding:0 8px;font-size:12px">✏️ Editar</button> <span class="hint">· ${g.sent} aviso${g.sent === 1 ? '' : 's'}</span><div class="hint" style="margin-top:2px">${g.country ? '🗺️ Zona: ' + esc(placeOf(g)) : '<span class="err">Sin zona: puede enviar a cualquier sitio. Edítalo para ponerle país, región y ciudad.</span>'}</div> <button class="light" data-gpause="${g.id}" style="min-height:26px;padding:0 8px;font-size:12px">🛑 Pausar</button> <button class="light" data-gdel="${g.id}" style="min-height:30px;padding:2px 10px;font-size:12px;float:right">Borrar grupo</button>
-      ${g.members.map(m => `<div style="font-size:13px;display:flex;align-items:center;gap:6px;margin-top:4px">${esc(m.email)} <button class="light" data-mdel="${g.id}:${m.user_id}" style="min-height:26px;padding:0 8px;font-size:12px">quitar</button></div>`).join('') || '<div class="hint">Sin miembros todavía.</div>'}
-      <div class="row" style="margin-top:6px"><input data-mem="${g.id}" type="email" placeholder="email del miembro" style="flex:3;margin:0;font-size:14px;padding:7px"><button class="light" data-madd="${g.id}" style="flex:1;min-height:36px;font-size:13px">Añadir</button></div></div>`).join('') : '<div class="hint">Todavía no hay grupos.</div>';
-    $('#glist').querySelectorAll('[data-madd]').forEach(b => b.onclick = async () => {
-      const em = $(`[data-mem="${b.dataset.madd}"]`).value.trim(); if (!em) return;
-      const { data } = await sb.rpc('admin_zone_member_add', { p_group: +b.dataset.madd, p_email: em });
-      $('#gmsg').className = 'msg ' + (data?.ok ? 'ok' : 'err'); $('#gmsg').textContent = data?.ok ? `✓ ${em} añadido` : data?.error === 'user_not_found' ? `No hay ninguna cuenta de Scan2Com con el email ${em}. Tiene que registrarse primero en la app.` : 'No se ha podido añadir.';
-      groups();
-    });
-    $('#glist').querySelectorAll('[data-gedit]').forEach(b => b.onclick = () => gform(all.find(g => String(g.id) === b.dataset.gedit)));
-    $('#glist').querySelectorAll('[data-gpause]').forEach(b => b.onclick = () => pauseDo('group', { p_group: +b.dataset.gpause }, 'este servicio'));
-    $('#glist').querySelectorAll('[data-mdel]').forEach(b => b.onclick = async () => { const [g, u] = b.dataset.mdel.split(':'); await sb.rpc('admin_zone_member_del', { p_group: +g, p_user: u }); groups(); });
-    $('#glist').querySelectorAll('[data-gdel]').forEach(b => b.onclick = async () => { if (!confirm('¿Borrar este grupo? Sus miembros ya no podrán enviar avisos. Los avisos enviados se conservan.')) return; await sb.rpc('admin_zone_group_del', { p_group: +b.dataset.gdel }); groups(); hist(); });
+    $('#gbox').hidden = $('#pbox').hidden = $('#dkG').hidden = $('#dkP').hidden = false; pauses();
   }
+  $('#lyPw').hidden = !S.role.admin; S.allGroups = all; if (S.role.admin) glistDraw(); chips();
   // «Enviar como»: si hay que elegir (varios grupos o administrador con grupos)
   const opts = (S.role.admin ? [['', 'Scan2Com (administración)']] : []).concat(all.map(g => [g.id, g.name]));
   const cur = $('#grp').value;
   $('#grp').innerHTML = opts.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('');
   if (opts.some(o => String(o[0]) === cur)) $('#grp').value = cur;
   $('#asw').hidden = opts.length < 2;
-  S.allGroups = all; showArea(true);
+  showArea(!S.role.admin); drawGroups();
+  if (S.role.admin && !S.fit1) { S.fit1 = 1; const ls = gLayers.filter(Boolean); if (ls.length) map.fitBounds(L.featureGroup(ls).getBounds(), pad()); }
 }
 $('#grp').onchange = () => showArea(true);
 $('#gadd').onclick = () => gform(null);
 
+/* ---------- qué se ve en el mapa ---------- */
+$('#lyb').onclick = () => { $('#lym').hidden = !$('#lym').hidden; };
+$('#lyG').onchange = () => drawGroups(); $('#lyP').onchange = () => pzDraw(); $('#lyH').onchange = () => histLayer();
+map.on('click', () => { $('#lym').hidden = true; $('#sug').hidden = true; });
+let hLayers = [];
+function histLayer() {
+  hLayers.forEach(l => l.remove()); hLayers = []; if (!$('#lyH').checked) return;
+  (S.hist || []).forEach(h => { const o = { color: '#666', dashArray: '6 6', weight: 1.5, fillOpacity: .05 };
+    const l = (Array.isArray(h.poly) && h.poly.length >= 3 ? L.polygon(h.poly, o) : L.circle([h.lat, h.lng], { ...o, radius: h.radius })).addTo(map);
+    l.on('click', e => { L.DomEvent.stopPropagation(e); if (placing()) return mapClick(e);
+      L.popup({ maxWidth: 260 }).setLatLng(e.latlng).setContent(`<div class="pp"><b>${(KINDS.find(k => k[0] === h.kind) || KINDS[5])[1]} ${esc(h.title)}</b><small>${h.group ? esc(h.group) + ' · ' : ''}${new Date(h.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}</small></div>`).openOn(map); });
+    hLayers.push(l); });
+}
+
+/* ---------- barra de acciones y panel ---------- */
+document.querySelectorAll('#dock [data-p]').forEach(b => b.onclick = () => panel(S.panel === b.dataset.p ? null : b.dataset.p));
+$('#px').onclick = () => panel(null);
+$('#pmin').onclick = () => { const m = $('#panel').classList.toggle('min'); $('#pmin').textContent = m ? '▴' : '▾'; };
+
 /* ---------- pausas (administración) ---------- */
 async function pauseDo(scope, extra, what) {
-  const note = prompt(`¿Pausar los envíos en ${what}? Nadie podrá enviar avisos ahí hasta que lo reanudes.\n\nMotivo (opcional):`, ''); if (note === null) return;
+  const note = prompt(`¿Pausar los envíos en ${what}? Nadie podrá enviar avisos ahí hasta que lo reanudes.\n\nMotivo (opcional):`, ''); if (note === null) return false;
   const { data, error } = await sb.rpc('zone_pause', { p_scope: scope, p_note: note.trim() || null, ...extra });
   $('#pmsg').className = 'msg ' + (data?.ok ? 'ok' : 'err'); $('#pmsg').textContent = data?.ok ? '🛑 Pausa activada' : error ? 'Falta aplicar la actualización 048 en el servidor.' : 'No se ha podido pausar.';
-  pauses();
+  await pauses(); if (data?.ok && S.panel !== 'pause') panel('pause'); return !!data?.ok;
 }
 $('#pzall').onclick = () => pauseDo('all', {}, 'TODA la app');
-$('#pzarea').onclick = () => { if (!S.c) return alert('Marca primero la zona en el mapa.'); const P = poly(); pauseDo('area', { p_lat: S.c.lat, p_lng: S.c.lng, p_radius: P ? S.r : radM(), p_poly: P }, 'la zona marcada en el mapa'); };
+// pausar una zona: se marca en el mapa con las mismas herramientas que un aviso (círculo o dibujo)
+function pzPick(on) {
+  S.pzPick = !!on; (on ? $('#pzslot') : $('#zslot')).appendChild($('#zshape')); $('#pzgow').hidden = !on; $('#pzarea').parentNode.hidden = !!on; $('#pzh').hidden = !!on;
+  $('#mwholeb').style.display = on ? 'none' : ''; if (on && S.mode === 'whole') setMode('circle');
+  $('#ptools').hidden = !(S.mode === 'poly' && (on || S.panel === 'send'));
+}
+$('#pzarea').onclick = () => pzPick(true);
+$('#pzno').onclick = () => pzPick(false);
+$('#pzgo').onclick = async () => { if (!S.c) return alert('Toca el mapa para marcar la zona.'); const P = poly(); if (await pauseDo('area', { p_lat: S.c.lat, p_lng: S.c.lng, p_radius: P ? S.r : radM(), p_poly: P }, 'la zona marcada en el mapa')) pzPick(false); };
 let pzLayers = [];
-async function pauses() {
-  const { data } = await sb.rpc('zone_pauses_list'); const it = data?.items || [];
+async function pauses() { const { data } = await sb.rpc('zone_pauses_list'); S.pz = data?.items || []; pzDraw(); }
+function pzDraw() {
+  const it = S.pz || [], when = p => new Date(p.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
   pzLayers.forEach(l => l.remove()); pzLayers = [];
-  $('#plist').innerHTML = it.length ? it.map(p => `<div style="padding:8px 10px;border-radius:10px;background:#fdecea;margin-bottom:6px;font-size:14px">🛑 <b>${p.scope === 'all' ? 'Toda la app' : p.scope === 'group' ? esc(p.group || 'Servicio') : 'Zona del mapa (' + fmtM(p.radius) + ')'}</b>${p.note ? ' · ' + esc(p.note) : ''} <span class="hint">desde ${new Date(p.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}</span> <button class="light" data-resume="${p.id}" style="min-height:28px;padding:0 10px;font-size:13px">Reanudar</button></div>`).join('') : '<div class="hint">No hay ninguna pausa activa.</div>';
-  it.filter(p => p.scope === 'area').forEach(p => pzLayers.push((Array.isArray(p.poly) ? L.polygon(p.poly, { color: '#b3261e', dashArray: '4 6', weight: 2, fillOpacity: .08 }) : L.circle([p.lat, p.lng], { radius: p.radius, color: '#b3261e', dashArray: '4 6', weight: 2, fillOpacity: .08 })).addTo(map).bindTooltip('🛑 Pausa')));
-  $('#plist').querySelectorAll('[data-resume]').forEach(b => b.onclick = async () => { if (!confirm('¿Reanudar los envíos aquí?')) return; await sb.rpc('zone_resume', { p_id: +b.dataset.resume }); pauses(); });
+  $('#plist').innerHTML = it.length ? it.map(p => `<div style="padding:8px 10px;border-radius:10px;background:#fdecea;margin-bottom:6px;font-size:14px;display:flex;gap:8px;align-items:center"><span style="flex:1">🛑 <b>${p.scope === 'all' ? 'Toda la app' : p.scope === 'group' ? esc(p.group || 'Servicio') : 'Zona del mapa (' + fmtM(p.radius) + ')'}</b>${p.note ? ' · ' + esc(p.note) : ''} <span class="hint">desde ${when(p)}</span></span><button class="light sm" data-act="presume" data-id="${p.id}">▶ Reanudar</button></div>`).join('') : '<div class="hint">No hay ninguna pausa activa.</div>';
+  $('#dkP').style.color = it.length ? '#b3261e' : '';
+  if (!$('#lyP').checked) return;
+  it.filter(p => p.scope === 'area').forEach(p => { const o = { color: '#222', dashArray: '5 6', weight: 2.5, fillColor: '#222', fillOpacity: .22 };
+    const l = (Array.isArray(p.poly) ? L.polygon(p.poly, o) : L.circle([p.lat, p.lng], { ...o, radius: p.radius })).addTo(map);
+    l.on('click', e => { L.DomEvent.stopPropagation(e); if (placing()) return mapClick(e);
+      L.popup({ maxWidth: 260 }).setLatLng(e.latlng).setContent(`<div class="pp"><b>🛑 Envíos pausados aquí</b><small>${p.note ? esc(p.note) + ' · ' : ''}desde ${when(p)}</small><div class="row"><button data-act="presume" data-id="${p.id}">▶ Reanudar</button></div></div>`).openOn(map); });
+    pzLayers.push(l); });
 }
 
 /* ---------- acceso: administradores y miembros de grupos ---------- */
 async function start(session) {
-  $('#login').hidden = !!session; $('#tool').hidden = true; $('#noadm').hidden = true; $('#who').textContent = session?.user?.email || '';
+  $('#login').hidden = !!session; $('#tool').hidden = true; $('#noadm').hidden = true; $('#out').hidden = !session; $('#who').textContent = session?.user?.email || '';
   if (!session) return;
   // pueden entrar los administradores de Scan2Com y los miembros de un grupo (Policía de…, Ayuntamiento de…)
   const { data: role } = await sb.rpc('my_zone_role');
   S.role = role || { admin: false, groups: [] };
   if (!S.role.admin && !S.role.groups.length) { $('#noadm').hidden = false; return; }
-  $('#tool').hidden = false; setTimeout(() => map.invalidateSize(), 50); draw(); hist(); groups();
+  $('#tool').hidden = false; map.invalidateSize(); draw(); hist();
+  if (!S.role.admin) panel('send');   // quien solo envía avisos entra directo a enviar
+  await groups();
 }
 $('#out').onclick = $('#out2').onclick = () => sb.auth.signOut();
 $('#go').onclick = async () => {
   $('#lerr').textContent = ''; const { error } = await sb.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value });
   if (error) $('#lerr').textContent = 'Email o contraseña incorrectos.';
 };
-sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') start(s); });
-start((await sb.auth.getSession()).data.session);
+// Solo se vuelve a montar la pantalla cuando cambia la cuenta. Supabase repite «SIGNED_IN» cada vez que se vuelve a la pestaña
+// (al cambiar de app, al aceptar un permiso…): antes eso recargaba todo y quitaba el foco del campo en el que se estaba escribiendo.
+let uid;
+const boot = s => { const id = s?.user?.id || null; if (id === uid) return; uid = id; setTimeout(() => start(s), 0); };
+sb.auth.onAuthStateChange((ev, s) => boot(s));
+boot((await sb.auth.getSession()).data.session);
 </script>
 </body>
 </html>

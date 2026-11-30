@@ -185,8 +185,8 @@ footer a{color:#fff;text-decoration:none}
   <p class="sub">Luces encendidas, mal aparcado, un golpe… Te avisan en segundos, sin tu número. Gratis: la pegatina la imprimes en casa.<br><b style="color:var(--ink)">Quien escanea no necesita ninguna app: basta con la cámara del móvil.</b></p>
   <div class="carrow">
     <figure class="cf big"><img class="tint" src="/img/coche.png?v=2" alt="Coche con las pegatinas Scan 2 Alert en el parabrisas y la ventanilla"><figcaption>Pégala por dentro del cristal, en espejo.<br>Elige un rojo intenso o un color más discreto: <span class="sw"><button type="button" class="swb on" data-c="#fe0000" title="Rojo" aria-label="Rojo" style="background:#fe0000"></button><button type="button" class="swb" data-c="#ff3300" title="Naranja" aria-label="Naranja" style="background:#ff3300"></button><button type="button" class="swb" data-c="#f6df00" title="Amarillo" aria-label="Amarillo" style="background:#f6df00"></button><button type="button" class="swb" data-c="#2e9e3a" title="Verde" aria-label="Verde" style="background:#2e9e3a"></button><button type="button" class="swb" data-c="#f0599b" title="Rosa" aria-label="Rosa" style="background:#f0599b"></button><button type="button" class="swb" data-c="#004c98" title="Azul" aria-label="Azul" style="background:#004c98"></button><button type="button" class="swb" data-c="#009cd7" title="Azul claro" aria-label="Azul claro" style="background:#009cd7"></button><button type="button" class="swb" data-c="#b4b9bc" title="Gris claro" aria-label="Gris claro" style="background:#b4b9bc"></button><button type="button" class="swb" data-c="#4a4f53" title="Gris oscuro" aria-label="Gris oscuro" style="background:#4a4f53"></button><button type="button" class="swb" data-c="#f7f7f7" title="Blanco" aria-label="Blanco" style="background:#f7f7f7"></button></span></figcaption></figure>
-    <figure class="cf"><img class="tint" src="/img/pegatina-qr-redondeado.png" data-s2="/img/pegatina-qr-redondeado-s2.png?v=2,129,442,140,285,441,108" alt="Pegatina vertical"><figcaption>Parabrisas y luna trasera</figcaption></figure>
-    <figure class="cf"><img class="tint" src="/img/pegatina-horizontal.png?v=2" data-s2="/img/pegatina-horizontal-s2.png?v=2,128,51,111,253,51,84" alt="Pegatina horizontal" style="width:100%"><figcaption>Ventanillas laterales</figcaption></figure>
+    <figure class="cf"><img class="tint" src="/img/pegatina-qr-redondeado.png" data-s2="/img/pegatina-qr-redondeado-s2.png?v=5,129,393,442,417" alt="Pegatina vertical"><figcaption>Parabrisas y luna trasera</figcaption></figure>
+    <figure class="cf"><img class="tint" src="/img/pegatina-horizontal.png?v=2" data-s2="/img/pegatina-horizontal-s2.png?v=5,128,342,51,29.5" alt="Pegatina horizontal" style="width:100%"><figcaption>Ventanillas laterales</figcaption></figure>
     <figure class="cf"><div class="phw"><img class="bm tl" src="/img/boomerang-rojo.png" alt=""><img class="bm tr" src="/img/boomerang-rojo.png" alt=""><img class="bm bl" src="/img/boomerang-rojo.png" alt=""><img class="bm br" src="/img/boomerang-rojo.png" alt=""><div class="ph" aria-label="Móvil sonando con la alerta a pantalla completa"><div class="scr"><small class="mm">Mi coche molesta</small><span class="sir"><img class="bn" src="/img/sirena-bn.webp" alt=""><img class="rj" src="/img/sirena.webp" alt=""></span><b>¡ALERTA!</b><em>Te avisan de tu coche</em></div></div></div><figcaption>Sirena en tu móvil</figcaption></figure>
   </div>
   <div class="tiles"><div><i><svg viewBox="0 0 24 24" width="40" height="40" style="display:block;margin:0 auto"><rect width="24" height="24" rx="7" fill="#1f86e0"/><path d="M8 8l8 8-4 3V5l4 3-8 8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Se activa sola</b><small>al desconectarse del Bluetooth del coche</small></div><div><i>🚗</i><b>Se apaga</b><small>al conducir</small></div><div><i>🏠</i><b>No suena</b><small>en lugares seguros</small></div><div><i>🚨</i><b>Sirena</b><small>a pantalla completa</small></div><div><i>💬</i><b>Chat</b><small>sin dar tu número</small></div><div><i>✅</i><b>Sabes</b><small>si lo han leído</small></div></div>
@@ -445,8 +445,7 @@ setInterval(() => document.querySelectorAll('.ph').forEach(ph => { const off = p
 (() => {
   const imgs = [...document.querySelectorAll('img.tint')], orig = new Map(), cache = {};
   const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
-  const s2Font = () => s2Font.p ||= Promise.all([new FontFace('S2CScan', 'url(/app/fonts/liberation-sans-scan2.woff2)').load().then(f => document.fonts.add(f)).catch(() => {}),
-    new FontFace('S2CAlert', 'url(/app/fonts/comic-neue-latin-700-italic.woff2)', { style: 'italic', weight: '700' }).load().then(f => document.fonts.add(f)).catch(() => {})]);
+  const s2Font = () => s2Font.p ||= new FontFace('S2CScan', 'url(/app/fonts/s2c-rounded-regular.woff2)').load().then(f => document.fonts.add(f)).catch(() => {});
   async function tint(hex) {
     if (cache[hex]) return cache[hex];
     const T = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), out = [];
@@ -459,13 +458,11 @@ setInterval(() => document.querySelectorAll('.ph').forEach(ph => { const off = p
       for (let k = 0; k < p.length; k += 4) { const m = Math.max(p[k + 1], p[k + 2]), red = p[k] - m; if (red > 25) { const f = red / 254; p[k] = T[0] * f + m; p[k + 1] = T[1] * f + m; p[k + 2] = T[2] * f + m; } }
       x.putImageData(d, 0, 0);
       if (s2) {   // «Scan 2» como texto: blanco en los colores oscuros, negro en los claros (como en la app y en el PDF)
-        await s2Font(); const [, X, B, Wd, AX, AB, AW] = s2.map(Number); x.fillStyle = T[0] * .3 + T[1] * .59 + T[2] * .11 > 170 ? '#000' : '#fff';
-        // «Scan 2» y «Alert» del mismo color, como en la app y en el PDF
-        for (const [t, f, X0, B0, W0] of [['Scan 2', 'S2CScan, Arial, sans-serif', X, B, Wd], ['Alert', 'italic 700 FONT S2CAlert, cursive', AX, AB, AW]]) {
-          const font = sz => f.includes('FONT') ? f.replace('FONT', sz + 'px') : `${sz}px ${f}`;
-          x.font = font(100); const m = x.measureText(t), k = W0 / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
-          x.font = font(100 * k); x.fillText(t, X0 + m.actualBoundingBoxLeft * k, B0 - m.actualBoundingBoxDescent * k);
-        }
+        await s2Font(); const [, X0, X1, B0, MID] = s2.map(Number); x.fillStyle = T[0] * .3 + T[1] * .59 + T[2] * .11 > 170 ? '#000' : '#fff';
+        // «Scan 2 Alert» en una línea que llena el recuadro (de donde empieza «Scan 2» al final de la raya), como en la app y en el PDF
+        x.font = '100px S2CScan, Arial, sans-serif'; const m = x.measureText('Scan 2 Alert'), k = (X1 - X0) / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
+        x.font = 100 * k + 'px S2CScan, Arial, sans-serif'; const B = MID ? MID + x.measureText('H').actualBoundingBoxAscent / 2 : B0;   // vertical: a media altura entre el cuadro del QR y la raya
+        x.fillText('Scan 2 Alert', X0 + m.actualBoundingBoxLeft * k, B);
       }
       out.push(c.toDataURL());
     }

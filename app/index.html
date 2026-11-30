@@ -211,7 +211,8 @@ html.dark .lzl span{animation-name:lzw,lzhd}html.dark .lz.done .lzl span{animati
 .lz.done .lzl span{animation:none;clip-path:none}.lz.done .lzl i{animation:none;opacity:0}
 .lzp{opacity:0;animation:lzp .6s ease-out 3.9s forwards}.lzp.done{animation:none;opacity:1}@keyframes lzp{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.lzl span,html.dark .lzl span{animation:none;clip-path:none}.lzl i{animation:none;opacity:0}.lzp{animation:none;opacity:1}}
-.feat5 .fi .mcp svg{width:15px;height:15px}.feat5 i{line-height:1.15;display:inline-block;white-space:nowrap;margin:0 -12px}
+.feat5 .fi .mcp svg{width:15px;height:15px}.feat5 i{line-height:1.15;display:block;white-space:nowrap;margin:0 -12px}   /* bloque: la primera línea de todos los medios queda enrasada */
+.feat5 .fi .fi2{display:flex;align-items:center;gap:1px}.feat5 .fi .fi2 svg{width:30px;height:30px}   /* chat y llamada del mismo tamaño */
 .wsl{width:100%;max-width:340px;margin:4px auto 0}
 .wsc{display:grid;background:#f2f8f2;border:1px solid #cfe6cf;border-radius:14px;padding:12px 14px;font-size:14px;color:#333;line-height:1.45;touch-action:pan-y}
 .wss{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .25s}.wss.on{visibility:visible;opacity:1}
@@ -2048,14 +2049,38 @@ function wsFly(d) {
   const ms = 1500, ease = 'cubic-bezier(.45,.05,.35,1)', col = k => k < .15 ? '#9aa0a6' : k < .7 ? '#1f86e0' : '#2fc23a';
   el.animate(Array.from({ length: N + 1 }, (_, k) => { const q = sp.getPointAtLength(len * k / N), u = k / N; return { transform: `translate(${(q.x - 13).toFixed(1)}px,${(q.y - 13).toFixed(1)}px) scale(${u > .9 ? 1 - (u - .9) * 4 : 1})`, color: col(u), opacity: u > .94 ? 1 - (u - .94) / .06 : 1 }; }), { duration: ms, easing: ease, fill: 'forwards' });
   el.firstChild.animate([{ rotate: '0deg' }, { rotate: (d > 0 ? -1440 : 1440) + 'deg' }], { duration: ms, easing: ease, fill: 'forwards' });
+  wsTrail(box, el, d > 0 ? 135 : -45, ms + 600);
   setTimeout(() => { el.remove(); showTick(); }, ms);
+}
+// estela de aire del boomerang que vuela (como en los chats): cada punta deja un trazo que se desvanece
+let WS_TIPS = null;
+function wsTips() {   // las dos puntas del boomerang de las flechas (los dos puntos más alejados de su contorno), en unidades de su dibujo
+  if (WS_TIPS) return WS_TIPS; const sp = document.createElementNS('http://www.w3.org/2000/svg', 'path'); sp.setAttribute('d', BMP2); const n = 160, L = sp.getTotalLength(), P = [];
+  for (let k = 0; k < n; k++) { const q = sp.getPointAtLength(L * k / n); P.push([q.x - 27, q.y - 27]); }
+  let best = [P[0], P[1]], bd = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const dd = (P[i][0] - P[j][0]) ** 2 + (P[i][1] - P[j][1]) ** 2; if (dd > bd) { bd = dd; best = [P[i], P[j]]; } }
+  return WS_TIPS = best;
+}
+function wsTrail(box, el, deg0, until) {
+  if (!bmFx()) return; const M = 40, cv = document.createElement('canvas'), B = box.getBoundingClientRect(), dpr = devicePixelRatio || 1, W = B.width + 2 * M, H = B.height + 2 * M;
+  cv.style.cssText = `position:absolute;left:${-M}px;top:${-M}px;width:${W}px;height:${H}px;pointer-events:none;z-index:5`; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); box.appendChild(cv);
+  const g = cv.getContext('2d'), tips = wsTips(), tr = [[], []], LIFE = 520, t0 = performance.now(), sv = el.firstChild;
+  const tick = now => {
+    if (el.isConnected) { const r = el.getBoundingClientRect(), bb = box.getBoundingClientRect(), cx = r.left + r.width / 2 - bb.left + M, cy = r.top + r.height / 2 - bb.top + M;
+      const k = el.offsetWidth / 128 * (parseFloat(getComputedStyle(el).scale) || 1), a = (deg0 + (parseFloat(getComputedStyle(sv).rotate) || 0)) * Math.PI / 180, col = getComputedStyle(el).color;
+      tips.forEach(([tx, ty], i) => tr[i].push({ x: cx + (tx * Math.cos(a) - ty * Math.sin(a)) * k, y: cy + (tx * Math.sin(a) + ty * Math.cos(a)) * k, t: now, c: col })); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = 'round';
+    tr.forEach(pts => { while (pts.length && now - pts[0].t > LIFE) pts.shift();
+      for (let j = 1; j < pts.length; j++) { const p = pts[j - 1], q = pts[j], f = 1 - (now - q.t) / LIFE; if (f <= 0) continue; g.strokeStyle = q.c; g.globalAlpha = .55 * f ** 1.6; g.lineWidth = .3 + 1.5 * f; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); } });
+    if (now - t0 < until && cv.isConnected) requestAnimationFrame(tick); else cv.remove();
+  };
+  requestAnimationFrame(tick);
 }
 function renderAuth() {
   if (S.screen === 'welcome') {
     const wi = S.wsl || 0;
     app.innerHTML = `<div class="welcome"><div style="margin-top:20px">${LOGO(190)}</div>
-      <div class="feat feat5">${[['Alert', '#e8352b', IC.alert(26)], ['Chat y<br>llamadas', '#2fc23a', IC.chat(26) + '<em class="mcp">' + IC.phone(12) + '</em>'], ['Info', '#e8b923', IC.info(26)], ['Mail', '#1f86e0', IC.mail(26)], ['Enlaces web<br>dinámicos', '#e0249a', IC.globe(26)]].map(([l, c, i]) => `<span><div class="fi" style="color:${c}">${i}</div><i style="color:${c}">${l}</i></span>`).join('')}</div>
-      <div class="lz${S.lzDone ? ' done' : ''}" id="lz" aria-label="Nueva tecnología, nuevas propiedades, nuevos usos. Gratis.">${['Nueva tecnología', 'Nuevas propiedades', 'Nuevos usos', 'Gratis'].map((t, i) => `<div class="lzl${i === 3 ? ' lzg' : ''}" style="--i:${i}"><span>${t}</span><i></i></div>`).join('')}</div>
+      <div class="feat feat5">${[['Alert', '#e8352b', IC.alert(26)], ['Chat y<br>llamadas', '#2fc23a', '<span class="fi2">' + IC.chat(26) + IC.phone(26) + '</span>'], ['Info', '#e8b923', IC.info(26)], ['Mail', '#1f86e0', IC.mail(26)], ['Enlaces web<br>dinámicos', '#e0249a', IC.globe(26)]].map(([l, c, i]) => `<span><div class="fi" style="color:${c}">${i}</div><i style="color:${c}">${l}</i></span>`).join('')}</div>
+      <div class="lz${S.lzDone ? ' done' : ''}" id="lz" aria-label="Nueva tecnología, nuevas propiedades, nuevos usos. GRATIS.">${['Nueva tecnología', 'Nuevas propiedades', 'Nuevos usos', 'GRATIS'].map((t, i) => `<div class="lzl${i === 3 ? ' lzg' : ''}" style="--i:${i}"><span>${t}</span><i></i></div>`).join('')}</div>
       <div class="wsl lzp${S.lzDone ? ' done' : ''}" id="wsl">
         <div class="wsc" id="wsc">${WSL.map(([e, t, d, how], k) => `<div class="wss${k === wi ? ' on' : ''}"><b>${e} ${t}</b><div>${d}</div>${how ? '<a href="#" id="gHow">Conoce cómo ›</a>' : ''}</div>`).join('')}<span class="wstk" id="wstk">${IC.check(18)}</span></div>
         <div class="wsn"><button class="wsa" id="wsP" aria-label="Anterior">${BMA(-45, 28)}</button><div class="wsd" id="wsd">${WSL.map((x, k) => `<i${k === wi ? ' class="on"' : ''}></i>`).join('')}</div><button class="wsa" id="wsN" aria-label="Siguiente">${BMA(135, 28)}</button></div>
@@ -2581,7 +2606,7 @@ async function renderEdit() {
     </details><details class="blk" ${isNew ? 'open' : ''}><summary>DISEÑO DEL QR</summary>
     ${locked ? '<div class="hint" style="margin:2px 0 8px">Este código viene de una pegatina impresa.</div>' : ''}<div class="dsg">${designsFor(c).map(([k, t]) => `<button type="button" data-dsg="${k}" class="${designOf(c) === k ? 'on' : ''}">${FRAME()}<canvas></canvas>${t}</button>`).join('')}</div>
     <div id="ccol" style="display:${isCar(c) ? 'flex' : 'none'};flex-wrap:wrap;gap:8px;margin:6px 0 4px;align-items:center"><span style="font-size:13px;color:#666;width:100%">Color de la pegatina</span>${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-ccol="${k}" title="${t}" aria-label="${t}" style="width:34px;height:34px;border-radius:50%;background:${h};border:0;box-shadow:0 0 0 1px rgba(128,128,128,.5);cursor:pointer"${carColor(c)[0] === k ? ' class="swon"' : ''}></button>`).join('')}
-      <label style="width:100%;margin-top:6px">Texto de la pegatina <span style="font-weight:400;color:#888">(donde pone «Alert»)</span></label><input id="ctxt" value="${esc(carText(c))}" maxlength="30" placeholder="Alert" style="width:100%"><div class="hint" id="ctxh" style="width:100%;margin:2px 0 0">Vertical: unas 8 letras (la letra se hace más pequeña). Horizontal: la pegatina se alarga hacia la derecha.</div></div>
+      <label style="width:100%;margin-top:6px">Texto de la pegatina <span style="font-weight:400;color:#888">${c.vip ? '(<b class="vipt">VIP</b> la línea entera, también «Scan 2»)' : '(donde pone «Alert»)'}</span></label><input id="ctxt" value="${esc(c.vip ? carLine(c) : carText(c))}" maxlength="${c.vip ? 40 : 30}" placeholder="${c.vip ? 'Scan 2 Alert' : 'Alert'}" style="width:100%"><div class="hint" id="ctxh" style="width:100%;margin:2px 0 0">Vertical: si es largo, la letra se hace más pequeña. Horizontal: la pegatina se alarga o se acorta con el texto.</div></div>
     </details><details class="blk" open><summary><span class="req">MEDIOS DE COMUNICACIÓN</span></summary><div class="hint">Elige al menos uno.</div>
     <label class="chk"><input type="checkbox" id="c0" ${c.ch_info ? 'checked' : ''}> <span style="color:#e8b923">${IC.info(20)}</span> Info <span style="color:#999;font-size:13px">· un texto para quien escanee</span></label>
     <div id="ibox" class="sub" style="display:${c.ch_info ? 'block' : 'none'};margin-left:30px"><div class="hint" style="font-weight:600;color:#555;margin-top:2px">Lo que ve quien escanea</div>
@@ -2648,20 +2673,22 @@ async function renderEdit() {
     $('#ul').onclick = $('#ulno').onclick = () => { $('#overlay').innerHTML = ''; };
     $('#ulok').onclick = () => { $('#overlay').innerHTML = ''; unlocked = true; go(); };
   };
-  let selTxt = carText(c);
-  const carPrev = () => ['car', 'carh'].forEach(k => { const b = app.querySelector(`[data-dsg="${k}"]`); if (b) drawDesign(b.querySelector('canvas'), { style: { design: k, car_color: selCol, car_text: selTxt } }, `${SITE}/s/${c.id || 'EJEMPLO1'}`); });
+  // VIP: se escribe la línea entera (selTxt = línea); los demás, solo lo que va tras «Scan 2» (selTxt = palabra)
+  const DEF = c.vip ? 'Scan 2 Alert' : 'Alert', txtStyle = () => c.vip ? { car_line: selTxt } : { car_text: selTxt }, lineOf = t => c.vip ? t : 'Scan 2 ' + t;
+  let selTxt = c.vip ? carLine(c) : carText(c);
+  const carPrev = () => ['car', 'carh'].forEach(k => { const b = app.querySelector(`[data-dsg="${k}"]`); if (b) drawDesign(b.querySelector('canvas'), { vip: c.vip, style: { design: k, car_color: selCol, ...txtStyle() } }, `${SITE}/s/${c.id || 'EJEMPLO1'}`); });
   // texto de la pegatina: solo deja escribir lo que cabe en la pegatina elegida
   if ($('#ctxt')) { let last = $('#ctxt').value, t = 0;
     $('#ctxt').addEventListener('input', async e => {
-      const el = e.target, v = el.value.replace(/\s+/g, ' '); const f = await carTextFits(v.trim() || 'Alert'), ok = selDsg === 'carh' ? f.h : f.v;
+      const el = e.target, v = el.value.replace(/\s+/g, ' '); const f = await carTextFits(lineOf(v.trim() || DEF)), ok = selDsg === 'carh' ? f.h : f.v;
       if (!ok) { el.value = last; $('#ctxh').innerHTML = `<b style="color:#e8352b">No cabe más en la pegatina ${selDsg === 'carh' ? 'horizontal' : 'vertical'}.</b>`; return; }
-      last = el.value; selTxt = v.trim() || 'Alert'; $('#ctxh').textContent = f.h && !f.v ? 'Este texto solo cabe en la pegatina horizontal.' : 'Vertical: unas 8 letras (la letra se hace más pequeña). Horizontal: la pegatina se alarga hacia la derecha.';
+      last = el.value; selTxt = v.trim() || DEF; $('#ctxh').textContent = f.h && !f.v ? 'Este texto solo cabe en la pegatina horizontal.' : 'Vertical: si es largo, la letra se hace más pequeña. Horizontal: la pegatina se alarga o se acorta con el texto.';
       clearTimeout(t); t = setTimeout(carPrev, 150);
     }); }
   app.querySelectorAll('[data-dsg]').forEach(b => {
-    drawDesign(b.querySelector('canvas'), { style: { ...(c.style || {}), design: b.dataset.dsg, car_color: selCol, car_text: selTxt } }, `${SITE}/s/${c.id || 'EJEMPLO1'}`);
+    drawDesign(b.querySelector('canvas'), { vip: c.vip, style: { ...(c.style || {}), design: b.dataset.dsg, car_color: selCol, ...txtStyle() } }, `${SITE}/s/${c.id || 'EJEMPLO1'}`);
     b.onclick = () => { if (b.dataset.dsg === selDsg) return; askUnlock(() => { selDsg = b.dataset.dsg; app.querySelectorAll('[data-dsg]').forEach(x => x.classList.toggle('on', x === b)); $('#ccol').style.display = isCarD(selDsg) ? 'flex' : 'none'; updBt();
-      if (selDsg === 'car' && $('#ctxt')) carTextFits(selTxt).then(f => { if (!f.v) { selTxt = 'Alert'; $('#ctxt').value = 'Alert'; $('#ctxh').innerHTML = '<b style="color:#e8352b">Tu texto no cabía en la pegatina vertical: he vuelto a poner «Alert».</b>'; carPrev(); } }); }); };
+      if (selDsg === 'car' && $('#ctxt')) carTextFits(lineOf(selTxt)).then(f => { if (!f.v) { selTxt = DEF; $('#ctxt').value = DEF; $('#ctxh').innerHTML = `<b style="color:#e8352b">Tu texto no cabía en la pegatina vertical: he vuelto a poner «${DEF}».</b>`; carPrev(); } }); }); };
   });
   app.querySelectorAll('[data-cpaint]').forEach(b => b.onclick = () => { selPaint = b.dataset.cpaint; app.querySelectorAll('[data-cpaint]').forEach(x => x.classList.toggle('swon', x === b)); });
   app.querySelectorAll('[data-ccol]').forEach(b => b.onclick = () => askUnlock(() => { selCol = b.dataset.ccol; app.querySelectorAll('[data-ccol]').forEach(x => x.classList.toggle('swon', x === b)); carPrev(); }));
@@ -2712,7 +2739,7 @@ async function renderEdit() {
     if ($('#c4').checked && $('#cmT').checked && !$('#f4').value.trim()) { $('#f4').classList.add('bad'); miss.push('el teléfono (has activado Llamada)'); }
     if (miss.length) app.querySelectorAll('details.blk').forEach(d => { if (d.querySelector('.bad')) d.open = true; });
     if (miss.length) { const e = app.querySelector('.err') || Object.assign(document.createElement('div'), { className: 'err' }); e.textContent = 'Falta ' + miss.join(', ') + '.'; $('#sv').before(e); (app.querySelector('.bad') || $('#sv')).scrollIntoView({ block: 'center' }); return; }
-    const style = { ...(c.style || {}), design: selDsg, car: !!$('#cc')?.checked && !!$('#c2')?.checked, car_paint: selPaint, car_color: selCol, car_text: selTxt === 'Alert' ? undefined : selTxt, hide_trace: !!$('#ht')?.checked }; if (c.style?.car || c.style?.car_code) style.car_code = true;
+    const style = { ...(c.style || {}), design: selDsg, car: !!$('#cc')?.checked && !!$('#c2')?.checked, car_paint: selPaint, car_color: selCol, car_text: c.vip ? c.style?.car_text : selTxt === 'Alert' ? undefined : selTxt, car_line: c.vip ? (selTxt === 'Scan 2 Alert' ? undefined : selTxt) : c.style?.car_line, hide_trace: !!$('#ht')?.checked }; if (c.style?.car || c.style?.car_code) style.car_code = true;
     if (locked && unlocked) style.print_override = true;  // confirmado: el diseño de la pegatina impresa se puede cambiar
     const row = { type: selType, style, name, private_info: $('#f5').value.trim() || null, public_name: pub || null, public_desc: $('#f3').value.trim() || null,
       ch_info: $('#c0').checked, ch_mail: $('#c1').checked, ch_alert: $('#c2').checked, auto_alert: $('#c5').checked, ch_chat: $('#c3').checked, group_chat: $('#c6').checked, ch_call: $('#c3').checked && $('#c4').checked, call_app: !$('#cmT').checked, ch_redirect: $('#c7').checked, redirect_url: urlOk ? url : null, phone: $('#f4').value.trim() || null };
@@ -2766,37 +2793,31 @@ async function prettyQR(text, side) {
     rr(X, Y, 7 * p, 1.4 * p); x.globalCompositeOperation = 'destination-out'; rr(X + p, Y + p, 5 * p, 0.9 * p); x.globalCompositeOperation = 'source-over'; rr(X + 2 * p, Y + 2 * p, 3 * p, 0.8 * p); });
   return cv;
 }
-// texto de la pegatina (donde pone «Alert»): editable, en la letra Comic Neue (libre, parecida a la original)
+// texto de la pegatina (donde pone «Alert»): editable. Se escribe con la letra de las pegatinas, S2C Rounded Regular
 const carText = c => { const t = c?.style?.car_text; return typeof t === 'string' && t.trim() ? t.trim() : 'Alert'; };
-const carFont = () => carFont.p ||= (async () => { try { const f = await new FontFace('S2CAlert', 'url(/app/fonts/comic-neue-latin-700-italic.woff2)', { style: 'italic', weight: '700' }).load(); document.fonts.add(f); } catch (e) {}
-  try { const g = await new FontFace('S2CScan', 'url(/app/fonts/liberation-sans-scan2.woff2)').load(); document.fonts.add(g); } catch (e) {} })();
-// sitio del texto en cada base: [x izquierda, línea base, ancho de «Alert» original, ancho máximo]
-const CAR_TXT = { v: [763, 1183, 290, 332], h: [1209, 240, 400, 466] };
-// «Scan 2» (blanco en la plantilla): [x0, x1, y0, y1]
-// «Scan 2» se escribe como texto (30-11-2026): [x izquierda, línea base, ancho] en las imágenes sin ese texto; blanco en los colores oscuros y negro en los claros
-const CAR_SCAN2 = { v: [347, 1183, 373], h: [608, 235, 532] };
-function drawScan2(ctx, [x, base, w], col) {
-  ctx.save(); ctx.font = '100px S2CScan, Arial, Helvetica, sans-serif'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-  const m = ctx.measureText('Scan 2'), iw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, k = w / iw;
-  ctx.font = `${100 * k}px S2CScan, Arial, Helvetica, sans-serif`; ctx.fillStyle = col;
-  ctx.fillText('Scan 2', x + m.actualBoundingBoxLeft * k, base - m.actualBoundingBoxDescent * k); ctx.restore();
+// la línea entera: «Scan 2» + el texto; en los códigos VIP la escribe el dueño entera (puede no llevar «Scan 2»). Luis 30-11-2026
+const carLine = c => c?.vip && typeof c.style?.car_line === 'string' && c.style.car_line.trim() ? c.style.car_line.trim() : 'Scan 2 ' + carText(c);
+const carFont = () => carFont.p ||= (async () => { try { const g = await new FontFace('S2CScan', 'url(/app/fonts/s2c-rounded-regular.woff2)').load(); document.fonts.add(g); } catch (e) {} })();
+// recuadro del texto en cada base: [x izquierda, x derecha (fin de la raya), línea base, centro vertical (opcional)]
+// vertical: el texto va a media altura entre la raya baja del cuadro del QR y la raya de la diana; horizontal: entre el borde de arriba y la raya (Luis 30-11-2026)
+// horizontal: la raya llega hasta dejar con el cuadro del QR la misma distancia que hay del cuadro al borde derecho
+const S2_BOX = { v: [347, 1053, 1183, 1117], h: [608, 1639, 235, 132] };   // horizontal: a media altura entre el borde de arriba y la raya
+// horizontal: se alarga hacia la derecha (hasta HZ_EXT px) o se acorta (hasta HZ_MIN, sin tocar el móvil) cortando la columna HZ_S
+const HZ_EXT = 1400, HZ_MIN = -39, HZ_S = 1566;
+const lineInk = (ctx, t, sz) => { ctx.font = `${sz}px S2CScan, Arial, sans-serif`; const m = ctx.measureText(t); return [m.actualBoundingBoxLeft, m.actualBoundingBoxRight]; };
+// tamaño: el que hace que «Scan 2 Alert» llene justo el recuadro. Más largo: la horizontal se alarga y, si no, la letra encoge (mín. la mitad);
+// más corto: la horizontal se acorta y lo que sobre se reparte a los dos lados (centrado)
+function lineFit(ctx, t, [x0, x1], extMax = 0, extMin = 0) {
+  const bw = x1 - x0, [a, b] = lineInk(ctx, 'Scan 2 Alert', 100), cap = 100 * bw / (a + b), [l, r] = lineInk(ctx, t, cap), w = l + r;
+  let ext = Math.round(w - bw), sz = cap; if (ext > extMax) { sz = cap * (bw + extMax) / w; ext = extMax; } else if (ext < extMin) ext = extMin;
+  const [ll, rr] = lineInk(ctx, t, sz); return { sz, ext, x: x0 + (bw + ext - ll - rr) / 2 + ll, ok: sz >= cap * 0.5 };
 }
+function drawLine(ctx, t, box, f, col) { ctx.save(); ctx.font = `${f.sz}px S2CScan, Arial, sans-serif`; ctx.fillStyle = col; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  const y = box[3] ? box[3] + ctx.measureText('H').actualBoundingBoxAscent / 2 : box[2]; ctx.fillText(t, f.x, y); ctx.restore(); }   // centrado: la altura de las mayúsculas, a media altura
 // en las pegatinas claras (amarillo, gris claro) todo el texto va en negro para que se lea
 const carLight = c => ['amarillo', 'gris', 'blanco'].includes(carColor(c)[0]);
-// tamaño de letra para que el texto quepa; null si no cabe ni encogiéndolo (mín. la mitad)
-function carTextSize(ctx, text, ref, maxw, force) {
-  ctx.font = 'italic 700 100px S2CAlert'; const s0 = 100 * ref / ctx.measureText('Alert').width, w = ctx.measureText(text).width * s0 / 100;
-  const sz = w <= maxw ? s0 : s0 * maxw / w; return force || sz >= s0 * 0.5 ? sz : null;
-}
-// force: en el PDF (que trae las dos pegatinas) el texto se encoge lo necesario para caber también en la vertical
-function drawCarText(ctx, text, [x, y, ref, maxw], force, col = '#fff') {
-  const sz = carTextSize(ctx, text, ref, maxw, force); if (!sz) return; ctx.font = `italic 700 ${sz}px S2CAlert`; ctx.fillStyle = col; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillText(text, x, y);
-}
-// ¿cabe este texto en la pegatina vertical y en la horizontal?
-// la pegatina horizontal se alarga hacia la derecha con el texto (hasta HZ_EXT px más) en vez de encoger la letra
-const HZ_EXT = 1400, HZ_CUT = 1690;
-const hzExt = text => { const m = document.createElement('canvas').getContext('2d'); m.font = 'italic 700 100px S2CAlert'; const s0 = 100 * CAR_TXT.h[2] / m.measureText('Alert').width; return Math.min(HZ_EXT, Math.max(0, Math.ceil(m.measureText(text).width * s0 / 100 - CAR_TXT.h[3] + 12))); };
-async function carTextFits(text) { await carFont(); const x = document.createElement('canvas').getContext('2d'); return { v: !!carTextSize(x, text, CAR_TXT.v[2], CAR_TXT.v[3]), h: !!carTextSize(x, text, CAR_TXT.h[2], CAR_TXT.h[3] + HZ_EXT) }; }
+// ¿cabe esta línea en la pegatina vertical y en la horizontal?
+async function carTextFits(line) { await carFont(); const x = document.createElement('canvas').getContext('2d'); return { v: lineFit(x, line, S2_BOX.v).ok, h: lineFit(x, line, S2_BOX.h, HZ_EXT, HZ_MIN).ok }; }
 // sin halo claro en el borde: la plantilla trae el contorno suavizado contra blanco; esos píxeles grises
 // junto a lo transparente pasan a negro con transparencia (sobre fondo oscuro ya no se ve una línea clara)
 function noHalo(ctx, w, h) {
@@ -2809,12 +2830,13 @@ function noHalo(ctx, w, h) {
   ctx.putImageData(d, 0, 0);
 }
 async function drawSticker(canvas, url, hex, c) {
-  const hz = designOf(c) === 'carh', text = carText(c), own = true;   // «Alert» también se escribe: blanco como «Scan 2» (negro solo en amarillo y gris claro)
-  if (own) await carFont();
-  const base = await loadImg(`/app/img2014/pegatina_coche${hz ? '_h' : ''}${own ? '_txt' : ''}.png`);
-  const ext = hz && own ? hzExt(text) : 0, W = base.width, H = base.height;
+  const hz = designOf(c) === 'carh', line = carLine(c);   // «Alert» también se escribe: blanco como «Scan 2» (negro solo en amarillo y gris claro)
+  await carFont();
+  const base = await loadImg(`/app/img2014/pegatina_coche${hz ? '_h' : ''}_txt.png?v=5`);
+  const box = S2_BOX[hz ? 'h' : 'v'], fit = lineFit(document.createElement('canvas').getContext('2d'), line, box, hz ? HZ_EXT : 0, hz ? HZ_MIN : 0), ext = fit.ext, W = base.width, H = base.height;
   canvas.width = W + ext; canvas.height = H; const x = canvas.getContext('2d', { willReadFrequently: true });
-  if (ext) { x.drawImage(base, 0, 0, HZ_CUT, H, 0, 0, HZ_CUT, H); x.drawImage(base, HZ_CUT - 6, 0, 6, H, HZ_CUT, 0, ext, H); x.drawImage(base, HZ_CUT, 0, W - HZ_CUT, H, HZ_CUT + ext, 0, W - HZ_CUT, H); } else x.drawImage(base, 0, 0);
+  if (ext > 0) { x.drawImage(base, 0, 0, HZ_S, H, 0, 0, HZ_S, H); x.drawImage(base, HZ_S, 0, 6, H, HZ_S, 0, ext, H); x.drawImage(base, HZ_S, 0, W - HZ_S, H, HZ_S + ext, 0, W - HZ_S, H); }
+  else if (ext < 0) { x.drawImage(base, 0, 0, HZ_S, H, 0, 0, HZ_S, H); x.drawImage(base, HZ_S - ext, 0, W - HZ_S + ext, H, HZ_S, 0, W - HZ_S + ext, H); } else x.drawImage(base, 0, 0);
   tintRed(x, canvas.width, canvas.height, hex);
   noHalo(x, canvas.width, canvas.height);
   x.imageSmoothingQuality = 'high';
@@ -2824,8 +2846,7 @@ async function drawSticker(canvas, url, hex, c) {
     const k = base.width / 1124, side = 784 * k, qr = await prettyQR(url, Math.round(side * 2));
     x.drawImage(qr, 562.5 * k - side / 2, 568.5 * k - side / 2, side, side);
   }
-  const light = carLight(c); drawScan2(x, CAR_SCAN2[hz ? 'h' : 'v'], light ? '#000' : '#fff');
-  if (own) { const t = CAR_TXT[hz ? 'h' : 'v']; drawCarText(x, text, ext ? [t[0], t[1], t[2], t[3] + ext] : t, false, light ? '#000' : '#fff'); }   // texto propio en blanco como «Scan 2» (negro en las claras)
+  drawLine(x, line, box, fit, carLight(c) ? '#000' : '#fff');   // blanco en los colores oscuros, negro en los claros
 }
 const DESIGNS = [['square', 'Clásico'], ['round', 'Redondeado'], ['car', 'Pegatina vertical'], ['carh', 'Pegatina horizontal']];
 // los códigos de pegatinas impresas (generador de imprenta) traen además su propia pegatina
@@ -3131,12 +3152,11 @@ async function plainSheetBin(c, url) {
 }
 async function carSheetBin(c, url, mirror) {
   if (!isCar(c)) return plainSheetBin(c, url);
-    const text = carText(c), own = true; await carFont();
-    const [base, spec] = await Promise.all([loadImg(`/app/img2014/plantilla_coche${own ? '_txt' : ''}.png`), fetch('/app/img2014/plantilla_coche.json').then(r => r.json())]);
+    const line = carLine(c); await carFont();
+    const [base, spec] = await Promise.all([loadImg('/app/img2014/plantilla_coche_txt.png?v=5'), fetch('/app/img2014/plantilla_coche.json?v=6').then(r => r.json())]);
     const cv = document.createElement('canvas'); cv.width = base.width; cv.height = base.height;
     const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(base, 0, 0); tintRed(x, cv.width, cv.height, carColor(c)[1]); x.imageSmoothingQuality = 'high';
-    const light = carLight(c); (spec.s2 || []).forEach(b => drawScan2(x, b, light ? '#000' : '#fff'));
-    if (own) (spec.texts || []).forEach(t => drawCarText(x, text, t, true, light ? '#000' : '#fff'));   // el texto propio va en las 4 pegatinas
+    const col = carLight(c) ? '#000' : '#fff'; (spec.lines || []).forEach(b => drawLine(x, line, b, lineFit(x, line, b), col));   // la misma línea en las 4 pegatinas (aquí no se alargan: la letra encoge si hace falta)
     const big = Math.max(...spec.panels.map(p => p[2])), q = await prettyQR(url, Math.round(big * 2));
     for (const [px, py, pw, ph] of spec.panels) {
       if (pw === big) {   // centro: código de vinculación entre los 4 boomerangs del logo original (azul, verde, rojo y amarillo)

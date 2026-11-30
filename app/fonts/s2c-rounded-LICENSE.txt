@@ -1,4 +1,4 @@
-Liberation Sans (subconjunto con las letras de «Scan 2»), de Red Hat / Liberation Fonts. Licencia SIL Open Font License 1.1. Texto completo de la licencia:
+S2C Rounded: versión modificada de Liberation Sans (Red Hat / Liberation Fonts) con las puntas de los trazos totalmente redondeadas por Scan2Com (30-11-2026). Lleva otro nombre porque la licencia reserva los nombres «Liberation» y «Arimo». Licencia SIL Open Font License 1.1. Texto completo de la licencia:
 
  SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
  .

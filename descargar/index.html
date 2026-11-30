@@ -33,7 +33,7 @@ const b = document.getElementById('b'), n = document.getElementById('n');
 const btn = (href, t, alt, dl) => `<a class="btn${alt ? ' alt' : ''}" href="${href}"${dl ? ' download' : ''}>${t}</a>`;
 if (android) {
   b.innerHTML = (PLAY_URL ? btn(PLAY_URL, 'Descargar en Google Play') + btn(APK, 'Descargar el APK directamente', true, true) : btn(APK, 'Descargar la app para Android', false, true)) + btn(WEB, 'Usarla en el navegador', true);
-  n.textContent = PLAY_URL ? '' : 'Al abrir el archivo, Android puede pedirte permiso para instalar apps de esta fuente: acéptalo solo para Scan2Com.';
+  n.innerHTML = (PLAY_URL ? '' : 'Al abrir el archivo, Android puede pedirte permiso para instalar apps de esta fuente: acéptalo solo para Scan2Com.<br><br>') + '<b>¿Ya la tienes instalada?</b> Instala encima, sin desinstalar. Si vas a desinstalarla, haz antes la copia de seguridad en la app (⋮ → Copia de seguridad de los chats): al desinstalar, tus chats se borran del móvil.';
 } else if (ios) {
   b.innerHTML = APPSTORE_URL ? btn(APPSTORE_URL, 'Descargar en la App Store') + btn(WEB, 'Usarla en el navegador', true) : btn(WEB, 'Abrir Scan2Com');
   n.textContent = APPSTORE_URL ? '' : 'La app de iPhone llegará pronto. Mientras, funciona en Safari: Compartir → «Añadir a pantalla de inicio».';

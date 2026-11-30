@@ -2407,8 +2407,8 @@ async function backupExport() {
   const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await pinKey(pin.trim(), salt), plain);
   const file = JSON.stringify({ scan2com_backup: 1, salt: b64(salt), iv: b64(iv), data: b64(ct) }), name = `scan2com-chats-${new Date().toISOString().slice(0, 10)}.s2c`;
   const blob = new Blob([file], { type: 'application/octet-stream' }), f = new File([blob], name, { type: 'application/octet-stream' });
-  try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: 'Copia de Scan2Com' }); return toast('Copia creada. Guárdala en Drive, en tu correo o en tu ordenador.'); } } catch (e) { if (e?.name === 'AbortError') return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Copia descargada: ' + name);
+  try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: 'Copia de Scan2Com' }); bkMark(); return toast('Copia creada. Guárdala en Drive, en tu correo o en tu ordenador.'); } } catch (e) { if (e?.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); bkMark(); toast('Copia descargada: ' + name);
 }
 // borrados «para mí»: el servidor guarda solo qué números de mensaje has borrado (sin contenido), para que no reaparezcan
 // al recuperar una copia de seguridad ni en otro móvil
@@ -2429,10 +2429,15 @@ async function backupImport(file) {
     alert('Copia recuperada' + (d.at ? ' (del ' + new Date(d.at).toLocaleDateString('es-ES') + ')' : '') + '. La app se va a recargar.'); location.reload();
   } catch (e) { toast('Ese archivo no es una copia de Scan2Com.'); }
 }
+// última copia hecha en este móvil (solo la fecha, para recordarlo en la pantalla de copia de seguridad)
+const bkMark = () => { try { localStorage.setItem('sa_bk_last', String(Date.now())); } catch (e) {} };
+const bkLast = () => { let t = 0; try { t = +localStorage.getItem('sa_bk_last') || 0; } catch (e) {} if (!t) return '<b style="color:#e8352b">Aún no has hecho ninguna copia en este móvil.</b>';
+  const d = Math.floor((Date.now() - t) / 864e5); return 'Última copia: <b>' + (d < 1 ? 'hoy' : d === 1 ? 'ayer' : 'hace ' + d + ' días') + '</b>.'; };
 function backupSheet() {
   $('#overlay').innerHTML = `<div class="sheet" id="bks"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
     <div style="font-weight:700;font-size:18px;margin-bottom:6px">💾 Copia de seguridad de los chats</div>
     <div style="font-size:14px;color:#555;line-height:1.45;margin-bottom:14px">Tus mensajes se guardan <b>solo en este móvil</b>. Haz una copia antes de cambiar de móvil o de borrar la app: se guarda en un archivo protegido con un <b>PIN</b> (nadie puede leerlo sin él, ni nosotros). Guárdalo en Google Drive, en tu correo o en tu ordenador.</div>
+    <div style="font-size:13.5px;line-height:1.45;margin-bottom:12px;padding:8px 12px;border-left:4px solid #e8a400">⚠️ <b style="color:#d18f00">Si desinstalas la app, tus chats se borran de este móvil.</b> Crea antes una copia. ${bkLast()}</div>
     <button class="btn" id="bke">Crear copia</button>
     <label class="btn light" style="margin-top:8px;display:block;text-align:center">Recuperar una copia<input type="file" id="bki" accept=".s2c,application/octet-stream,application/json,*/*" style="display:none"></label>
     <button class="btn light" id="bkx" style="margin-top:8px">Cerrar</button></div></div>`;
@@ -4038,7 +4043,8 @@ function handleScan(t) {
 function foreignQR(t, onClose) {
   const raw = String(t || '').trim(), u = /^www\./i.test(raw) ? 'https://' + raw : raw; let ic = '🔤', ti = 'Texto', body = esc(raw), acts = [];
   const kv = (str, k) => (str.match(new RegExp('(?:^|;)' + k + ':((?:\\.|[^;])*)', 'i')) || [])[1]?.replace(/\\(.)/g, '$1') || '';
-  if (/^https?:\/\//i.test(u)) { ic = '🌐'; ti = 'Enlace web'; body = esc(u); acts = [['Abrir', () => window.open(u, '_blank', 'noopener')]]; }
+  if (/^FIDO:\//i.test(raw)) { ic = '🔑'; ti = 'Clave de acceso'; body = 'Este QR es para iniciar sesión con una <b>clave de acceso</b> guardada en tu móvil. Scan2Com no puede usarlo: escanéalo con la <b>cámara de tu móvil</b>.'; acts = []; }
+  else if (/^https?:\/\//i.test(u)) { ic = '🌐'; ti = 'Enlace web'; body = esc(u); acts = [['Abrir', () => window.open(u, '_blank', 'noopener')]]; }
   else if (/^WIFI:/i.test(raw)) { const w = raw.slice(5), ss = kv(w, 'S'), pw = kv(w, 'P'); ic = '📶'; ti = 'Red wifi'; body = `<b>${esc(ss)}</b>${pw ? `<br>Contraseña: <code>${esc(pw)}</code>` : '<br>Sin contraseña'}`; acts = [];
     if (AUTO()?.joinWifi) acts.push(['Conectarse a esta red', async () => { try { if (pw) navigator.clipboard?.writeText(pw).catch(() => {}); const r = await AUTO().joinWifi({ ssid: ss, pass: pw, type: kv(w, 'T'), hidden: /^true$/i.test(kv(w, 'H')) }); $('#overlay').innerHTML = ''; onClose?.(); if (r?.mode === 'settings') toast('Elige «' + ss + '» y pega la contraseña (ya está copiada).'); } catch (e) { toast('No se ha podido conectar: ' + (e?.message || e)); } }]);
     if (pw) acts.push(['Copiar contraseña', () => navigator.clipboard?.writeText(pw).then(() => toast('Contraseña copiada'))]); }
@@ -4048,10 +4054,11 @@ function foreignQR(t, onClose) {
   else if (/^geo:/i.test(raw)) { const q = raw.slice(4).split('?')[0]; ic = '📍'; ti = 'Ubicación'; body = esc(q); acts = [['Abrir mapa', () => window.open('https://www.google.com/maps?q=' + encodeURIComponent(q), '_blank', 'noopener')]]; }
   else if (/^BEGIN:VCARD/i.test(raw)) { const g = k => (raw.match(new RegExp('^' + k + '[^:\\n]*:(.*)$', 'mi')) || [])[1] || ''; ic = '👤'; ti = 'Contacto'; body = `<b>${esc(g('FN') || g('N').replace(/;/g, ' '))}</b>${g('TEL') ? '<br>' + esc(g('TEL')) : ''}${g('EMAIL') ? '<br>' + esc(g('EMAIL')) : ''}`;
     acts = [['Guardar contacto', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([raw], { type: 'text/vcard' })); a.download = 'contacto.vcf'; a.click(); }]]; }
-  acts.push(['Copiar', () => navigator.clipboard?.writeText(raw).then(() => toast('Copiado'))]);
+  const fido = /^FIDO:\//i.test(raw);
+  if (fido) acts.push(['Entendido', () => {}]); else acts.push(['Copiar', () => navigator.clipboard?.writeText(raw).then(() => toast('Copiado'))]);
   $('#overlay').innerHTML = `<div class="sheet" id="fq"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
     <div style="font-size:13px;color:#888;margin-bottom:6px">Código QR (no es de Scan2Com)</div>
-    <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:14px"><div style="font-size:30px;line-height:1">${ic}</div><div style="min-width:0"><div style="font-weight:700;margin-bottom:2px">${ti}</div><div style="font-size:14px;word-break:break-all;color:#444">${body}</div></div></div>
+    <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:14px"><div style="font-size:30px;line-height:1">${ic}</div><div style="min-width:0"><div style="font-weight:700;margin-bottom:2px">${ti}</div><div style="font-size:14px;word-break:${fido ? 'normal' : 'break-all'};${fido ? '' : 'color:#444'}">${body}</div></div></div>
     ${acts.map(([l], i) => `<button class="btn ${i ? 'light' : ''}" data-fa="${i}" style="margin-bottom:8px">${l}</button>`).join('')}</div></div>`;
   $('#fq').onclick = () => { $('#overlay').innerHTML = ''; onClose?.(); };
   $('#fq').querySelectorAll('[data-fa]').forEach(b => b.onclick = () => { const a = acts[+b.dataset.fa]; if (a[0] !== 'Copiar' && !/Conectarse/.test(a[0])) { $('#overlay').innerHTML = ''; setTimeout(() => { if (!document.hidden) onClose?.(); }, 700); } a[1](); });

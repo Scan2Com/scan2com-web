@@ -187,6 +187,20 @@ html.dark .cpanel{background:#202225;border-top-color:#2e3135}.attg i{background
 .aplay.on::before{left:13px;top:13px;width:4px;height:14px;border:0;background:#fff;box-shadow:9px 0 0 #fff}
 .awave{flex:1;display:flex;align-items:center;gap:2px;height:32px;cursor:pointer}.awave i{display:block;width:3px;border-radius:2px;background:#7d8a82;opacity:.8}.awave i.p{background:#2fc23a;opacity:1}
 .aspd{font:700 11px Inter,sans-serif;color:#2fc23a;border:1.5px solid #2fc23a;background:none;border-radius:9px;padding:1px 5px;flex:none;cursor:pointer}
+.lz{position:relative;text-align:center;font-family:Comfortaa,Inter,sans-serif;font-weight:700;line-height:1.25;margin:2px 0 0}
+.lzl{position:relative;display:block;width:max-content;max-width:100%;margin:0 auto;font-size:23px;color:#4a3528;padding:1px 4px}.lzl.lzg{font-size:30px;color:#c8401a;margin-top:2px}
+html.dark .lzl{color:#eadfd2}html.dark .lzl.lzg{color:#ff9a4d}
+.lzl span{display:block;clip-path:inset(-4px 100% -4px 0);animation:lzw .8s linear forwards,lzh 1.5s ease-out forwards;animation-delay:calc(.5s + var(--i) * .85s)}
+.lzl i{position:absolute;top:-3px;bottom:-3px;left:0;width:3px;border-radius:2px;background:#ff3b2f;box-shadow:0 0 8px 2px #ff3b2f,0 0 18px 6px rgba(255,90,40,.55);opacity:0;animation:lzb .8s linear forwards;animation-delay:calc(.5s + var(--i) * .85s)}
+@keyframes lzw{to{clip-path:inset(-4px 0 -4px 0)}}
+@keyframes lzh{0%,45%{color:#f0500f;text-shadow:0 0 9px rgba(255,140,30,.95),0 0 2px #ffd27a}75%{color:#b8421a;text-shadow:0 0 5px rgba(255,110,30,.6)}100%{text-shadow:0 0 0 transparent}}
+@keyframes lzhd{0%,45%{color:#fff3c4;text-shadow:0 0 10px #ff7a1a,0 0 2px #fff}75%{color:#ff8a2a;text-shadow:0 0 6px rgba(255,110,30,.7)}100%{text-shadow:0 0 0 transparent}}
+html.dark .lzl span{animation-name:lzw,lzhd}html.dark .lz.done .lzl span{animation:none}
+@keyframes lzb{0%{left:0;opacity:1}96%{left:100%;opacity:1}100%{left:100%;opacity:0}}
+.lz.done .lzl span{animation:none;clip-path:none}.lz.done .lzl i{animation:none;opacity:0}
+.lzp{opacity:0;animation:lzp .6s ease-out 3.9s forwards}.lzp.done{animation:none;opacity:1}@keyframes lzp{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.lzl span,html.dark .lzl span{animation:none;clip-path:none}.lzl i{animation:none;opacity:0}.lzp{animation:none;opacity:1}}
+.feat5 .fi .mcp svg{width:15px;height:15px}.feat5 i{line-height:1.15;display:inline-block;white-space:nowrap;margin:0 -12px}
 .aud .atime{font-size:11.5px;color:#9aa0a6}
 .aud .asrc{align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(127,127,127,.2);margin-top:2px}.aud .asrc.mic{background:rgba(26,163,217,.2)}
 .vidw{position:relative}.vidw .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.45);border:2px solid #fff;cursor:pointer}.vidw .vplay span{position:absolute;left:21px;top:16px;border-left:17px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent}
@@ -1965,16 +1979,32 @@ function render(soft) {
   fbkPlace();
 }
 
+// «Conoce cómo»: qué significa aquí anonimato, privacidad y seguridad, dicho con exactitud
+function privHow() {
+  $('#overlay').innerHTML = zoneSheetBox(`<div style="text-align:center;font-size:40px;line-height:1">🔒</div>
+    <div style="font-weight:800;font-size:20px;text-align:center;margin:6px 0 10px">Anonimato y privacidad, con seguridad</div>
+    <div style="font-size:14.5px;line-height:1.5">
+      <p style="margin:0 0 8px"><b>Sin números de teléfono.</b> No te pedimos el tuyo, y quien te escribe o te llama no ve tu número ni tu email.</p>
+      <p style="margin:0 0 8px"><b>Tú lo controlas.</b> Eliges qué abre cada código (Alert, chat, llamadas, mensajes…) y lo apagas o lo borras cuando quieras.</p>
+      <p style="margin:0 0 8px"><b>Tus chats, solo en tu móvil.</b> Del servidor se borran en cuanto llegan a la otra persona. Las alertas y los mensajes de Mail sí se guardan en el servidor, para que no se pierdan.</p>
+      <p style="margin:0 0 8px"><b>Privado, pero no impune.</b> Si alguien te amenaza o te acosa, pulsa 🚩 Denunciar: queda prueba aunque borre sus mensajes, a disposición de la policía o de un juzgado que la pida.</p>
+      <p style="margin:0">🎭 <b>En los grupos anónimos</b> nadie sabe quién es quién hasta que cada participante revela su nombre.</p></div>
+    <button class="btn teal" id="phok" style="margin-top:14px">Entendido</button>`);
+  $('#zs').onclick = $('#phok').onclick = () => { $('#overlay').innerHTML = ''; };
+}
 function renderAuth() {
   if (S.screen === 'welcome') {
     app.innerHTML = `<div class="welcome"><div style="margin-top:20px">${LOGO(190)}</div>
-      <div class="feat feat5">${[['Alert', '#e8352b', IC.alert(26)], ['Chat', '#2fc23a', IC.chat(26) + '<em class="mcp">' + IC.phone(12) + '</em>'], ['Info', '#e8b923', IC.info(26)], ['Mail', '#1f86e0', IC.mail(26)], ['Web', '#e0249a', IC.globe(26)]].map(([l, c, i]) => `<span><div class="fi" style="color:${c}">${i}</div><i style="color:${c}">${l}</i></span>`).join('')}</div>
-      <p style="text-align:center;color:#666;margin:0"><b>Comunicación sin números de teléfono.</b><br>Empieza siendo anónima y sigue así si tú quieres… o se convierte en un chat normal.</p>
-      <div class="privbox" style="margin:14px auto 0;max-width:320px;background:#f2f8f2;border:1px solid #cfe6cf;border-radius:14px;padding:12px 14px;font-size:14px;color:#333;line-height:1.45">
-        <div style="font-weight:700;margin-bottom:6px">🔒 Tu número nunca sale de tu bolsillo</div>
-        <div>✓ No te pedimos el teléfono</div><div>✓ Quien te escribe no ve tu número ni tu email</div><div>✓ Apaga o borra un código cuando quieras</div>
+      <div class="feat feat5">${[['Alert', '#e8352b', IC.alert(26)], ['Chat y<br>llamadas', '#2fc23a', IC.chat(26) + '<em class="mcp">' + IC.phone(12) + '</em>'], ['Info', '#e8b923', IC.info(26)], ['Mail', '#1f86e0', IC.mail(26)], ['Enlaces web<br>dinámicos', '#e0249a', IC.globe(26)]].map(([l, c, i]) => `<span><div class="fi" style="color:${c}">${i}</div><i style="color:${c}">${l}</i></span>`).join('')}</div>
+      <div class="lz${S.lzDone ? ' done' : ''}" id="lz" aria-label="Nueva tecnología, nuevas propiedades, nuevos usos. Gratis.">${['Nueva tecnología', 'Nuevas propiedades', 'Nuevos usos', 'Gratis'].map((t, i) => `<div class="lzl${i === 3 ? ' lzg' : ''}" style="--i:${i}"><span>${t}</span><i></i></div>`).join('')}</div>
+      <div class="privbox lzp${S.lzDone ? ' done' : ''}" style="margin:6px auto 0;max-width:320px;background:#f2f8f2;border:1px solid #cfe6cf;border-radius:14px;padding:12px 14px;font-size:14px;color:#333;line-height:1.45">
+        <div style="font-weight:700;margin-bottom:4px">🔒 Anonimato y privacidad, con seguridad</div>
+        <div>Tú lo controlas. Tus chats, solo en tu móvil.</div>
+        <a href="#" id="gHow" style="display:inline-block;margin-top:6px;font-weight:700;color:#1a8f2e;text-decoration:none">Conoce cómo ›</a>
       </div>
       <div class="row2" style="margin-top:auto"><button class="btn light" id="gL">Entrar</button><button class="btn" id="gR">Crear cuenta</button></div></div>`;
+    $('#gHow').onclick = e => { e.preventDefault(); privHow(); };
+    setTimeout(() => { S.lzDone = 1; }, 4200);   // el láser graba las frases una sola vez; después quedan fijas
     $('#gL').onclick = () => { S.screen = 'login'; S.err = S.info = ''; render(); };
     $('#gR').onclick = () => { S.screen = 'register'; S.err = S.info = ''; render(); };
     return;

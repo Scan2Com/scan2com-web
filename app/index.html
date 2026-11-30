@@ -100,15 +100,26 @@ label{font-size:13px;color:var(--mut)}
 .sheet>div.fixsheet{display:flex;flex-direction:column;overflow:hidden}.fixsheet>.fsscroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -18px;padding:0 18px}.fixsheet>.fsfoot{flex:none;padding-top:8px;border-top:1px solid rgba(128,128,128,.18)}
 .sheet>div{max-height:calc(100vh - 16px - env(safe-area-inset-top));max-height:calc(100dvh - 16px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain}
 @keyframes bgflash{0%,100%{background:#fff}50%{background:#fff1f0}}
-.siren{position:relative;width:min(62vw,260px);aspect-ratio:500/525;margin-bottom:6px}
+.siren{position:relative;width:min(62vw,260px);aspect-ratio:500/546;margin-bottom:6px}
 .siren img{position:absolute;inset:0;width:100%;height:100%}
-.siren .on{animation:blink 1.2s infinite}
-.siren::before{content:'';position:absolute;inset:-25%;border-radius:50%;background:radial-gradient(circle,rgba(255,40,30,.55),rgba(255,40,30,0) 65%);animation:blink 1.2s infinite}
+.alarm{overflow:hidden}
+/* sirena giratoria (30-11-2026): haz que gira (derecha → frente → izquierda → detrás), destello de frente, resplandor y apagada cuando el haz va por detrás */
+.siren .halo{position:absolute;left:50%;top:46%;width:230%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,40,25,.7),rgba(255,40,25,0) 60%);animation:sHalo 1.2s infinite linear;pointer-events:none}
+@keyframes sHalo{0%,50%{opacity:.55}25%{opacity:1}62%,88%{opacity:.08}100%{opacity:.55}}
+.siren .beam{position:absolute;left:50%;top:44.3%;width:248%;aspect-ratio:620/300;translate:0 -50%;transform-origin:0 50%;clip-path:polygon(0 47%,100% 0,100% 100%,0 53%);background:linear-gradient(90deg,rgba(255,120,100,.95),rgba(255,60,40,.35) 45%,rgba(255,40,25,0));filter:blur(5px);animation:sBeam 1.2s infinite linear;pointer-events:none}
+@keyframes sBeam{0%{transform:scaleX(1);opacity:.85}12.5%{transform:scaleX(.707);opacity:.9}25%{transform:scaleX(0);opacity:1}37.5%{transform:scaleX(-.707);opacity:.9}50%{transform:scaleX(-1);opacity:.85}62.5%{transform:scaleX(-.707);opacity:.35}75%{transform:scaleX(0);opacity:.1}87.5%{transform:scaleX(.707);opacity:.35}100%{transform:scaleX(1);opacity:.85}}
+.siren .on{animation:sLit 1.2s infinite linear}
+@keyframes sLit{0%,50%{opacity:.85}25%{opacity:1}60%,90%{opacity:0}100%{opacity:.85}}
+.siren .shine{position:absolute;inset:0;-webkit-mask:url(/app/sirena_on.webp) center/100% 100%;mask:url(/app/sirena_on.webp) center/100% 100%;mix-blend-mode:screen;background:linear-gradient(90deg,transparent 0 40%,rgba(255,230,220,.9) 50%,transparent 60% 100%);background-size:300% 100%;animation:sShine 1.2s infinite linear}
+@keyframes sShine{0%{background-position:0% 0;opacity:.6}25%{background-position:50% 0;opacity:1}50%{background-position:100% 0;opacity:.6}52%,98%{opacity:0}100%{background-position:0% 0;opacity:.6}}
+.siren .flash{position:absolute;left:50%;top:44.3%;width:170%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,200,190,.5) 12%,rgba(255,80,60,0) 45%);mix-blend-mode:screen;animation:sFlash 1.2s infinite linear;pointer-events:none}
+@keyframes sFlash{0%,8%{opacity:0}25%{opacity:1}42%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.siren .beam,.siren .flash,.siren .shine{display:none}.siren .on,.siren .halo{animation:none;opacity:1}}
 @keyframes jar{0%,100%{transform:rotate(0)}15%{transform:rotate(-22deg) translateY(-6px)}35%{transform:rotate(18deg)}55%{transform:rotate(-14deg) translateY(-4px)}75%{transform:rotate(10deg)}}.jar{display:inline-block;animation:jar .5s ease-in-out infinite}
 @keyframes blink{0%,45%{opacity:1}55%,100%{opacity:0}}
 @keyframes blinkInv{0%,45%{opacity:0}55%,100%{opacity:1}}
 .siren.pol{width:min(82vw,340px)}
-.siren.pol .sh{animation:blinkInv 1.2s infinite;object-fit:contain;padding:4% 8%;box-sizing:border-box}
+.siren.pol .on{animation:blink 1.2s infinite}.siren.pol .sh{animation:blinkInv 1.2s infinite;object-fit:contain;padding:4% 8%;box-sizing:border-box}
 .alarm h2{color:#c4160b;font-size:30px;margin:0}
 .alarm .msg{background:#fff6f5;border:1px solid #f3c2bd;padding:12px 16px;border-radius:12px;font-size:17px;color:#333}
 .welcome{display:flex;flex-direction:column;align-items:center;padding:40px 22px calc(30px + env(safe-area-inset-bottom));gap:18px;flex:1;background:var(--bg)}
@@ -271,7 +282,7 @@ html.dark .nbar{background:#2a1c1b;border-color:#5a2a26;color:#f3d0cc}html.dark 
 html.dark .howto{background:#16263a;border-color:#24405f;color:#cfe0f3}
 html.dark .pill{background:#2a2c2f}
 html.dark .dsg button{background:#1e1f22;border-color:#34373b;color:#e8e8e8}
-html.dark .alarm{background:#121212;color:#eee}html.dark .alarm .msg{background:#2a1c1b;border-color:#5a2a26;color:#eee}
+html.dark .alarm{background:#121212;color:#eee;animation-name:bgflashd}@keyframes bgflashd{0%,100%{background:#121212}50%{background:#2a0d0b}}html.dark .alarm .msg{background:#2a1c1b;border-color:#5a2a26;color:#eee}
 html.dark .bad{background:#2a1c1b}
 html.dark .welcome{background:#121212}
 /* en modo oscuro, resplandor blanco suave alrededor del botón on/off y de las caras */
@@ -1042,7 +1053,7 @@ const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 
 const S = { dlv: {}, user: null, screen: 'welcome', tab: 'codes', view: null, codes: [], chats: [], favs: new Set(), events: [], msgs: {}, members: {}, err: '', info: '', busy: false, alarm: null, unread: ls.get('sa_unread', {}), seenEv: ls.get('sa_seen_ev', 0) };
 const app = $('#app');
-['/app/alert_red.png', '/app/alert_white.png'].forEach(s => { const i = new Image(); i.src = s; });
+['/app/sirena_on.webp', '/app/sirena_off.webp'].forEach(s => { const i = new Image(); i.src = s; });
 
 // sin mensajitos de confirmación (Guardado, Copiado, Borrado…): solo errores, avisos útiles y mensajes nuevos (decisión de Luis)
 const QUIET = /^(Guardado|Copiado|Contraseña copiada|Contraseña cambiada|Usuario vinculado|Audio cancelado|Chat borrado|Chat quitado de tu lista|Código borrado|Mensajes? borrados? para todos|Mensajes? borrados? para ti|Borrado para ti|Mensaje (des)?fijado.*|★ Añadido a favoritos.*|Quitado de favoritos|Contacto (des)?bloqueado.*|Te puede llamar desde este chat|Ya no te puede llamar desde este chat|Avisos configurados ✓|Imagen guardada|“.*” (activado|desactivado.*)|“.*” guardado como lugar seguro|.* (ya no puede escribir|puede volver a escribir))$/;
@@ -2734,7 +2745,7 @@ const CAR_TXT = { v: [763, 1183, 290, 332], h: [1209, 240, 400, 466] };
 // «Scan 2» (blanco en la plantilla): [x0, x1, y0, y1]
 const CAR_SCAN2 = { v: [347, 721, 1093, 1184], h: [608, 1141, 109, 236] };
 // en las pegatinas claras (amarillo, gris claro) todo el texto va en negro para que se lea
-const carLight = c => ['amarillo', 'gris'].includes(carColor(c)[0]);
+const carLight = c => ['amarillo', 'gris', 'blanco'].includes(carColor(c)[0]);
 function blackScan2(ctx, [x0, x1, y0, y1], hex) {
   const cm = Math.min(...[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))), d = ctx.getImageData(x0 - 4, y0 - 4, x1 - x0 + 9, y1 - y0 + 9), p = d.data;
   for (let i = 0; i < p.length; i += 4) { const t = Math.max(0, Math.min(1, (Math.min(p[i], p[i + 1], p[i + 2]) - cm) / (255 - cm))); if (t > 0) { p[i] -= 255 * t; p[i + 1] -= 255 * t; p[i + 2] -= 255 * t; } }
@@ -2788,7 +2799,7 @@ const DESIGNS = [['square', 'Clásico'], ['round', 'Redondeado'], ['car', 'Pegat
 // los códigos de pegatinas impresas (generador de imprenta) traen además su propia pegatina
 const designsFor = c => c?.style?.print?.src ? [['print', 'Pegatina impresa'], ...DESIGNS] : DESIGNS;
 // colores de la pegatina de coche (el rojo es el original de la plantilla)
-const CAR_COLORS = [['rojo', '#fe0000', 'Rojo'], ['naranja', '#ff3300', 'Naranja'], ['amarillo', '#f6df00', 'Amarillo'], ['verde', '#2e9e3a', 'Verde'], ['rosa', '#f0599b', 'Rosa'], ['azul', '#004c98', 'Azul'], ['celeste', '#009cd7', 'Azul claro'], ['gris', '#b4b9bc', 'Gris claro'], ['grafito', '#4a4f53', 'Gris oscuro']];
+const CAR_COLORS = [['rojo', '#fe0000', 'Rojo'], ['naranja', '#ff3300', 'Naranja'], ['amarillo', '#f6df00', 'Amarillo'], ['verde', '#2e9e3a', 'Verde'], ['rosa', '#f0599b', 'Rosa'], ['azul', '#004c98', 'Azul'], ['celeste', '#009cd7', 'Azul claro'], ['gris', '#b4b9bc', 'Gris claro'], ['grafito', '#4a4f53', 'Gris oscuro'], ['blanco', '#f7f7f7', 'Blanco']];
 const carColor = c => CAR_COLORS.find(k => k[0] === c?.style?.car_color) || CAR_COLORS[0];   // color de la pegatina
 // color del coche (cochecito de la lista y de la web): independiente de la pegatina; los códigos de antes usan el de su pegatina
 const carPaint = c => CAR_COLORS.find(k => k[0] === (c?.style?.car_paint || c?.style?.car_color)) || CAR_COLORS[0];
@@ -4267,8 +4278,8 @@ function alarmHTML() {
   const e = S.alarm, c = codeOf(e.code_id);
   const pol = e.kind === 'police';
   // aviso de la policía: la imagen alterna entre la sirena roja y el escudo, más grande
-  const sir = pol ? `<div class="siren pol"><img class="on" src="/app/alert_red.png" alt="Alerta"><img class="sh" src="/app/img2014/police.png" alt="Policía"></div>`
-    : `<div class="siren"><img src="/app/alert_white.png" alt=""><img class="on" src="/app/alert_red.png" alt="Alerta"></div>`;
+  const sir = pol ? `<div class="siren pol"><img class="on" src="/app/sirena_on.webp" alt="Alerta"><img class="sh" src="/app/img2014/police.png" alt="Policía"></div>`
+    : `<div class="siren"><div class="halo"></div><div class="beam"></div><img src="/app/sirena_off.webp" alt=""><img class="on" src="/app/sirena_on.webp" alt="Alerta"><div class="shine"></div><div class="flash"></div></div>`;
   const head = `<h2 ${pol ? 'style="color:#0b2a6b;margin:0 0 4px"' : ''}>${pol ? 'Aviso de la Policía' : e.kind === 'call' ? 'Te piden que llames' : '¡Alerta!'}</h2>`;
   return `<div class="alarm">${pol ? head + sir : sir + head}${pol && e.authority ? `<div style="color:#0b2a6b;font-weight:600">${esc(e.authority.body)} · agente ${esc(e.authority.badge)}</div>` : ''}<div style="font-size:20px;font-weight:600">${esc(c?.name || '')}</div>
     ${e.body ? `<div class="msg">“${esc(e.body)}”</div>` : (pol ? '<div style="color:#555">Te piden que acudas a tu vehículo.</div>' : '<div style="color:#555">Alguien ha escaneado tu código y te avisa.</div>')}

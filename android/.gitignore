@@ -1,2 +1,6 @@
 node_modules/
 android/
+release.p12
+*.p12
+*.jks
+*.keystore

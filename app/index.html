@@ -211,7 +211,7 @@ html.dark .lzl span{animation-name:lzw,lzhd}html.dark .lz.done .lzl span{animati
 .lz.done .lzl span{animation:none;clip-path:none}.lz.done .lzl i{animation:none;opacity:0}
 .lzp{opacity:0;animation:lzp .6s ease-out 3.9s forwards}.lzp.done{animation:none;opacity:1}@keyframes lzp{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.lzl span,html.dark .lzl span{animation:none;clip-path:none}.lzl i{animation:none;opacity:0}.lzp{animation:none;opacity:1}}
-.feat5 .fi .mcp svg{width:15px;height:15px}.feat5 i{line-height:1.15;display:block;white-space:nowrap;margin:0 -12px}   /* bloque: la primera línea de todos los medios queda enrasada */
+.feat5 i{line-height:1.15;display:block;white-space:nowrap;margin:0 -12px}   /* bloque: la primera línea de todos los medios queda enrasada */
 .feat5 .fi .fi2{display:flex;align-items:center;gap:1px}.feat5 .fi .fi2 svg{width:30px;height:30px}   /* chat y llamada del mismo tamaño */
 .wsl{width:100%;max-width:340px;margin:4px auto 0}
 .wsc{display:grid;background:#f2f8f2;border:1px solid #cfe6cf;border-radius:14px;padding:12px 14px;font-size:14px;color:#333;line-height:1.45;touch-action:pan-y}
@@ -484,7 +484,7 @@ html:not(.dark) .pinbar{box-shadow:0 1px 3px #0000001a}
 .emoin.comet span{transform:none;rotate:-135deg;animation:none}
 .item.cin{animation:cin .5s cubic-bezier(.2,.9,.3,1.2) both}@keyframes cin{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
 .avg{position:relative;display:inline-block;line-height:0}.avg i{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#1aa3d9;display:grid;place-items:center;box-shadow:0 0 0 2px var(--v2card,#fff)}
-.feat5{gap:4px}.feat5 span{flex:1;min-width:0}.feat5 .fi{height:40px;display:grid;place-items:center;margin:0 auto 4px;position:relative}.feat5 .fi svg{width:32px;height:32px}.feat5 .fi .mcp{position:absolute;left:calc(50% + 8px);bottom:0}.feat5 .fi .mcp svg{width:13px;height:13px}
+.feat5{gap:4px}.feat5 span{flex:1;min-width:0}.feat5 .fi{height:40px;display:grid;place-items:center;margin:0 auto 4px;position:relative}.feat5 .fi svg{width:32px;height:32px}
 html.dark .privbox{background:#1d2a1f!important;border-color:#2f4a33!important;color:#dfe9e0!important}
 .bmfly.emo{background:none!important;-webkit-mask:none!important;mask:none!important;font-size:24px;line-height:1;text-align:center}.bmfly.emo span{display:block;animation:hop .3s ease-in-out infinite}
 .bmfly{position:fixed;z-index:70;pointer-events:none;background:#2fc23a;-webkit-mask-size:100% 100%;mask-size:100% 100%;transform:rotate(225deg)}
@@ -2593,7 +2593,6 @@ async function renderEdit() {
   const isNew = !S.view.id, c = isNew ? { type: S.view.type || 'link', name: '', private_info: '', public_name: '', public_desc: '', ch_info: true, ch_mail: true, ch_alert: true, ch_chat: true, ch_call: false, ch_redirect: false, redirect_url: '', auto_alert: false, group_chat: false, phone: '' } : codeOf(S.view.id);
   if (!c) { S.view = null; return render(); }
   if (!isNew && !S.members[c.id]) loadMembers(c.id);
-  const printed = c.style?.printed ?? !!c.pack_id;
   // código de una pegatina impresa (generador de imprenta): su diseño y su color no se cambian
   const locked = !isNew && !!c.pack_id && c.style?.printed === true && !c.style?.print_override;
   const mem = S.members[c.id] || [];

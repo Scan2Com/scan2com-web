@@ -3,6 +3,6 @@
   "target": {
     "namespace": "android_app",
     "package_name": "com.scan2com.app",
-    "sha256_cert_fingerprints": ["D1:F9:F2:DD:6E:E6:00:AE:4C:9B:3E:12:E6:07:A2:1F:66:D5:BB:2F:1F:13:12:35:8B:97:4C:F7:9D:C3:64:4F"]
+    "sha256_cert_fingerprints": ["86:B2:6D:64:3C:A4:1D:2D:24:C5:F3:38:B9:9D:20:36:A0:EC:7D:00:E7:72:FF:B9:6F:96:D5:00:F3:89:C9:CB"]
   }
 }]

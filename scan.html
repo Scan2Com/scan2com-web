@@ -54,7 +54,7 @@ body{font-family:Inter,system-ui,sans-serif;background:#dedfe1;color:#222;displa
 .recx{position:absolute;left:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:22px;cursor:pointer;padding:4px;z-index:2}.ws.lock .recst{left:48px}
 .vidw{display:flex;flex-direction:column;gap:2px}.mvid{display:block;width:240px;max-width:100%;max-height:320px;border-radius:12px;background:#000}.vidw span{font-size:12px;color:#777}
 .filw{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-width:200px;max-width:260px}.fic{flex:none;width:42px;height:50px;border-radius:6px;background:#3b7ddd;color:#fff;font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center}.fnm{min-width:0;display:flex;flex-direction:column}.fnm b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fnm small{font-size:12px;color:#888}
-.send .sm{display:none;line-height:0}.send:not(.txt){background:none;color:#1aa3d9;padding:6px 8px;touch-action:none;user-select:none;-webkit-user-select:none}.send:not(.txt) .st{display:none}.send:not(.txt) .sm{display:block}.ws.rec .send{color:#e8352b;transform:scale(1.3)}.ws.rec input,.ws.rec .camb{visibility:hidden}.recst{position:absolute;left:16px;right:60px;top:50%;transform:translateY(-50%);font-size:16px;color:#333;pointer-events:none}.recst b{color:#e8352b}.recst span{color:#999;font-size:12px;margin-left:6px}.aud{display:flex;flex-direction:column;gap:2px}.aud audio{width:230px;max-width:100%;height:40px}.aud span{font-size:12px;opacity:.75}
+.send .sm{display:none;line-height:0}.send:not(.txt){background:none;color:#1aa3d9;padding:6px 8px;touch-action:none;user-select:none;-webkit-user-select:none}.send:not(.txt) .st{display:none}.send:not(.txt) .sm{display:block}.ws.rec .send{color:#e8352b;transform:scale(1.3)}.ws.rec input,.ws.rec .camb{visibility:hidden}.recst{position:absolute;left:16px;right:60px;top:50%;transform:translateY(-50%);font-size:16px;color:#333;pointer-events:none}.recst b{color:#e8352b}.recst span{color:#999;font-size:12px;margin-left:6px}.aud{display:flex;flex-direction:column;gap:2px}.aud audio{width:230px;max-width:100%;height:40px}.aud span{font-size:12px;opacity:.75}.aud .asrc{align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;opacity:1;padding:2px 8px;border-radius:10px;background:rgba(127,127,127,.2)}.aud .asrc.mic{background:rgba(26,163,217,.2)}
 .mph{display:block;max-width:220px;max-height:260px;border-radius:12px}.camb{border:0;background:none;padding:4px 8px 4px 0;cursor:pointer;flex:none;display:flex}.camb i{display:block;width:30px;height:30px;background:#1aa3d9;-webkit-mask:url(/app/img2014/camera.png) center/contain no-repeat;mask:url(/app/img2014/camera.png) center/contain no-repeat}.ws .camb{margin-left:-8px}
 .send{border:0;background:var(--green);color:#fff;border-radius:22px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer}
 .mailbox{display:flex;flex-direction:column;gap:8px}
@@ -121,6 +121,8 @@ body{background:#121517;color:#e8eaed}
 window.S2C_TR = {
   '📷 Hecha desde la cámara': ['📷 Taken with the camera', '📷 Prise avec l’appareil photo', '📷 Mit der Kamera aufgenommen', '📷 Scattata con la fotocamera', '📷 Tirada com a câmara'],
   '🖼️ De la galería': ['🖼️ From the gallery', '🖼️ Depuis la galerie', '🖼️ Aus der Galerie', '🖼️ Dalla galleria', '🖼️ Da galeria'],
+  '🎙️ Grabado con el micrófono': ['🎙️ Recorded with the microphone', '🎙️ Enregistré avec le micro', '🎙️ Mit dem Mikrofon aufgenommen', '🎙️ Registrato con il microfono', '🎙️ Gravado com o microfone'],
+  '📁 De un archivo': ['📁 From a file', '📁 Depuis un fichier', '📁 Aus einer Datei', '📁 Da un file', '📁 De um ficheiro'],
   'archivo': ['file', 'fichier', 'Datei', 'file', 'ficheiro'],
   'Descargar': ['Download', 'Télécharger', 'Herunterladen', 'Scarica', 'Transferir'],
   'grabado desde la cámara': ['recorded with the camera', 'filmé avec l’appareil photo', 'mit der Kamera aufgenommen', 'registrato con la fotocamera', 'gravado com a câmara'],
@@ -328,8 +330,11 @@ const PHOTO_URL = 'https://kbkyosyenotqjcgujbmn.supabase.co/storage/v1/object/pu
 const isPhoto = b => typeof b === 'string' && b.startsWith('img:' + PHOTO_URL);
 const photoTag = b => /#cam$/.test(b) ? '<span class="phsrc cam">' + t('📷 Hecha desde la cámara') + '</span>' : /#gal$/.test(b) ? '<span class="phsrc">' + t('🖼️ De la galería') + '</span>' : '';
 const AUDIO_URL = 'https://kbkyosyenotqjcgujbmn.supabase.co/storage/v1/object/public/chat-audio/';
-const isAudio = b => typeof b === 'string' && b.startsWith('aud:' + AUDIO_URL);
-const audBody = b => { const u = b.slice(4).replace(/#.*$/, ''), s = +(b.match(/#(\d+)$/) || [])[1] || 0; return `<div class="aud"><audio controls preload="none" src="${esc(u)}"></audio><span>🎤 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span></div>`; };
+const isAudio = b => typeof b === 'string' && (b.startsWith('aud:' + AUDIO_URL) || b.startsWith('aud:' + FILE_URL));   // nota de voz o audio guardado enviado como archivo (?src=file)
+const audBody = b => { const u = b.slice(4).replace(/#.*$/, ''), s = +(b.match(/#(\d+)$/) || [])[1] || 0; return `<div class="aud"><audio controls preload="none" src="${esc(u)}"></audio><span>🎤 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span>${audSrc(u)}</div>`; };
+// de dónde viene el audio: grabado en el momento con el micrófono, o un audio guardado enviado como archivo (igual que en la app)
+const audSrc = u => { if (!/[?&]src=file\b/.test(u)) return '<span class="asrc mic">' + t('🎙️ Grabado con el micrófono') + '</span>'; let n = ''; try { n = decodeURIComponent((u.match(/[?&]n=([^&#]*)/) || [])[1] || ''); } catch (e) {}
+  return '<span class="asrc">' + t('📁 De un archivo') + (n ? ' · ' + esc(n) : '') + '</span>'; };
 // archivos adjuntos: "fil:" + dirección + "#" + tamaño + "|" + nombre original (igual que en la app)
 const FILE_URL = 'https://kbkyosyenotqjcgujbmn.supabase.co/storage/v1/object/public/chat-files/';
 const isFile = b => typeof b === 'string' && b.startsWith('fil:' + FILE_URL);
@@ -794,7 +799,7 @@ function renderChat() {
         try {
           const path = `${chat.id}/${crypto.randomUUID()}.${ext}`;
           const { error } = await sb.storage.from('chat-files').upload(path, f, { contentType: type }); if (error) throw error;
-          const vid = /^(mp4|mov|3gp|webm)$/.test(ext), body = vid ? 'vid:' + FILE_URL + path + '#' + (await vidSecs(f)) : 'fil:' + FILE_URL + path + '#' + f.size + '|' + encodeURIComponent(f.name.slice(-120));
+          const vid = /^(mp4|mov|3gp|webm)$/.test(ext), au = /^(mp3|m4a|ogg|wav)$/.test(ext), body = vid ? 'vid:' + FILE_URL + path + '#' + (await vidSecs(f)) : au ? 'aud:' + FILE_URL + path + '?src=file&n=' + encodeURIComponent(f.name.slice(-60)) + '#' + (await vidSecs(f)) : 'fil:' + FILE_URL + path + '#' + f.size + '|' + encodeURIComponent(f.name.slice(-120));
           const r = await rpc('visitor_send', { p_chat: chat.id, p_token: chat.token, p_body: body }); if (!r.ok && r.error === 'closed') alive = false;
         } catch (e) { alert('No se ha podido enviar el archivo.'); }
         return fetchMsgs();

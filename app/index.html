@@ -188,6 +188,7 @@ html.dark .cpanel{background:#202225;border-top-color:#2e3135}.attg i{background
 .awave{flex:1;display:flex;align-items:center;gap:2px;height:32px;cursor:pointer}.awave i{display:block;width:3px;border-radius:2px;background:#7d8a82;opacity:.8}.awave i.p{background:#2fc23a;opacity:1}
 .aspd{font:700 11px Inter,sans-serif;color:#2fc23a;border:1.5px solid #2fc23a;background:none;border-radius:9px;padding:1px 5px;flex:none;cursor:pointer}
 .aud .atime{font-size:11.5px;color:#9aa0a6}
+.aud .asrc{align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(127,127,127,.2);margin-top:2px}.aud .asrc.mic{background:rgba(26,163,217,.2)}
 .vidw{position:relative}.vidw .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.45);border:2px solid #fff;cursor:pointer}.vidw .vplay span{position:absolute;left:21px;top:16px;border-left:17px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent}
 .vidw .vdur{position:absolute;left:8px;bottom:10px;font:500 12px Inter,sans-serif;font-style:normal;color:#fff;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:8px;pointer-events:none}.vidw.vgo .vplay,.vidw.vgo .vdur{display:none}
 .back{background:none;border:0;font:inherit;color:var(--teal);cursor:pointer;padding:4px 6px;font-weight:600;font-size:22px}
@@ -504,7 +505,7 @@ const sb = createClient('https://kbkyosyenotqjcgujbmn.supabase.co', 'sb_publisha
 const PHOTO_URL = 'https://kbkyosyenotqjcgujbmn.supabase.co/storage/v1/object/public/chat-photos/';
 const isPhoto = b => typeof b === 'string' && b.startsWith('img:' + PHOTO_URL);
 const AUDIO_URL = 'https://kbkyosyenotqjcgujbmn.supabase.co/storage/v1/object/public/chat-audio/';
-const isAudio = b => typeof b === 'string' && b.startsWith('aud:' + AUDIO_URL);
+const isAudio = b => typeof b === 'string' && (b.startsWith('aud:' + AUDIO_URL) || b.startsWith('aud:' + FILE_URL));   // nota de voz (chat-audio) o audio guardado enviado como archivo (chat-files, con ?src=file)
 // archivos adjuntos: "fil:" + dirección + "#" + tamaño + "|" + nombre original
 const FILE_URL = 'https://kbkyosyenotqjcgujbmn.supabase.co/storage/v1/object/public/chat-files/';
 const isFile = b => typeof b === 'string' && b.startsWith('fil:' + FILE_URL);
@@ -578,7 +579,10 @@ const withDays = (list, at, row) => { let last = ''; return list.map(m => { cons
 const photoTag = b => /#cam$/.test(b) ? '<span class="phsrc cam">📷 Hecha desde la cámara</span>' : /#gal$/.test(b) ? '<span class="phsrc">🖼️ De la galería</span>' : '';
 const audBody = b => { const u = b.slice(4).replace(/#.*$/, ''), s = +(b.match(/#(\d+)$/) || [])[1] || 0; let h = 7; for (const ch of u) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const bars = Array.from({ length: 28 }, (_, i) => { h = (h * 1103515245 + 12345) >>> 0; return 5 + Math.round((0.35 + 0.65 * Math.sin(i / 27 * Math.PI)) * (6 + (h >>> 16) % 18)); });
-  return `<div class="aud"><audio preload="none" src="${esc(u)}"></audio><div class="arow"><button class="aplay" aria-label="Reproducir"></button><div class="awave">${bars.map(x => `<i style="height:${x}px"></i>`).join('')}</div><button class="aspd">1×</button></div><span class="atime" data-d="${s}">${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span></div>`; };
+  return `<div class="aud"><audio preload="none" src="${esc(u)}"></audio><div class="arow"><button class="aplay" aria-label="Reproducir"></button><div class="awave">${bars.map(x => `<i style="height:${x}px"></i>`).join('')}</div><button class="aspd">1×</button></div><span class="atime" data-d="${s}">${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span>${audSrc(u)}</div>`; };
+// de dónde viene el audio: grabado en el momento con el micrófono, o un audio guardado que se envió como archivo (con su nombre)
+const audSrc = u => { if (!/[?&]src=file\b/.test(u)) return '<span class="asrc mic">🎙️ Grabado con el micrófono</span>'; let n = ''; try { n = decodeURIComponent((u.match(/[?&]n=([^&#]*)/) || [])[1] || ''); } catch (e) {}
+  return `<span class="asrc">📁 De un archivo${n ? ' · ' + esc(n) : ''}</span>`; };
 // reproductor propio: play/pausa verde, onda que se pinta al avanzar (toca la onda para saltar) y velocidad 1× · 1,5× · 2×
 const fmtT = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 function audDraw(w) { const a = w.querySelector('audio'), d = isFinite(a.duration) && a.duration > 0 ? a.duration : +w.querySelector('.atime').dataset.d || 0, p = d ? a.currentTime / d : 0;
@@ -832,10 +836,22 @@ async function openCam(chatId, sendBody, fallback) {
   const up = () => { clearTimeout(holdT); if (!tDown) return; tDown = 0; if (rec) { if (rec.state === 'recording') rec.stop(); } else photo(); rec = null; };
   shut.addEventListener('pointerup', up); shut.addEventListener('pointercancel', up);
 }
+// audio guardado en el móvil: se envía y se escucha como una nota de voz, pero marcado «De un archivo» (la nota de voz dice «Grabado con el micrófono»)
+const audSecs = f => new Promise(ok => { const a = document.createElement('audio'), u = URL.createObjectURL(f); a.preload = 'metadata'; a.onloadedmetadata = () => { URL.revokeObjectURL(u); ok(isFinite(a.duration) ? Math.round(a.duration) : 0); }; a.onerror = () => ok(0); a.src = u; });
+async function sendAudioFile(chatId, f, sendBody, ext, type) {
+  if (f.size > FILE_MAX) return toast('El audio pesa ' + fSize(f.size) + '. El máximo son 10 MB.');
+  const secs = await audSecs(f), done = pendAdd(chatId, { k: 'aud', secs });
+  try {
+    const path = `${chatId}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await sb.storage.from('chat-files').upload(path, f, { contentType: type }); if (error) throw error;
+    done(); await sendBody('aud:' + FILE_URL + path + '?src=file&n=' + encodeURIComponent(f.name.slice(-60)) + '#' + secs);
+  } catch (e) { done(); render(); toast('No se ha podido enviar el audio.'); }
+}
 async function sendFile(chatId, f, sendBody) {
   const ext = (f.name.match(/\.(\w{1,5})$/) || [, ''])[1].toLowerCase(), type = FILE_TYPES[ext];
   if (!type) return toast('Ese tipo de archivo no se puede enviar. Prueba con PDF, Word, Excel, imagen, audio, vídeo o ZIP.');
   if (/^(mp4|mov|3gp|webm)$/.test(ext)) return sendVideo(chatId, f, sendBody, undefined, 'gal');
+  if (/^(mp3|m4a|ogg|wav)$/.test(ext)) return sendAudioFile(chatId, f, sendBody, ext, type);
   if (f.size > FILE_MAX) return toast('El archivo pesa ' + fSize(f.size) + '. El máximo son 10 MB.');
   const done = pendAdd(chatId, { k: 'fil', name: f.name, size: f.size });
   try {

@@ -121,6 +121,12 @@ ul.ok li:before{content:"";position:absolute;left:0;top:12px;width:20px;height:2
 .bm.hid{opacity:0}
 .ph small.mm{font-size:13px;font-weight:700;opacity:1;text-align:center;line-height:1.2;padding:0 6px}
 .herort{justify-self:center;display:flex;flex-direction:column;align-items:center}.cap.onoff{margin:0;max-width:360px;gap:12px}.cap.onoff b{font-size:18px}
+.eye{font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}.eye b{color:var(--red)}
+.gl{margin:0;padding-left:20px;color:var(--mut)}.gl li{margin:8px 0}.gl b{color:var(--ink)}
+.gchat{background:#1d1f22;border-radius:26px;padding:16px;max-width:380px;margin:0 auto;width:100%;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.gh{display:flex;gap:10px;align-items:center;color:#fff;padding:4px 6px 12px;border-bottom:1px solid #34373c;margin-bottom:12px}.gh span{font-size:28px}.gh small{display:block;color:#aab0b8;font-size:13px}
+.gm{background:#2a2d31;color:#f1f2f4;border-radius:14px 14px 14px 4px;padding:8px 12px;margin:8px 0;max-width:86%;font-size:15px}.gm i{display:block;font-style:normal;font-weight:700;font-size:13px;margin-bottom:2px}.gm i small{font-weight:400;color:#aab0b8}
+.gm.me{margin-left:auto;background:#1f86e0;border-radius:14px 14px 4px 14px}.gm.me i{color:#dcecff}.gm.rev{outline:2px solid #7a52c7}
 .priv{padding:56px 0;background:#1d1f22;color:#fff}.priv .sub{color:#c9ccd1}
 .privin{display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:start}.lock{font-size:64px;line-height:1}
 .pp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.pp div{background:#2a2d31;border-radius:16px;padding:16px}.pp b{display:block;margin-bottom:4px}.pp span{color:#c9ccd1;font-size:15px}
@@ -152,16 +158,17 @@ footer a{color:#fff;text-decoration:none}
 <body>
 <header><div class="w">
   <a class="brand" href="/" aria-label="Scan2Com, Scan to Communicate"><img src="/img/logo.png" alt=""><span>Scan2Com<span class="mun">municate</span></span></a>
-  <nav><a href="#como">Cómo funciona</a><a href="#usos">Usos</a><a href="#pegatinas">Pegatinas</a><a href="#entidades">Entidades</a><a href="#faq">Preguntas</a></nav>
+  <nav><a href="#como">Cómo funciona</a><a href="#grupos">Grupos</a><a href="#usos">Usos</a><a href="#pegatinas">Pegatinas</a><a href="#entidades">Entidades</a><a href="#faq">Preguntas</a></nav>
   <a class="btn" href="/app/" style="margin-left:18px;padding:9px 18px;font-size:15px">Entrar</a>
 </div></header>
 
 <main>
 <div class="hero"><div class="w">
   <div>
+    <p class="eye">Nueva tecnología · Nuevas propiedades · Nuevos usos · <b>Gratis</b></p>
     <h1>Comunícate <span>GRATIS</span> sin número de teléfono.</h1>
-    <p class="lead"><b style="color:var(--ink)">Comunicación a través de códigos QR.</b> Funcionan como un número de teléfono, pero puedes tener varios, pegarlos donde quieras y apagarlos cuando quieras. Según el uso que le des a cada uno, eliges por qué medio o medios te podrán contactar: chat, mensaje, alerta o solo información. <a href="#usos" style="color:var(--red);font-weight:600">Mira los casos de uso</a>.</p>
-    <div class="ctas"><a class="btn red" href="#pegatinas">Quiero pegatinas</a><a class="btn light" href="/app/">Crear mi código gratis</a></div>
+    <p class="lead"><b style="color:var(--ink)">¿Tu coche molesta? Que te avisen sin dar tu número.</b> Pega un código QR en el cristal: quien lo escanea te avisa al momento. Y sirve para mucho más: cada código es como una línea nueva, sin número de teléfono. Puedes tener varios, pegarlos donde quieras, elegir cómo te contactan (alerta, chat, llamada, mensaje, información o un enlace web) y apagarlos cuando quieras. <a href="#usos" style="color:var(--red);font-weight:600">Mira los casos de uso</a>.</p>
+    <div class="ctas"><a class="btn red" href="/app/">Crear mi código gratis</a><a class="btn light" href="#pegatinas">Quiero pegatinas</a></div>
     <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px"><a class="dl appdl" href="/app/scan2com.apk"><svg viewBox="0 0 24 24" fill="#3ddc84"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22a11.4 11.4 0 0 0-9.84 0L5.22 5.92a.38.38 0 0 0-.66.38l1.84 3.18A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><span><small class="dlsub">Descarga la app para</small><b>Android</b></span></a><a class="dl iosdl" href="#iphone"><svg viewBox="0 0 24 24" fill="#fff"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.960-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79-1.54.02-2.97.9-3.76 2.28-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.970-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.37-3.69zM14.1 5.85c.63-.77 1.06-1.83.94-2.9-.91.04-2.02.61-2.67 1.37-.58.67-1.1 1.76-.96 2.8 1.02.08 2.06-.52 2.69-1.27z"/></svg><span><small class="dlsub">Descarga la app para</small><b>iPhone</b></span></a></div>
   </div>
   <div class="herort"><div class="pila" aria-label="Pegatinas Scan 2 Alert, Chat, Link y Contact">
@@ -173,13 +180,25 @@ footer a{color:#fff;text-decoration:none}
   <div class="cap onoff" style="align-items:center"><span class="pwr on" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></span><span class="pwr" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></span><div><b>ON / OFF</b></div></div></div>
 </div></div>
 
+<section class="bg" id="coche"><div class="w">
+  <h2>Empieza por tu coche</h2>
+  <p class="sub">Luces encendidas, mal aparcado, un golpe… Te avisan en segundos, sin tu número. Gratis: la pegatina la imprimes en casa.<br><b style="color:var(--ink)">Quien escanea no necesita ninguna app: basta con la cámara del móvil.</b></p>
+  <div class="carrow">
+    <figure class="cf big"><img class="tint" src="/img/coche.png?v=1" alt="Coche con las pegatinas Scan 2 Alert en el parabrisas y la ventanilla"><figcaption>Pégala por dentro del cristal, en espejo.<br>Elige un rojo intenso o un color más discreto: <span class="sw"><button type="button" class="swb on" data-c="#fe0000" title="Rojo" aria-label="Rojo" style="background:#fe0000"></button><button type="button" class="swb" data-c="#ff3300" title="Naranja" aria-label="Naranja" style="background:#ff3300"></button><button type="button" class="swb" data-c="#f6df00" title="Amarillo" aria-label="Amarillo" style="background:#f6df00"></button><button type="button" class="swb" data-c="#2e9e3a" title="Verde" aria-label="Verde" style="background:#2e9e3a"></button><button type="button" class="swb" data-c="#f0599b" title="Rosa" aria-label="Rosa" style="background:#f0599b"></button><button type="button" class="swb" data-c="#004c98" title="Azul" aria-label="Azul" style="background:#004c98"></button><button type="button" class="swb" data-c="#009cd7" title="Azul claro" aria-label="Azul claro" style="background:#009cd7"></button><button type="button" class="swb" data-c="#b4b9bc" title="Gris claro" aria-label="Gris claro" style="background:#b4b9bc"></button><button type="button" class="swb" data-c="#4a4f53" title="Gris oscuro" aria-label="Gris oscuro" style="background:#4a4f53"></button></span></figcaption></figure>
+    <figure class="cf"><img class="tint" src="/img/pegatina-qr-redondeado.png" alt="Pegatina vertical"><figcaption>Parabrisas y luna trasera</figcaption></figure>
+    <figure class="cf"><img class="tint" src="/img/pegatina-horizontal.png?v=2" alt="Pegatina horizontal" style="width:100%"><figcaption>Ventanillas laterales</figcaption></figure>
+    <figure class="cf"><div class="phw"><img class="bm tl" src="/img/boomerang-rojo.png" alt=""><img class="bm tr" src="/img/boomerang-rojo.png" alt=""><img class="bm bl" src="/img/boomerang-rojo.png" alt=""><img class="bm br" src="/img/boomerang-rojo.png" alt=""><div class="ph" aria-label="Móvil sonando con la alerta a pantalla completa"><div class="scr"><small class="mm">Mi coche molesta</small><span class="sir"><img class="bn" src="/img/sirena-bn.png" alt=""><img class="rj" src="/img/sirena.png" alt=""></span><b>¡ALERTA!</b><em>Te avisan de tu coche</em></div></div></div><figcaption>Sirena en tu móvil</figcaption></figure>
+  </div>
+  <div class="tiles"><div><i><svg viewBox="0 0 24 24" width="40" height="40" style="display:block;margin:0 auto"><rect width="24" height="24" rx="7" fill="#1f86e0"/><path d="M8 8l8 8-4 3V5l4 3-8 8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Se activa sola</b><small>al desconectarse del Bluetooth del coche</small></div><div><i>🚗</i><b>Se apaga</b><small>al conducir</small></div><div><i>🏠</i><b>No suena</b><small>en lugares seguros</small></div><div><i>🚨</i><b>Sirena</b><small>a pantalla completa</small></div><div><i>💬</i><b>Chat</b><small>sin dar tu número</small></div><div><i>✅</i><b>Sabes</b><small>si lo han leído</small></div></div>
+</div></section>
+
 <section class="priv"><div class="w">
   <div class="privin">
     <div class="lock" aria-hidden="true">🔒</div>
     <div>
       <h2>Tu número nunca sale de tu bolsillo</h2>
       <p class="sub" style="margin-bottom:18px">Nada de notas con el teléfono en el parabrisas ni anuncios con tu número a la vista. Con Scan2Com hablas con quien te escanea sin darle tus datos.</p>
-      <div class="pp"><div><b>No te pedimos el teléfono</b><span>Te registras solo con un email.</span></div><div><b>Nadie ve tus datos</b><span>Quien te escribe no ve tu número ni tu email: solo el nombre que pongas al código.</span></div><div><b>Tú tienes el control</b><span>Apaga, bloquea o borra un código cuando quieras.</span></div></div>
+      <div class="pp"><div><b>No te pedimos el teléfono</b><span>Te registras solo con un email.</span></div><div><b>Nadie ve tus datos</b><span>Quien te escribe no ve tu número ni tu email: solo el nombre que pongas al código.</span></div><div><b>Tú tienes el control</b><span>Apaga, bloquea o borra un código cuando quieras.</span></div><div><b>Tus chats, en tu móvil</b><span>Tus chats se guardan en tu móvil, no en nuestro servidor.</span></div><div><b>Privado, pero no impune</b><span>Si alguien te amenaza o te acosa, lo denuncias y queda prueba, aunque borre sus mensajes.</span></div><div><b>Mensajes con prueba</b><span>Cada foto, vídeo y audio dice de dónde viene: hecho en ese momento o guardado de antes.</span></div></div>
     </div>
   </div>
 </div></section>
@@ -194,18 +213,6 @@ footer a{color:#fff;text-decoration:none}
   </div>
 </div></section>
 
-<section class="bg" id="coche"><div class="w">
-  <h2>Un ejemplo: tu coche</h2>
-  <p class="sub">Luces encendidas, mal aparcado, un golpe… Te avisan en segundos, sin tu número.<br><b style="color:var(--ink)">Quien escanea no necesita ninguna app: basta con la cámara del móvil.</b></p>
-  <div class="carrow">
-    <figure class="cf big"><img class="tint" src="/img/mustang.png?v=4" alt="Mustang con las pegatinas Scan 2 Alert en el parabrisas y la ventanilla"><figcaption>Pégala por dentro del cristal, en espejo.<br>Elige un rojo intenso o un color más discreto: <span class="sw"><button type="button" class="swb on" data-c="#fe0000" title="Rojo" aria-label="Rojo" style="background:#fe0000"></button><button type="button" class="swb" data-c="#ff3300" title="Naranja" aria-label="Naranja" style="background:#ff3300"></button><button type="button" class="swb" data-c="#f6df00" title="Amarillo" aria-label="Amarillo" style="background:#f6df00"></button><button type="button" class="swb" data-c="#2e9e3a" title="Verde" aria-label="Verde" style="background:#2e9e3a"></button><button type="button" class="swb" data-c="#f0599b" title="Rosa" aria-label="Rosa" style="background:#f0599b"></button><button type="button" class="swb" data-c="#004c98" title="Azul" aria-label="Azul" style="background:#004c98"></button><button type="button" class="swb" data-c="#009cd7" title="Azul claro" aria-label="Azul claro" style="background:#009cd7"></button><button type="button" class="swb" data-c="#b4b9bc" title="Gris claro" aria-label="Gris claro" style="background:#b4b9bc"></button><button type="button" class="swb" data-c="#4a4f53" title="Gris oscuro" aria-label="Gris oscuro" style="background:#4a4f53"></button></span></figcaption></figure>
-    <figure class="cf"><img class="tint" src="/img/pegatina-qr-redondeado.png" alt="Pegatina vertical"><figcaption>Parabrisas y luna trasera</figcaption></figure>
-    <figure class="cf"><img class="tint" src="/img/pegatina-horizontal.png?v=2" alt="Pegatina horizontal" style="width:100%"><figcaption>Ventanillas laterales</figcaption></figure>
-    <figure class="cf"><div class="phw"><img class="bm tl" src="/img/boomerang-rojo.png" alt=""><img class="bm tr" src="/img/boomerang-rojo.png" alt=""><img class="bm bl" src="/img/boomerang-rojo.png" alt=""><img class="bm br" src="/img/boomerang-rojo.png" alt=""><div class="ph" aria-label="Móvil sonando con la alerta a pantalla completa"><div class="scr"><small class="mm">Mi Mustang molesta</small><span class="sir"><img class="bn" src="/img/sirena-bn.png" alt=""><img class="rj" src="/img/sirena.png" alt=""></span><b>¡ALERTA!</b><em>Te avisan de tu coche</em></div></div></div><figcaption>Sirena en tu móvil</figcaption></figure>
-  </div>
-  <div class="tiles"><div><i><svg viewBox="0 0 24 24" width="40" height="40" style="display:block;margin:0 auto"><rect width="24" height="24" rx="7" fill="#1f86e0"/><path d="M8 8l8 8-4 3V5l4 3-8 8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Se activa sola</b><small>al desconectarse del Bluetooth del coche</small></div><div><i>🚗</i><b>Se apaga</b><small>al conducir</small></div><div><i>🏠</i><b>No suena</b><small>en lugares seguros</small></div><div><i>🚨</i><b>Sirena</b><small>a pantalla completa</small></div><div><i>💬</i><b>Chat</b><small>sin dar tu número</small></div><div><i>✅</i><b>Sabes</b><small>si lo han leído</small></div></div>
-</div></section>
-
 <section><div class="w">
   <h2>Un código para cada cosa</h2>
   <p class="sub">Las pegatinas vienen por colores según el uso, para que se reconozcan de un vistazo. Pero el color es solo una guía: <b style="color:var(--ink)">cada código lo configuras tú</b>, con uno o varios medios a la vez, y puedes cambiarlos cuando quieras.</p>
@@ -216,6 +223,28 @@ footer a{color:#fff;text-decoration:none}
     <div class="k t"><b>Scan 2 Contact</b><p>Para que te escriban o te llamen sin publicar tu número.</p></div>
   </div>
   <div class="medios"><span class="ml">Elige los medios de cada código:</span><span class="md" style="--c:#e8352b">🚨 Alerta</span><span class="md" style="--c:#2fc23a">💬 Chat</span><span class="md" style="--c:#1f86e0">✉️ Mensaje</span><span class="md" style="--c:#1d1f22">📞 Llamada</span><span class="md" style="--c:#8d9396">🔗 Enlace</span><span class="md" style="--c:#c98a2b">ℹ️ Info</span></div>
+</div></section>
+
+<section id="grupos"><div class="w split">
+  <div>
+    <h2>Juega con tus amigos: ¿quién es quién?</h2>
+    <p class="sub" style="margin-bottom:18px">Un código de grupo en la mesa, en clase o en una fiesta. Todos los que lo escanean entran en el mismo chat, cada uno con un alias al azar. <b style="color:var(--ink)">Nadie sabe quién es quién hasta que cada participante revela su nombre.</b></p>
+    <ul class="gl">
+      <li><b>Habla de temas tabú sin miedo.</b> Solo es posible porque aquí no hay números de teléfono.</li>
+      <li><b>Cada uno decide</b> si dice su nombre y cuándo.</li>
+      <li><b>Con freno al mal rollo:</b> los insultos silencian a quien los escribe.</li>
+      <li>Para entrar en un grupo hace falta la app, así a todos les llegan los avisos.</li>
+    </ul>
+    <div class="ctas" style="margin-top:22px"><a class="btn red" href="/app/">Crear mi grupo gratis</a></div>
+  </div>
+  <div class="gchat" aria-label="Ejemplo de chat de grupo anónimo">
+    <div class="gh"><span>🎭</span><div><b>Cena del viernes</b><small>Anónimo · 5 participantes</small></div></div>
+    <div class="gm"><i style="color:#1f86e0">Zorro azul</i>¿Quién se ha pedido la última croqueta?</div>
+    <div class="gm"><i style="color:#2fa84a">Búho verde</i>Yo no he sido 👀</div>
+    <div class="gm me"><i>Tú · Panda rosa</i>Sospecho de Búho verde…</div>
+    <div class="gm"><i style="color:#c9861a">Tigre naranja</i>¿Alguien se atreve a decir quién es?</div>
+    <div class="gm rev"><i style="color:#7a52c7">Marta <small>(era Lobo morado)</small></i>¡Era yo! 🙋‍♀️</div>
+  </div>
 </div></section>
 
 <section id="usos" class="bg"><div class="w">
@@ -365,8 +394,9 @@ footer a{color:#fff;text-decoration:none}
   <details><summary>¿Quien escanea necesita instalar algo?</summary><p>No. Basta con la cámara del móvil: se abre una página web desde la que te avisa, te escribe o te llama.</p></details>
   <details><summary>¿Ven mi número de teléfono o mis datos?</summary><p>No. Quien escanea solo ve el nombre que tú le pongas al código y los medios que hayas activado. Y si quieres más privacidad, en los ajustes del código marca <b>«Ocultar trazabilidad»</b>: ni siquiera verá de qué código viene el chat.</p>
   <div class="cap" aria-label="Opción Ocultar trazabilidad en los ajustes del código"><span class="tick">✓</span><div><b>Ocultar trazabilidad</b><small>Quien escanee no verá el número de este código en sus chats (verá «Código con trazabilidad oculta»)</small></div></div></details>
-  <details><summary>¿Y si alguien lo usa para molestar?</summary><p>Puedes bloquear a esa persona desde el chat, cambiar los medios de contacto o desactivar el código en cualquier momento.</p>
+  <details><summary>¿Y si alguien lo usa para molestar?</summary><p>Puedes bloquear a esa persona desde el chat, cambiar los medios de contacto o desactivar el código en cualquier momento. Y si te amenaza o te acosa, pulsa <b>🚩 Denunciar</b>: queda prueba de la conversación, aunque la otra persona borre sus mensajes. Privado, pero no impune.</p>
   <div class="cap" style="align-items:center"><span class="pwr on" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></span><span class="pwr" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></span><div><b>Función ON / OFF</b><small>Cada código tiene su botón de encendido. Apágalo y nadie podrá contactarte por él hasta que lo vuelvas a encender.</small></div></div></details>
+  <details><summary>¿Dónde se guardan mis conversaciones?</summary><p>Tus chats se guardan en tu móvil, no en nuestro servidor: de ahí se borran en cuanto llegan a la otra persona. Las alertas y los mensajes que te dejan cuando no estás sí se guardan, para que no los pierdas.</p></details>
   <details><summary>¿Funciona en iPhone?</summary><p>Sí. Escanear y avisar funciona en cualquier móvil. En iPhone instala la app desde Safari: pulsa <b>Descargar app iPhone</b> y sigue los 3 pasos. Recibirás los avisos como notificaciones; la alerta con sirena a pantalla completa, de momento, solo está en la app de Android.</p></details>
   <details><summary>¿Cómo vinculo una pegatina impresa?</summary><p>Abre la app Scan2Com, escanea el código de la pegatina con el escáner de la app y quedará asociada a tu cuenta.</p></details>
 </div></section>

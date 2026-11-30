@@ -35,8 +35,8 @@ body{font-family:Inter,system-ui,sans-serif;color:var(--ink);max-width:560px;mar
 .tabs button{flex:1;padding:13px 0;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:#9a9a9a;border-bottom:4px solid transparent;letter-spacing:.06em;cursor:pointer}
 .tabs button.on{color:#fff}.tabs.tabs4 button{font-size:13px;letter-spacing:.02em}
 .qrbar-ib{flex-direction:column;gap:1px;width:auto!important;min-width:52px;height:auto!important;padding:4px 2px!important}.qrbar-ib small{font-size:10px;color:#9aa0a6;font-weight:500}
-details.blk{border-radius:14px;background:var(--v2card,#1b2023);margin:10px 0;padding:0 14px}details.blk[open]{padding-bottom:12px}
-details.blk>summary{list-style:none;cursor:pointer;padding:14px 0;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--v2sub,#9aa0a6);display:flex;align-items:center;gap:8px}details.blk>summary::-webkit-details-marker{display:none}
+details.blk{border-radius:14px;background:var(--v2card,#1b2023);margin:10px 0;padding:0 14px;border:2px solid rgba(150,156,162,.8)}details.blk[open]{padding-bottom:12px}details.blk[open]>summary{border-radius:14px 14px 0 0;box-shadow:0 6px 8px -8px rgba(0,0,0,.6)}
+details.blk>summary{list-style:none;cursor:pointer;padding:14px;margin:0 -14px;position:sticky;top:-16px;z-index:4;background:var(--v2card,#1b2023);border-radius:14px;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--v2sub,#9aa0a6);display:flex;align-items:center;gap:8px}details.blk>summary::-webkit-details-marker{display:none}
 details.blk>summary::after{content:'';margin-left:auto;width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-64 -64 128 128%22%3E%3Cpath d=%22M53.7 0.0C51.9 0.2 47.7 0.5 44.7 0.9C41.7 1.3 38.7 1.7 35.7 2.3C32.7 3.0 29.7 3.7 26.7 4.8C23.7 6.0 20.6 6.9 17.7 9.0C14.9 11.1 11.6 14.4 9.4 17.3C7.3 20.2 6.2 23.3 5.1 26.3C4.0 29.3 3.4 32.3 2.8 35.3C2.1 38.2 1.6 41.2 1.2 44.2C0.7 47.2 0.4 50.2 0.2 53.2C0.0 56.2 0.0 59.2 0.0 62.2C-0.0 65.2 0.0 68.2 0.0 71.2C0.0 74.2 -0.0 77.2 0.0 80.2C0.0 83.2 0.0 86.2 0.2 89.2C0.4 92.2 -0.3 97.1 1.2 98.2C2.6 99.2 7.4 97.4 9.2 95.4C11.1 93.4 11.6 89.4 12.2 86.4C12.8 83.4 12.6 80.4 12.9 77.4C13.2 74.4 13.5 71.4 13.8 68.4C14.2 65.4 14.5 62.4 15.0 59.4C15.4 56.5 15.9 53.5 16.6 50.5C17.2 47.5 17.9 44.5 18.9 41.5C19.9 38.5 20.5 35.4 22.4 32.5C24.2 29.6 27.4 26.2 30.2 24.0C33.0 21.8 36.2 20.5 39.2 19.4C42.2 18.2 45.2 17.7 48.2 17.1C51.2 16.4 54.1 15.9 57.1 15.4C60.1 14.9 63.1 14.4 66.1 14.1C69.1 13.7 72.1 13.4 75.1 13.1C78.1 12.8 81.1 12.7 84.1 12.2C87.1 11.8 90.5 12.0 93.1 10.4C95.7 8.8 100.1 4.2 99.8 2.5C99.5 0.9 94.2 0.8 91.2 0.5C88.3 0.1 85.3 0.3 82.3 0.2C79.3 0.2 76.3 0.0 73.3 0.0C70.3 -0.0 67.3 0.0 64.3 0.0C61.3 0.0 57.1 0.0 55.3 0.0C53.5 0.0 55.5 -0.2 53.7 0.0Z%22 transform=%22rotate(-135) translate(-27 -27)%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-64 -64 128 128%22%3E%3Cpath d=%22M53.7 0.0C51.9 0.2 47.7 0.5 44.7 0.9C41.7 1.3 38.7 1.7 35.7 2.3C32.7 3.0 29.7 3.7 26.7 4.8C23.7 6.0 20.6 6.9 17.7 9.0C14.9 11.1 11.6 14.4 9.4 17.3C7.3 20.2 6.2 23.3 5.1 26.3C4.0 29.3 3.4 32.3 2.8 35.3C2.1 38.2 1.6 41.2 1.2 44.2C0.7 47.2 0.4 50.2 0.2 53.2C0.0 56.2 0.0 59.2 0.0 62.2C-0.0 65.2 0.0 68.2 0.0 71.2C0.0 74.2 -0.0 77.2 0.0 80.2C0.0 83.2 0.0 86.2 0.2 89.2C0.4 92.2 -0.3 97.1 1.2 98.2C2.6 99.2 7.4 97.4 9.2 95.4C11.1 93.4 11.6 89.4 12.2 86.4C12.8 83.4 12.6 80.4 12.9 77.4C13.2 74.4 13.5 71.4 13.8 68.4C14.2 65.4 14.5 62.4 15.0 59.4C15.4 56.5 15.9 53.5 16.6 50.5C17.2 47.5 17.9 44.5 18.9 41.5C19.9 38.5 20.5 35.4 22.4 32.5C24.2 29.6 27.4 26.2 30.2 24.0C33.0 21.8 36.2 20.5 39.2 19.4C42.2 18.2 45.2 17.7 48.2 17.1C51.2 16.4 54.1 15.9 57.1 15.4C60.1 14.9 63.1 14.4 66.1 14.1C69.1 13.7 72.1 13.4 75.1 13.1C78.1 12.8 81.1 12.7 84.1 12.2C87.1 11.8 90.5 12.0 93.1 10.4C95.7 8.8 100.1 4.2 99.8 2.5C99.5 0.9 94.2 0.8 91.2 0.5C88.3 0.1 85.3 0.3 82.3 0.2C79.3 0.2 76.3 0.0 73.3 0.0C70.3 -0.0 67.3 0.0 64.3 0.0C61.3 0.0 57.1 0.0 55.3 0.0C53.5 0.0 55.5 -0.2 53.7 0.0Z%22 transform=%22rotate(-135) translate(-27 -27)%22/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s}details.blk[open]>summary::after{transform:rotate(180deg)}
 details.blk>summary em{font-style:normal;font-weight:500;letter-spacing:0;color:var(--v2txt,#e8eaed);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}details.blk[open]>summary em{display:none}
 .rbar{height:6px;border-radius:3px;background:rgba(127,127,127,.25);margin-top:6px;overflow:hidden}.rbar i{display:block;height:100%;border-radius:3px;background:#2fc23a;transition:width .6s}.rbt{font-size:12px;color:var(--v2sub,#9aa0a6);margin-top:3px}
@@ -91,6 +91,7 @@ label{font-size:13px;color:var(--mut)}
 .alarm{position:fixed;inset:0;background:#fff;color:#222;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;gap:10px;animation:bgflash 1.2s infinite}
 .sheet{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:rgba(0,0,0,.55)}
 .quota{font-size:13px;color:#777;line-height:1.45}.quota.full{color:#e8352b;background:rgba(232,53,43,.08);border:1px solid rgba(232,53,43,.35);border-radius:12px;padding:10px 12px}
+.phic{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0 2px}.phic button{display:flex;flex-direction:column;align-items:center;gap:2px;width:54px;flex:1 1 0;min-width:48px;max-width:64px;padding:6px 0 4px;border-radius:10px;border:1.5px solid rgba(128,128,128,.4);background:none;color:var(--pc);cursor:pointer;opacity:.45}.phic button i{font-style:normal;font-size:10.5px;color:#888}.phic button.on{opacity:1;border-color:var(--pc);background:color-mix(in srgb,var(--pc) 10%,transparent)}.phic button.on i{color:var(--pc);font-weight:600}
 [data-ccol],[data-cpaint]{position:relative}.swon{outline:3px solid #2fc23a;outline-offset:3px}.swon::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
 .vipt{display:inline-block;margin:0 4px;padding:1px 8px;border-radius:10px;background:linear-gradient(135deg,#f6d365,#e8b923);color:#3a2c00;font-size:12px;font-weight:800;vertical-align:1px}
 .vipq{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:10.5px;padding:1px 6px;z-index:2;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35)}
@@ -374,6 +375,9 @@ html.dark .page .ev.new{background:var(--v2card)}
 .srbar{position:absolute;left:0;right:0;top:100%;z-index:8;display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--v2card,#1b2023);border-bottom:1px solid rgba(128,128,128,.25)}.srbar input{flex:1;min-width:0;font-size:15px;padding:8px 10px;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit}.srbar button{background:none;border:0;color:inherit;font-size:15px;padding:6px}.srbar span{font-size:12px;opacity:.7;min-width:30px;text-align:center}#ms .m.hit{outline:2px solid rgba(232,185,35,.55);outline-offset:2px}#ms .m.hitc{outline:3px solid #e8b923}
 .mdel{display:block;margin:18px auto 6px;background:none;border:0;color:#e8352b;font-size:13.5px;text-decoration:underline;cursor:pointer}
 #lockv{position:fixed;inset:0;z-index:99999;background:#121519;color:#fff;display:grid;place-items:center}.lockb{display:flex;flex-direction:column;align-items:center;width:min(320px,86vw);text-align:center}#lockp{width:100%;font-size:28px;letter-spacing:.4em;text-align:center;padding:10px;border-radius:12px;border:1px solid #3a3f45;background:#1b2023;color:#fff;margin-bottom:4px}
+/* Avanzado (ajustes del código): cada sección con su título de color y su contorno */
+.gppl{display:inline-flex;align-items:center;margin:2px 0 0}.gico{display:block;font-size:18px;line-height:20px;text-align:center;width:18px}.gppl i{display:grid;place-items:center;width:32px;height:32px;margin-right:-7px;border-radius:50%;font-size:15px;box-shadow:0 0 0 2px var(--v2card,#1b2023)}.gppl i svg{width:72%;height:72%}.gppl b{margin:0 10px 0 16px;color:#888;font-size:18px}
+.asec{border:1px solid rgba(140,146,152,.35);border-radius:16px;margin:12px 0;padding:0 12px 10px}.asech{display:flex;align-items:center;gap:8px;background:rgba(140,146,152,.18);color:inherit;font-weight:800;font-size:12.5px;letter-spacing:.05em;padding:8px 12px;border-radius:13px 13px 0 0;margin:0 -12px 8px}
 /* trazabilidad: cada sección enmarcada con su color y el título fijo arriba al bajar */
 .tsec{--tc:#2fc23a;margin:14px 8px 6px;border:2px solid var(--tc);border-radius:18px;padding-bottom:6px}.tsec.tscan{--tc:#1f86e0}.tsec.tgrp{--tc:#7a52c7}.tsech{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;background:var(--tc);color:#fff;font-weight:800;font-size:12.5px;letter-spacing:.05em;padding:9px 14px;border-radius:15px 15px 0 0;margin:-1px -1px 4px}.tsech span{flex:1}.tsech small{background:rgba(255,255,255,.25);border-radius:10px;padding:1px 8px;font-size:12px}.tsech svg{flex:none}
 #cvl{background:none;border:0;color:#fff;width:46px;height:46px;display:grid;place-items:center;border-radius:50%}#cvl.on{color:#ffd23f;background:rgba(255,210,63,.18)}#cvl.on svg{fill:#ffd23f}
@@ -1046,6 +1050,11 @@ const IC = {
   stop: s => SV('<rect x="7" y="6" width="4" height="12" fill="currentColor" stroke="none"/><rect x="13" y="6" width="4" height="12" fill="currentColor" stroke="none"/>', s),
   refresh: s => SV('<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>', s),
   lock: s => SV('<rect x="5" y="11" width="14" height="10" rx="1.5" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', s),
+  clock: s => SV('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>', s),
+  reply: s => SV('<path d="M9.5 14.5L4 9l5.5-5.5"/><path d="M4 9h10a6 6 0 0 1 6 6v4"/>', s),
+  transfer: s => SV('<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>', s),
+  users: s => SV('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.8 3.2-6 6.5-6s6 2.2 6.5 6"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M17.5 14.3c2.3.7 3.7 2.8 4 5.7"/>', s),
+  route: s => SV('<circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8.2 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.8"/>', s),
   bell: s => SV('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" fill="currentColor" stroke="none"/><path d="M10 20a2 2 0 0 0 4 0"/>', s)
 };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -2610,7 +2619,9 @@ async function renderEdit() {
     </details><details class="blk" ${isNew ? 'open' : ''}><summary>DISEÑO DEL QR</summary>
     ${locked ? '<div class="hint" style="margin:2px 0 8px">Este código viene de una pegatina impresa.</div>' : ''}<div class="dsg">${designsFor(c).map(([k, t]) => `<button type="button" data-dsg="${k}" class="${designOf(c) === k ? 'on' : ''}">${FRAME()}<canvas></canvas>${t}</button>`).join('')}</div>
     <div id="ccol" style="display:${isCar(c) ? 'flex' : 'none'};flex-wrap:wrap;gap:8px;margin:6px 0 4px;align-items:center"><span style="font-size:13px;color:#666;width:100%">Color de la pegatina</span>${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-ccol="${k}" title="${t}" aria-label="${t}" style="width:34px;height:34px;border-radius:50%;background:${h};border:0;box-shadow:0 0 0 1px rgba(128,128,128,.5);cursor:pointer"${carColor(c)[0] === k ? ' class="swon"' : ''}></button>`).join('')}
-      <label style="width:100%;margin-top:6px">Texto de la pegatina <span style="font-weight:400;color:#888">${c.vip ? '(<b class="vipt">VIP</b> la línea entera, también «Scan 2»)' : '(donde pone «Alert»)'}</span></label><input id="ctxt" value="${esc(c.vip ? carLine(c) : carText(c))}" maxlength="${c.vip ? 40 : 30}" placeholder="${c.vip ? 'Scan 2 Alert' : 'Alert'}" style="width:100%"><div class="hint" id="ctxh" style="width:100%;margin:2px 0 0">Vertical: si es largo, la letra se hace más pequeña. Horizontal: la pegatina se alarga o se acorta con el texto.</div></div>
+      <label style="width:100%;margin-top:6px">Texto de la pegatina <span style="font-weight:400;color:#888">${c.vip ? '(<b class="vipt">VIP</b> la línea entera, también «Scan 2»)' : '(donde pone «Alert»)'}</span></label><input id="ctxt" value="${esc(c.vip ? carLine(c) : carText(c))}" maxlength="${c.vip ? 40 : 30}" placeholder="${c.vip ? 'Scan 2 Alert' : 'Alert'}" style="width:100%"><div class="hint" id="ctxh" style="width:100%;margin:2px 0 0">Vertical: si es largo, la letra se hace más pequeña. Horizontal: la pegatina se alarga o se acorta con el texto.</div>
+      <label style="width:100%;margin-top:8px">Iconos en el móvil de la pegatina <span style="font-weight:400;color:#888">(toca para ponerlo o quitarlo)</span></label>
+      <div class="phic" style="width:100%">${PH_IC.map(([k, t, col, ic]) => `<button type="button" data-phic="${k}" title="${t}" aria-label="${t}" class="${carIcons(c).includes(k) ? 'on' : ''}" style="--pc:${col}">${IC[ic](22)}<i>${t}</i></button>`).join('')}</div></div>
     </details><details class="blk" open><summary><span class="req">MEDIOS DE COMUNICACIÓN</span></summary><div class="hint">Elige al menos uno.</div>
     <label class="chk"><input type="checkbox" id="c0" ${c.ch_info ? 'checked' : ''}> <span style="color:#e8b923">${IC.info(20)}</span> Info <span style="color:#999;font-size:13px">· un texto para quien escanee</span></label>
     <div id="ibox" class="sub" style="display:${c.ch_info ? 'block' : 'none'};margin-left:30px"><div class="hint" style="font-weight:600;color:#555;margin-top:2px">Lo que ve quien escanea</div>
@@ -2637,30 +2648,30 @@ async function renderEdit() {
     </div>
     </div>
     <label class="chk"><input type="checkbox" id="c3" ${c.ch_chat || c.ch_call ? 'checked' : ''}> <span style="color:#2fc23a">${IC.chat(20)}</span> Chat</label>
-    <label class="chk sub"><input type="checkbox" id="c6" ${c.group_chat ? 'checked' : ''}> <span style="flex:1">Chat de grupo <span style="font-size:13px;color:#888">· todos los que escaneen entran en el mismo chat, cada uno con un alias al azar (Zorro azul…) que puede revelar</span></span></label>
-    <div id="chbox" style="display:${c.ch_chat || c.ch_call ? 'block' : 'none'}"><label class="chk sub"><input type="checkbox" id="c4" ${c.ch_call ? 'checked' : ''}> <span style="color:#2fc23a">${IC.phone(18)}</span> Con llamadas <span style="font-size:13px;color:#888">· también te pueden llamar</span></label>
+    <label class="chk sub" style="display:grid;grid-template-columns:20px 18px 1fr;column-gap:10px;row-gap:6px;align-items:start"><input type="checkbox" id="c6" ${c.group_chat ? 'checked' : ''} style="margin-top:1px"><span class="gico">🎭</span><span>Chat de grupo <span style="font-size:13px;color:#888">· todos los que escaneen entran en el mismo chat. Empezáis siendo anónimos, cada uno con su antifaz y un alias al azar (Zorro azul…), hasta que cada uno decida quitárselo. Así el chat anónimo se convierte en un chat de amigos.</span></span><span class="gppl" style="grid-column:3">${GPPL(true)}<b>→</b>${GPPL(false)}</span></label>
+    <div id="chbox" style="display:${c.ch_chat || c.ch_call ? 'block' : 'none'}"><label class="chk sub"><input type="checkbox" id="c4" ${c.ch_call ? 'checked' : ''}> <span style="color:#2fc23a">${IC.phone(18)}</span> Con llamadas</label>
     <div id="cbox" style="display:${c.ch_call ? 'block' : 'none'};margin:0 0 6px 60px">
-      <label class="chk sub" style="margin-left:0"><input type="radio" name="cm" id="cmA" ${c.call_app !== false ? 'checked' : ''}> Por la app · <span style="font-size:13px;color:#888">te llaman sin ver tu número</span></label>
-      <label class="chk sub" style="margin-left:0"><input type="radio" name="cm" id="cmT" ${c.call_app === false ? 'checked' : ''}> A mi teléfono · <span style="font-size:13px;color:#888">se muestra el número</span></label></div>
+      <label class="chk sub" style="margin-left:0"><input type="radio" name="cm" id="cmA" ${c.call_app !== false ? 'checked' : ''}> <span>Por la app <span style="font-size:13px;color:#888">· te llaman sin ver tu número</span></span></label>
+      <label class="chk sub" style="margin-left:0"><input type="radio" name="cm" id="cmT" ${c.call_app === false ? 'checked' : ''}> <span>A mi teléfono <span style="font-size:13px;color:#888">· se muestra tu número</span></span></label></div>
     <div id="pbox" style="display:${c.ch_call && c.call_app === false ? 'block' : 'none'}"><div class="hint" style="color:#e8352b;font-weight:600;margin:4px 0 6px">⚠️ Quien escanee verá tu número. Para no darlo, elige «Por la app».</div><label id="l4" class="req">Teléfono que se mostrará</label><input id="f4" value="${esc(c.phone)}" placeholder="Ej. 600 000 000" type="tel" maxlength="20"></div>
     </div>
     <label class="chk"><input type="checkbox" id="c7" ${c.ch_redirect ? 'checked' : ''}> <span style="color:#e0249a">${IC.globe(20)}</span> Enlace web dinámico</label>
     <div id="rbox" style="display:${c.ch_redirect ? 'block' : 'none'}"><label class="req">Dirección web</label><input id="f7" type="url" inputmode="url" value="${esc(c.redirect_url)}" placeholder="www.ejemplo.com" maxlength="500">
       <div class="hint" id="rdw" style="color:#d63cc8;font-weight:600;display:none">Los demás medios quedan congelados mientras uses la redirección: se mantienen como los dejaste y vuelven al quitarla.</div><div class="hint">Quien escanee irá directamente a esta web, sin ver los demás medios. Puedes cambiarla cuando quieras, aunque el código ya esté impreso.</div></div>
     </details><details class="blk"><summary>AVANZADO</summary>
-    ${(() => { const sc = c.schedule || null, days = sc?.days || [1, 2, 3, 4, 5]; return `<div class="section">HORARIO</div>
+    ${(() => { const sc = c.schedule || null, days = sc?.days || [1, 2, 3, 4, 5]; return `<div class="asec"><div class="asech">${IC.clock(17)}HORARIO</div>
       <label class="chk"><input type="checkbox" id="sch" ${sc ? 'checked' : ''}> <span>Activo solo en un horario <span style="font-size:12.5px;color:#888">· fuera de él, quien escanee verá el código apagado</span></span></label>
       <div id="schw" style="display:${sc ? 'block' : 'none'};margin:6px 0 4px 30px"><div class="dayr">${['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d, i) => `<label><input type="checkbox" data-day="${i + 1}" ${days.includes(i + 1) ? 'checked' : ''}><span>${d}</span></label>`).join('')}</div>
         <div style="display:flex;gap:10px;align-items:center;margin-top:8px;font-size:14px">De <input type="time" id="schf" value="${esc(sc?.from || '09:00')}" style="width:auto;margin:0"> a <input type="time" id="scht" value="${esc(sc?.to || '18:00')}" style="width:auto;margin:0"></div><div style="font-size:12px;color:#888;margin-top:4px">Hora de España.</div></div>`; })()}
-    <div class="section">RESPUESTA AUTOMÁTICA</div>
+    </div><div class="asec"><div class="asech">${IC.reply(17)}RESPUESTA AUTOMÁTICA</div>
     <div style="font-size:13px;color:#777">Si alguien te escribe por el chat, se le contesta solo con este texto (una vez cada 12 h, si tú no has escrito). Déjalo vacío para no usarla.</div>
-    <textarea id="arp" rows="2" maxlength="300" placeholder="Ej. Estoy conduciendo, te contesto en cuanto pueda." style="margin-top:6px">${esc(c.auto_reply || '')}</textarea>
-    ${isNew ? '' : `<div class="section">TRANSFERIR ESTE CÓDIGO</div><div style="font-size:13px;color:#777">Pásalo a otra cuenta de Scan2Com (p. ej. si vendes el coche). Tus chats de este código se quedan contigo.</div>
-      <div style="display:flex;gap:6px;align-items:center"><input id="trf" type="email" placeholder="Email de la nueva cuenta" style="margin:6px 0"><button class="btn sm light" id="trb">Transferir</button></div>`}
-    ${isNew ? '' : `<div class="section">USUARIOS VINCULADOS</div><div style="font-size:13px;color:#777">También reciben las alertas y los chats de este código.</div>
+    <textarea id="arp" rows="2" maxlength="300" placeholder="Ej. Estoy conduciendo, te contesto en cuanto pueda." style="margin-top:6px">${esc(c.auto_reply || '')}</textarea></div>
+    ${isNew ? '' : `<div class="asec"><div class="asech">${IC.transfer(17)}TRANSFERIR ESTE CÓDIGO</div><div style="font-size:13px;color:#777">Pásalo a otra cuenta de Scan2Com (p. ej. si vendes el coche). Tus chats de este código se quedan contigo.</div>
+      <div style="display:flex;gap:6px;align-items:center"><input id="trf" type="email" placeholder="Email de la nueva cuenta" style="margin:6px 0"><button class="btn sm light" id="trb">Transferir</button></div></div>`}
+    ${isNew ? '' : `<div class="asec"><div class="asech">${IC.users(17)}USUARIOS VINCULADOS</div><div style="font-size:13px;color:#777">También reciben las alertas y los chats de este código.</div>
       <div>${mem.map(m => `<span class="pill">${IC.avatar(16, true)} ${esc(m.display_name || 'usuario')}<button class="back" style="font-size:13px" data-rm="${m.user_id}">✕</button></span>`).join('') || '<div style="font-size:13px;color:#999;margin:6px 0">Nadie vinculado.</div>'}</div>
-      <div style="display:flex;gap:6px;align-items:center"><input id="f6" type="email" placeholder="Email de otro usuario de Scan2Com" style="margin:6px 0"><button class="btn sm light" id="addm">Vincular</button></div>`}
-    <label class="chk" style="margin-top:12px"><input type="checkbox" id="ht" ${c.style?.hide_trace ? 'checked' : ''}> Ocultar trazabilidad <span style="font-size:12px;color:#888">· quien escanee no verá el número de este código en sus chats (verá «Código con trazabilidad oculta»). Solo afecta a los chats nuevos: los ya creados se quedan como estaban.</span></label>
+      <div style="display:flex;gap:6px;align-items:center"><input id="f6" type="email" placeholder="Email de otro usuario de Scan2Com" style="margin:6px 0"><button class="btn sm light" id="addm">Vincular</button></div></div>`}
+    <div class="asec"><div class="asech">${IC.route(17)}TRAZABILIDAD</div><label class="chk" style="margin-top:4px"><input type="checkbox" id="ht" ${c.style?.hide_trace ? 'checked' : ''}> <span>Ocultar trazabilidad <span style="font-size:12px;color:#888">· quien escanee no verá el número de este código en sus chats (verá «Código con trazabilidad oculta»). Solo afecta a los chats nuevos: los ya creados se quedan como estaban.</span></span></label></div>
     </details>
     ${S.err ? `<div class="err">${esc(S.err)}</div>` : ''}
     <div class="stickpad"></div><div class="stickbar"><button class="btn" id="sv" ${S.busy ? 'disabled' : ''}>Guardar</button>
@@ -2668,18 +2679,18 @@ async function renderEdit() {
   $('#bk').onclick = () => { S.err = ''; S.view = null; render(); };
   let selType = c.type || 'link', selDsg = designOf(c), selCol = carColor(c)[0], selPaint = carPaint(c)[0], unlocked = !locked;
   // pegatina impresa: antes de cambiar el diseño o el color, preguntar (el código puede reutilizarse si la pegatina se rompe)
-  const askUnlock = go => {
+  const askUnlock = (go, no) => {
     if (unlocked) return go();
     $('#overlay').innerHTML = `<div class="sheet keep" id="ul"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:22px 18px calc(20px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
       <div style="font-weight:700;font-size:18px;margin-bottom:6px">¿Cambiar el diseño?</div>
       <div style="font-size:15px;color:#555;line-height:1.45;margin-bottom:16px">Este código es de una <b>pegatina impresa</b>. Si cambias su diseño, en la app ya no se verá igual que la pegatina. Hazlo solo si vas a usar el código en otra pegatina.</div>
       <button class="btn red" id="ulok" style="margin-bottom:8px">Sí, cambiar el diseño</button><button class="btn light" id="ulno">Cancelar</button></div></div>`;
-    $('#ul').onclick = $('#ulno').onclick = () => { $('#overlay').innerHTML = ''; };
+    $('#ul').onclick = $('#ulno').onclick = () => { $('#overlay').innerHTML = ''; no?.(); };
     $('#ulok').onclick = () => { $('#overlay').innerHTML = ''; unlocked = true; go(); };
   };
   // VIP: se escribe la línea entera (selTxt = línea); los demás, solo lo que va tras «Scan 2» (selTxt = palabra)
-  const DEF = c.vip ? 'Scan 2 Alert' : 'Alert', txtStyle = () => c.vip ? { car_line: selTxt } : { car_text: selTxt }, lineOf = t => c.vip ? t : 'Scan 2 ' + t;
-  let selTxt = c.vip ? carLine(c) : carText(c);
+  const DEF = c.vip ? 'Scan 2 Alert' : 'Alert', txtStyle = () => ({ ...(c.vip ? { car_line: selTxt } : { car_text: selTxt }), car_icons: selIc }), lineOf = t => c.vip ? t : 'Scan 2 ' + t;
+  let selTxt = c.vip ? carLine(c) : carText(c), selIc = carIcons(c);
   const carPrev = () => ['car', 'carh'].forEach(k => { const b = app.querySelector(`[data-dsg="${k}"]`); if (b) drawDesign(b.querySelector('canvas'), { vip: c.vip, style: { design: k, car_color: selCol, ...txtStyle() } }, `${SITE}/s/${c.id || 'EJEMPLO1'}`); });
   // texto de la pegatina: solo deja escribir lo que cabe en la pegatina elegida
   if ($('#ctxt')) { let last = $('#ctxt').value, t = 0;
@@ -2689,6 +2700,9 @@ async function renderEdit() {
       last = el.value; selTxt = v.trim() || DEF; $('#ctxh').textContent = f.h && !f.v ? 'Este texto solo cabe en la pegatina horizontal.' : 'Vertical: si es largo, la letra se hace más pequeña. Horizontal: la pegatina se alarga o se acorta con el texto.';
       clearTimeout(t); t = setTimeout(carPrev, 150);
     }); }
+  // iconos del móvil: cada toque lo pone o lo quita (se puede dejar ninguno)
+  const phSync = () => app.querySelectorAll('[data-phic]').forEach(b => b.classList.toggle('on', selIc.includes(b.dataset.phic)));
+  app.querySelectorAll('[data-phic]').forEach(b => b.onclick = () => askUnlock(() => { const k = b.dataset.phic; selIc = PH_IC.map(m => m[0]).filter(m => m === k ? !selIc.includes(k) : selIc.includes(m)); phSync(); carPrev(); }));
   app.querySelectorAll('[data-dsg]').forEach(b => {
     drawDesign(b.querySelector('canvas'), { vip: c.vip, style: { ...(c.style || {}), design: b.dataset.dsg, car_color: selCol, ...txtStyle() } }, `${SITE}/s/${c.id || 'EJEMPLO1'}`);
     b.onclick = () => { if (b.dataset.dsg === selDsg) return; askUnlock(() => { selDsg = b.dataset.dsg; app.querySelectorAll('[data-dsg]').forEach(x => x.classList.toggle('on', x === b)); $('#ccol').style.display = isCarD(selDsg) ? 'flex' : 'none'; updBt();
@@ -2743,7 +2757,7 @@ async function renderEdit() {
     if ($('#c4').checked && $('#cmT').checked && !$('#f4').value.trim()) { $('#f4').classList.add('bad'); miss.push('el teléfono (has activado Llamada)'); }
     if (miss.length) app.querySelectorAll('details.blk').forEach(d => { if (d.querySelector('.bad')) d.open = true; });
     if (miss.length) { const e = app.querySelector('.err') || Object.assign(document.createElement('div'), { className: 'err' }); e.textContent = 'Falta ' + miss.join(', ') + '.'; $('#sv').before(e); (app.querySelector('.bad') || $('#sv')).scrollIntoView({ block: 'center' }); return; }
-    const style = { ...(c.style || {}), design: selDsg, car: !!$('#cc')?.checked && !!$('#c2')?.checked, car_paint: selPaint, car_color: selCol, car_text: c.vip ? c.style?.car_text : selTxt === 'Alert' ? undefined : selTxt, car_line: c.vip ? (selTxt === 'Scan 2 Alert' ? undefined : selTxt) : c.style?.car_line, hide_trace: !!$('#ht')?.checked }; if (c.style?.car || c.style?.car_code) style.car_code = true;
+    const style = { ...(c.style || {}), design: selDsg, car: !!$('#cc')?.checked && !!$('#c2')?.checked, car_paint: selPaint, car_color: selCol, car_text: c.vip ? c.style?.car_text : selTxt === 'Alert' ? undefined : selTxt, car_line: c.vip ? (selTxt === 'Scan 2 Alert' ? undefined : selTxt) : c.style?.car_line, hide_trace: !!$('#ht')?.checked, car_icons: selIc.length ? selIc : undefined }; if (c.style?.car || c.style?.car_code) style.car_code = true;
     if (locked && unlocked) style.print_override = true;  // confirmado: el diseño de la pegatina impresa se puede cambiar
     const row = { type: selType, style, name, private_info: $('#f5').value.trim() || null, public_name: pub || null, public_desc: $('#f3').value.trim() || null,
       ch_info: $('#c0').checked, ch_mail: $('#c1').checked, ch_alert: $('#c2').checked, auto_alert: $('#c5').checked, ch_chat: $('#c3').checked, group_chat: $('#c6').checked, ch_call: $('#c3').checked && $('#c4').checked, call_app: !$('#cmT').checked, ch_redirect: $('#c7').checked, redirect_url: urlOk ? url : null, phone: $('#f4').value.trim() || null };
@@ -2801,6 +2815,24 @@ async function prettyQR(text, side) {
 const carText = c => { const t = c?.style?.car_text; return typeof t === 'string' && t.trim() ? t.trim() : 'Alert'; };
 // la línea entera: «Scan 2» + el texto; en los códigos VIP la escribe el dueño entera (puede no llevar «Scan 2»). Luis 30-11-2026
 const carLine = c => c?.vip && typeof c.style?.car_line === 'string' && c.style.car_line.trim() ? c.style.car_line.trim() : 'Scan 2 ' + carText(c);
+// iconos en la pantalla del móvil dibujado de la pegatina (los elige el dueño; ninguno = pantalla como siempre)
+const PH_IC = [['alert', 'Alert', '#e8352b', 'alert'], ['chat', 'Chat', '#2fc23a', 'chat'], ['phone', 'Llamada', '#2fc23a', 'phone'], ['info', 'Info', '#e8b923', 'info'], ['mail', 'Mail', '#1f86e0', 'mail'], ['web', 'Web', '#e0249a', 'globe']];
+const carIcons = c => { const v = c?.style?.car_icons; return Array.isArray(v) ? PH_IC.map(k => k[0]).filter(k => v.includes(k)) : []; };
+// pantallas del móvil: [x0, x1, y0, y1] en la pegatina vertical (1124 x 1532) y horizontal (2388 x 745, no se mueve al alargar)
+const PH_SCR = { v: [849, 931, 1281, 1409], h: [1373, 1499, 408, 600] };
+const phImg = {};
+async function phoneIcons(x, [X0, X1, Y0, Y1], list) {
+  if (!list.length) return;
+  const W = X1 - X0, H = Y1 - Y0, n = list.length; x.fillStyle = '#fff'; x.fillRect(X0, Y0, W, H);
+  let best = { s: 0 }; for (let cols = 1; cols <= n; cols++) { const rows = Math.ceil(n / cols), s = Math.min(W / cols, H / rows) * 0.84; if (s > best.s) best = { s, cols, rows }; }
+  const { s, cols, rows } = best;
+  for (let i = 0; i < n; i++) {
+    const [k, , col, ic] = PH_IC.find(m => m[0] === list[i]);
+    if (!phImg[k]) { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(IC[ic](96).replaceAll('currentColor', col).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); await im.decode(); phImg[k] = im; }
+    const r = Math.floor(i / cols), inRow = r === rows - 1 ? n - r * cols : cols, cx = X0 + W / 2 + (i % cols - (inRow - 1) / 2) * (W / cols), cy = Y0 + H * (r + 0.5) / rows;
+    x.drawImage(phImg[k], cx - s / 2, cy - s / 2, s, s);
+  }
+}
 const carFont = () => carFont.p ||= (async () => { try { const g = await new FontFace('S2CScan', 'url(/app/fonts/s2c-rounded-regular.woff2)').load(); document.fonts.add(g); } catch (e) {} })();
 // recuadro del texto en cada base: [x izquierda, x derecha (fin de la raya), línea base, centro vertical (opcional)]
 // vertical: el texto va a media altura entre la raya baja del cuadro del QR y la raya de la diana; horizontal: entre el borde de arriba y la raya (Luis 30-11-2026)
@@ -2851,6 +2883,7 @@ async function drawSticker(canvas, url, hex, c) {
     x.drawImage(qr, 562.5 * k - side / 2, 568.5 * k - side / 2, side, side);
   }
   drawLine(x, line, box, fit, carLight(c) ? '#000' : '#fff');   // blanco en los colores oscuros, negro en los claros
+  await phoneIcons(x, PH_SCR[hz ? 'h' : 'v'], carIcons(c));
 }
 const DESIGNS = [['square', 'Clásico'], ['round', 'Redondeado'], ['car', 'Pegatina vertical'], ['carh', 'Pegatina horizontal']];
 // los códigos de pegatinas impresas (generador de imprenta) traen además su propia pegatina
@@ -3157,10 +3190,11 @@ async function plainSheetBin(c, url) {
 async function carSheetBin(c, url, mirror) {
   if (!isCar(c)) return plainSheetBin(c, url);
     const line = carLine(c); await carFont();
-    const [base, spec] = await Promise.all([loadImg('/app/img2014/plantilla_coche_txt.png?v=5'), fetch('/app/img2014/plantilla_coche.json?v=6').then(r => r.json())]);
+    const [base, spec] = await Promise.all([loadImg('/app/img2014/plantilla_coche_txt.png?v=5'), fetch('/app/img2014/plantilla_coche.json?v=7').then(r => r.json())]);
     const cv = document.createElement('canvas'); cv.width = base.width; cv.height = base.height;
     const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(base, 0, 0); tintRed(x, cv.width, cv.height, carColor(c)[1]); x.imageSmoothingQuality = 'high';
-    const col = carLight(c) ? '#000' : '#fff'; (spec.lines || []).forEach(b => drawLine(x, line, b, lineFit(x, line, b), col));   // la misma línea en las 4 pegatinas (aquí no se alargan: la letra encoge si hace falta)
+    const col = carLight(c) ? '#000' : '#fff'; (spec.lines || []).forEach(b => drawLine(x, line, b, lineFit(x, line, b), col));
+    for (const r of spec.phones || []) await phoneIcons(x, r, carIcons(c));   // la misma línea en las 4 pegatinas (aquí no se alargan: la letra encoge si hace falta)
     const big = Math.max(...spec.panels.map(p => p[2])), q = await prettyQR(url, Math.round(big * 2));
     for (const [px, py, pw, ph] of spec.panels) {
       if (pw === big) {   // centro: código de vinculación entre los 4 boomerangs del logo original (azul, verde, rojo y amarillo)
@@ -3463,6 +3497,9 @@ document.addEventListener('input', e => { if (e.target?.id === 'oi') v2TypPing()
 // imagen del contacto: la eliges tú (antifaz, inicial, dibujo o foto de tu galería); solo la ves tú
 const AVC = ['#7d878a', '#2fc23a', '#5fa5de', '#e8352b', '#d9b632', '#9b7be0'];
 const AVE = ['🏠', '🔧', '📦', '🚗', '🐶', '⭐', '🍕', '💼', '🏥', '🎓', '👮', '❤️'];
+// «Chat de grupo»: antifaces (anónimos) → los mismos colores con la inicial de su nombre (amigos)
+const GPPL = masked => [['#2fc23a', 'M'], ['#5fa5de', 'P'], ['#e8352b', 'L'], ['#d9b632', 'A']].map(([col, l]) => masked
+  ? `<i style="color:${col};background:color-mix(in srgb,${col} 18%,var(--v2card,#1b2023))">${MASKSVG}</i>` : `<i style="background:${col};color:#fff;font-weight:700;font-style:normal">${l}</i>`).join('');
 const MASKSVG = '<svg viewBox="0 0 24 24" width="62%" height="62%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9c3-3.5 8-3.5 10 0 2-3.5 7-3.5 10 0-1 6-5 8-8 5-.8-.8-1.2-.8-2 0s-1.2.8-2 0c-3 3-7 1-8-5z"/><circle cx="7.3" cy="10" r="1.3"/><circle cx="16.7" cy="10" r="1.3"/></svg>';
 function v2AvHtml(spec, name, s, k, blocked) {
   if (blocked) return face(true, s);

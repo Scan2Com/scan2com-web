@@ -330,6 +330,10 @@ if not os.path.exists(os.path.join(RES, 'drawable-xxhdpi', 'ic_notif.png')):
 mf = os.path.join(APP, 'AndroidManifest.xml'); m = open(mf, encoding='utf-8').read()
 if 'xmlns:tools' not in m:
     m = m.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android"', '<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"', 1)
+# sin copia automática de Android en la cuenta de Google: los chats se quedan solo en el móvil (decisión de Luis, 30-11-2026)
+import re as _re
+m = _re.sub(r'\s+android:(allowBackup|fullBackupContent)="[^"]*"', '', m)
+m = m.replace('<application', '<application android:allowBackup="false" android:fullBackupContent="false"', 1)
 perms = ['POST_NOTIFICATIONS', 'USE_FULL_SCREEN_INTENT', 'VIBRATE', 'WAKE_LOCK', 'MODIFY_AUDIO_SETTINGS', 'ACCESS_NOTIFICATION_POLICY', 'CAMERA', 'RECORD_AUDIO',
          'BLUETOOTH_CONNECT', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'ACCESS_BACKGROUND_LOCATION', 'FOREGROUND_SERVICE', 'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS', 'USE_BIOMETRIC']
 add = ''.join(f'    <uses-permission android:name="android.permission.{p}" />\n' for p in perms if p not in m)

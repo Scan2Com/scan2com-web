@@ -201,6 +201,16 @@ html.dark .lzl span{animation-name:lzw,lzhd}html.dark .lz.done .lzl span{animati
 .lzp{opacity:0;animation:lzp .6s ease-out 3.9s forwards}.lzp.done{animation:none;opacity:1}@keyframes lzp{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.lzl span,html.dark .lzl span{animation:none;clip-path:none}.lzl i{animation:none;opacity:0}.lzp{animation:none;opacity:1}}
 .feat5 .fi .mcp svg{width:15px;height:15px}.feat5 i{line-height:1.15;display:inline-block;white-space:nowrap;margin:0 -12px}
+.wsl{width:100%;max-width:340px;margin:4px auto 0}
+.wsc{display:grid;background:#f2f8f2;border:1px solid #cfe6cf;border-radius:14px;padding:12px 14px;font-size:14px;color:#333;line-height:1.45;touch-action:pan-y}
+.wss{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .25s}.wss.on{visibility:visible;opacity:1}
+.wss b{display:block;margin-bottom:4px}.wss a{display:inline-block;margin-top:6px;font-weight:700;color:#1a8f2e;text-decoration:none}
+.wsn{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px}
+.wsa{width:44px;height:40px;display:grid;place-items:center;background:none;border:0;padding:0;color:#2fc23a;cursor:pointer;-webkit-tap-highlight-color:transparent}.wsa:active{transform:scale(.88)}
+.wsd{display:flex;gap:7px}.wsd i{width:7px;height:7px;border-radius:50%;background:#c3c8cc}.wsd i.on{background:#2fc23a}
+html.dark .wsc{background:#1d2a1f;border-color:#2f4a33;color:#dfe9e0}html.dark .wss a{color:#4ad15a}html.dark .wsd i{background:#4a4f55}html.dark .wsd i.on{background:#2fc23a}
+@media (max-height:700px){.welcome{padding-top:18px;gap:12px}.welcome>div:first-child{margin-top:6px!important}.welcome>div:first-child img{width:140px;height:140px}}
+@media (max-height:620px){.welcome{padding-top:12px;gap:8px}.welcome>div:first-child img{width:100px;height:100px}.lzl{font-size:20px}.lzl.lzg{font-size:25px}}
 .aud .atime{font-size:11.5px;color:#9aa0a6}
 .aud .asrc{align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(127,127,127,.2);margin-top:2px}.aud .asrc.mic{background:rgba(26,163,217,.2)}
 .vidw{position:relative}.vidw .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.45);border:2px solid #fff;cursor:pointer}.vidw .vplay span{position:absolute;left:21px;top:16px;border-left:17px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent}
@@ -1979,6 +1989,14 @@ function render(soft) {
   fbkPlace();
 }
 
+// carrusel de la pantalla de entrada: lo más importante, en una frase cada cosa (la primera abre «Conoce cómo»)
+const WSL = [
+  ['🔒', 'Anonimato y privacidad, con seguridad', 'Tú lo controlas. Tus chats, solo en tu móvil.', 1],
+  ['🚪', 'Un QR, un portal a la comunicación', 'Ponlo en tu coche, tu puerta o tu maleta: quien lo escanea te avisa, te escribe o te llama sin saber tu número.'],
+  ['🎛️', 'Tú decides qué abre cada código', 'Un aviso urgente, un chat, una llamada, un mensaje, información o un enlace web. Y lo apagas cuando quieras.'],
+  ['📷', 'Quien te escanea no necesita la app', 'Le basta la cámara del móvil: sin cuenta y sin dar su número. Solo los grupos piden la app.'],
+  ['🎭', 'Grupos anónimos', 'Cada uno entra con un alias al azar. Nadie sabe quién es quién hasta que cada participante revela su nombre.'],
+  ['🧾', 'Mensajes con prueba', 'Cada foto, vídeo y audio dice de dónde viene: hecho en ese momento o guardado de antes.']];
 // «Conoce cómo»: qué significa aquí anonimato, privacidad y seguridad, dicho con exactitud
 function privHow() {
   $('#overlay').innerHTML = zoneSheetBox(`<div style="text-align:center;font-size:40px;line-height:1">🔒</div>
@@ -1994,16 +2012,21 @@ function privHow() {
 }
 function renderAuth() {
   if (S.screen === 'welcome') {
+    const wi = S.wsl || 0;
     app.innerHTML = `<div class="welcome"><div style="margin-top:20px">${LOGO(190)}</div>
       <div class="feat feat5">${[['Alert', '#e8352b', IC.alert(26)], ['Chat y<br>llamadas', '#2fc23a', IC.chat(26) + '<em class="mcp">' + IC.phone(12) + '</em>'], ['Info', '#e8b923', IC.info(26)], ['Mail', '#1f86e0', IC.mail(26)], ['Enlaces web<br>dinámicos', '#e0249a', IC.globe(26)]].map(([l, c, i]) => `<span><div class="fi" style="color:${c}">${i}</div><i style="color:${c}">${l}</i></span>`).join('')}</div>
       <div class="lz${S.lzDone ? ' done' : ''}" id="lz" aria-label="Nueva tecnología, nuevas propiedades, nuevos usos. Gratis.">${['Nueva tecnología', 'Nuevas propiedades', 'Nuevos usos', 'Gratis'].map((t, i) => `<div class="lzl${i === 3 ? ' lzg' : ''}" style="--i:${i}"><span>${t}</span><i></i></div>`).join('')}</div>
-      <div class="privbox lzp${S.lzDone ? ' done' : ''}" style="margin:6px auto 0;max-width:320px;background:#f2f8f2;border:1px solid #cfe6cf;border-radius:14px;padding:12px 14px;font-size:14px;color:#333;line-height:1.45">
-        <div style="font-weight:700;margin-bottom:4px">🔒 Anonimato y privacidad, con seguridad</div>
-        <div>Tú lo controlas. Tus chats, solo en tu móvil.</div>
-        <a href="#" id="gHow" style="display:inline-block;margin-top:6px;font-weight:700;color:#1a8f2e;text-decoration:none">Conoce cómo ›</a>
+      <div class="wsl lzp${S.lzDone ? ' done' : ''}" id="wsl">
+        <div class="wsc" id="wsc">${WSL.map(([e, t, d, how], k) => `<div class="wss${k === wi ? ' on' : ''}"><b>${e} ${t}</b><div>${d}</div>${how ? '<a href="#" id="gHow">Conoce cómo ›</a>' : ''}</div>`).join('')}</div>
+        <div class="wsn"><button class="wsa" id="wsP" aria-label="Anterior">${BMA(-45, 28)}</button><div class="wsd" id="wsd">${WSL.map((x, k) => `<i${k === wi ? ' class="on"' : ''}></i>`).join('')}</div><button class="wsa" id="wsN" aria-label="Siguiente">${BMA(135, 28)}</button></div>
       </div>
       <div class="row2" style="margin-top:auto"><button class="btn light" id="gL">Entrar</button><button class="btn" id="gR">Crear cuenta</button></div></div>`;
     $('#gHow').onclick = e => { e.preventDefault(); privHow(); };
+    // carrusel de la entrada: se pasa con los dos boomerangs o deslizando; no se mueve solo
+    const wsGo = d => { S.wsl = ((S.wsl || 0) + d + WSL.length) % WSL.length; app.querySelectorAll('#wsc .wss').forEach((x, k) => x.classList.toggle('on', k === S.wsl)); app.querySelectorAll('#wsd i').forEach((x, k) => x.classList.toggle('on', k === S.wsl)); };
+    $('#wsP').onclick = () => wsGo(-1); $('#wsN').onclick = () => wsGo(1);
+    let wx = null; $('#wsc').addEventListener('touchstart', e => { wx = e.touches[0].clientX; }, { passive: true });
+    $('#wsc').addEventListener('touchend', e => { if (wx === null) return; const d = e.changedTouches[0].clientX - wx; wx = null; if (Math.abs(d) > 40) wsGo(d < 0 ? 1 : -1); }, { passive: true });
     setTimeout(() => { S.lzDone = 1; }, 4200);   // el láser graba las frases una sola vez; después quedan fijas
     $('#gL').onclick = () => { S.screen = 'login'; S.err = S.info = ''; render(); };
     $('#gR').onclick = () => { S.screen = 'register'; S.err = S.info = ''; render(); };

@@ -321,37 +321,6 @@ if 'windowSplashScreenBackground' not in x:
     x = x.replace('<item name="android:background">@drawable/splash</item>', '<item name="android:background">@drawable/splash</item>\n        <item name="windowSplashScreenBackground">#000000</item>\n        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>')
     open(st, 'w', encoding='utf-8').write(x)
 
-# icono del escritorio (01-12-2026, diseño de Luis): marco de 4 boomerangs + tic con estelas, blanco sobre grafito.
-# Solo cambia el icono del lanzador; la pantalla de arranque sigue con el icono anterior.
-ESC = os.path.join(HERE, 'icono-escritorio.png')
-if os.path.exists(ESC):
-    art = Image.open(ESC).convert('RGBA'); BG = (0x12, 0x15, 0x17, 255); SCALE = 0.642   # cabe entero en la máscara redonda
-    # la pantalla de arranque (Android 12+) conserva el icono anterior
-    for d in ('mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'):
-        old = os.path.join(RES, 'mipmap-' + d, 'ic_launcher_foreground.png')
-        if os.path.exists(old):
-            q = os.path.join(RES, 'drawable-' + d); os.makedirs(q, exist_ok=True); shutil.copy(old, os.path.join(q, 'ic_splash.png'))
-    sil = art.getchannel('A').point(lambda v: 255 if v > 200 else 0)   # silueta de un color: marco y tic (sin estelas)
-    for d, sz in {'mdpi': 108, 'hdpi': 162, 'xhdpi': 216, 'xxhdpi': 324, 'xxxhdpi': 432}.items():
-        p = os.path.join(RES, 'mipmap-' + d); os.makedirs(p, exist_ok=True); side = int(sz * SCALE); off = ((sz - side) // 2,) * 2
-        fg = Image.new('RGBA', (sz, sz), (0, 0, 0, 0)); fg.alpha_composite(art.resize((side, side), Image.LANCZOS), off); fg.save(os.path.join(p, 'ic_launcher_foreground.png'))
-        mono = Image.new('RGBA', (sz, sz), (0, 0, 0, 0)); w = Image.new('RGBA', (side, side), (255, 255, 255, 255)); w.putalpha(sil.resize((side, side), Image.LANCZOS))
-        mono.alpha_composite(w, off); mono.save(os.path.join(p, 'ic_launcher_monochrome.png'))
-        # iconos para Android 7 o anterior (sin icono adaptativo): cuadrado redondeado y redondo
-        ls = sz * 4 // 9; full = Image.new('RGBA', (sz, sz), BG); full.alpha_composite(fg); vis = full.crop((sz // 6, sz // 6, sz - sz // 6, sz - sz // 6)).resize((ls, ls), Image.LANCZOS)
-        for name, rr in (('ic_launcher.png', ls * 22 // 100), ('ic_launcher_round.png', ls // 2)):
-            m = Image.new('L', (ls, ls), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, ls - 1, ls - 1), radius=rr, fill=255)
-            o = Image.new('RGBA', (ls, ls), (0, 0, 0, 0)); o.paste(vis, (0, 0), m); o.save(os.path.join(p, name))
-    ad = os.path.join(RES, 'mipmap-anydpi-v26'); os.makedirs(ad, exist_ok=True)
-    xml = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n    <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>\n</adaptive-icon>\n'
-    for n in ('ic_launcher.xml', 'ic_launcher_round.xml'): open(os.path.join(ad, n), 'w').write(xml)
-    open(os.path.join(RES, 'values', 'ic_launcher_background.xml'), 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#121517</color>\n</resources>\n')
-    # Google Play (512 px), por si se quiere subir a la ficha
-    gp = Image.new('RGBA', (512, 512), BG); a = art.resize((int(512 * 0.86),) * 2, Image.LANCZOS); gp.alpha_composite(a, ((512 - a.width) // 2,) * 2); gp.convert('RGB').save(os.path.join(HERE, 'icono-escritorio-play-512.png'))
-    st = os.path.join(RES, 'values', 'styles.xml'); x = open(st, encoding='utf-8').read()
-    if os.path.exists(os.path.join(RES, 'drawable-xxxhdpi', 'ic_splash.png')):
-        x = x.replace('<item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>', '<item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>'); open(st, 'w', encoding='utf-8').write(x)
-
 # icono pequeño de notificación (por si falta)
 if not os.path.exists(os.path.join(RES, 'drawable-xxhdpi', 'ic_notif.png')):
     os.makedirs(os.path.join(RES, 'drawable'), exist_ok=True)
@@ -634,7 +603,7 @@ if _cands:
         NEW.putalpha(Image.fromarray((np.asarray(NEW.getchannel('A')).astype(float) * (1 - np.asarray(om) / 255)).astype('uint8')))
     # tic con círculo (como el acuse de los mensajes) en el centro del QR. Petición de Luis, 28-11-2026
     # icono final retocado a mano (tic con círculo bajo el láser, que apunta al final del tic): si está, manda
-    _fin = os.path.join(HERE, 'icon-final.png')
+    _fin = os.path.join(HERE, 'icono-clasico.png')
     if os.path.exists(_fin): NEW = Image.open(_fin).convert('RGBA').resize(NEW.size, Image.LANCZOS)
     else:
         try: NEW = tick_circle(NEW)
@@ -655,7 +624,7 @@ if _cands:
     print('icono nuevo: ok')
 # icono adaptativo con fondo oscuro fijo (opción B, Luis 29-11-2026): sin fondo, el Pixel ponía un círculo blanco
 # y Samsung rellena lo transparente de negro; con fondo #1c1c1e se ve igual en todos y más grande.
-_fin = os.path.join(HERE, 'icon-final.png')
+_fin = os.path.join(HERE, 'icono-clasico.png')
 if os.path.exists(_fin):
     _ic = Image.open(_fin).convert('RGBA'); _ic = _ic.crop(_ic.getchannel('A').getbbox())
     for d, sz in {'mdpi': 108, 'hdpi': 162, 'xhdpi': 216, 'xxhdpi': 324, 'xxxhdpi': 432}.items():
@@ -669,4 +638,36 @@ if os.path.exists(_fin):
     os.makedirs(os.path.join(RES, 'values'), exist_ok=True)
     open(os.path.join(RES, 'values', 'ic_launcher_background.xml'), 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#1C1C1E</color>\n</resources>\n')
     print('icono adaptativo B: ok')
+# icono minimalista del escritorio (01-12-2026, diseño de Luis): marco de 4 boomerangs + tic con estelas, blanco sobre grafito.
+# Solo cambia el icono del lanzador; la pantalla de arranque sigue con el icono anterior (icono clásico, icono-clasico.png).
+# Va al final: antes lo pisaba el paso del «icono adaptativo B».
+ESC = os.path.join(HERE, 'icono-minimalista.png')
+if os.path.exists(ESC):
+    art = Image.open(ESC).convert('RGBA'); BG = (0x12, 0x15, 0x17, 255); SCALE = 0.642   # cabe entero en la máscara redonda
+    # la pantalla de arranque (Android 12+) conserva el icono anterior
+    for d in ('mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'):
+        old = os.path.join(RES, 'mipmap-' + d, 'ic_launcher_foreground.png')
+        if os.path.exists(old):
+            q = os.path.join(RES, 'drawable-' + d); os.makedirs(q, exist_ok=True); shutil.copy(old, os.path.join(q, 'ic_splash.png'))
+    sil = art.getchannel('A').point(lambda v: 255 if v > 200 else 0)   # silueta de un color: marco y tic (sin estelas)
+    for d, sz in {'mdpi': 108, 'hdpi': 162, 'xhdpi': 216, 'xxhdpi': 324, 'xxxhdpi': 432}.items():
+        p = os.path.join(RES, 'mipmap-' + d); os.makedirs(p, exist_ok=True); side = int(sz * SCALE); off = ((sz - side) // 2,) * 2
+        fg = Image.new('RGBA', (sz, sz), (0, 0, 0, 0)); fg.alpha_composite(art.resize((side, side), Image.LANCZOS), off); fg.save(os.path.join(p, 'ic_launcher_foreground.png'))
+        mono = Image.new('RGBA', (sz, sz), (0, 0, 0, 0)); w = Image.new('RGBA', (side, side), (255, 255, 255, 255)); w.putalpha(sil.resize((side, side), Image.LANCZOS))
+        mono.alpha_composite(w, off); mono.save(os.path.join(p, 'ic_launcher_monochrome.png'))
+        # iconos para Android 7 o anterior (sin icono adaptativo): cuadrado redondeado y redondo
+        ls = sz * 4 // 9; full = Image.new('RGBA', (sz, sz), BG); full.alpha_composite(fg); vis = full.crop((sz // 6, sz // 6, sz - sz // 6, sz - sz // 6)).resize((ls, ls), Image.LANCZOS)
+        for name, rr in (('ic_launcher.png', ls * 22 // 100), ('ic_launcher_round.png', ls // 2)):
+            m = Image.new('L', (ls, ls), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, ls - 1, ls - 1), radius=rr, fill=255)
+            o = Image.new('RGBA', (ls, ls), (0, 0, 0, 0)); o.paste(vis, (0, 0), m); o.save(os.path.join(p, name))
+    ad = os.path.join(RES, 'mipmap-anydpi-v26'); os.makedirs(ad, exist_ok=True)
+    xml = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n    <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>\n</adaptive-icon>\n'
+    for n in ('ic_launcher.xml', 'ic_launcher_round.xml'): open(os.path.join(ad, n), 'w').write(xml)
+    open(os.path.join(RES, 'values', 'ic_launcher_background.xml'), 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#121517</color>\n</resources>\n')
+    # Google Play (512 px), por si se quiere subir a la ficha
+    gp = Image.new('RGBA', (512, 512), BG); a = art.resize((int(512 * 0.86),) * 2, Image.LANCZOS); gp.alpha_composite(a, ((512 - a.width) // 2,) * 2); gp.convert('RGB').save(os.path.join(HERE, 'icono-minimalista-play-512.png'))
+    st = os.path.join(RES, 'values', 'styles.xml'); x = open(st, encoding='utf-8').read()
+    if os.path.exists(os.path.join(RES, 'drawable-xxxhdpi', 'ic_splash.png')):
+        x = x.replace('<item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>', '<item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>'); open(st, 'w', encoding='utf-8').write(x)
+
 print('setup ok')

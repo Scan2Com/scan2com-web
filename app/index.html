@@ -388,6 +388,9 @@ html.dark .page .ev.new{background:var(--v2card)}
 .gppl{display:inline-flex;align-items:center;margin:2px 0 0}.gico{display:block;font-size:18px;line-height:20px;text-align:center;width:18px}.gppl i{display:grid;place-items:center;width:32px;height:32px;margin-right:-7px;border-radius:50%;font-size:15px;box-shadow:0 0 0 2px var(--v2card,#1b2023)}.gppl i svg{width:72%;height:72%}.gppl b{margin:0 10px 0 16px;color:#888;font-size:18px}
 .chd{display:block;font-size:13px;color:#888;line-height:1.35;margin-top:2px}label.chk:has(.chd){align-items:flex-start}label.chk:has(.chd)>input{margin-top:1px}
 .ggs{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:6px;vertical-align:1px}.ggs i,.ggs button{font-style:normal;font-weight:600;font-size:11px;padding:1px 7px;border-radius:10px;background:rgba(127,127,127,.2);color:inherit;border:0}.ggs b{opacity:.75}.ggs .me{background:rgba(26,163,217,.3)}.ggs.big{margin:0}.ggs.big button{font-size:14px;padding:6px 12px;cursor:pointer}
+.seg{display:flex;background:#2a2d31;border-radius:12px;padding:3px;gap:3px;margin-top:4px}.seg button{flex:1;border:0;background:none;color:#aaa;padding:9px 6px;border-radius:9px;font:inherit;font-size:14px;font-weight:600}.seg button.on{background:#1aa3d9;color:#fff}
+.usos{display:flex;flex-wrap:wrap;gap:6px}.usos button.on{border-color:#1aa3d9;background:rgba(26,163,217,.15)}.usos button{display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:18px;border:1.5px solid rgba(140,146,152,.45);background:none;color:inherit;font:inherit;font-size:13.5px;cursor:pointer}
+.lhx{display:flex;flex-direction:column;gap:8px}.lhi{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4}.lhi>span{font-size:22px;line-height:1.1;flex:none;width:28px;text-align:center}.lhi b{font-size:14px}.lhmore{margin-top:10px}.lhmore summary{cursor:pointer;font-weight:700;color:#1aa3d9;margin-bottom:8px}
 .tmrow{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(128,128,128,.2)}
 .asec{border:1px solid rgba(140,146,152,.35);border-radius:16px;margin:12px 0;padding:0 12px 10px}.asech{display:flex;align-items:center;gap:8px;background:rgba(140,146,152,.18);color:inherit;font-weight:800;font-size:12.5px;letter-spacing:.05em;padding:8px 12px;border-radius:13px 13px 0 0;margin:0 -12px 8px}
 /* trazabilidad: cada sección enmarcada con su color y el título fijo arriba al bajar */
@@ -2207,7 +2210,7 @@ function renderHome() {
     const favs = list.filter(c => S.favs.has(c.id)), rest = list.filter(c => !S.favs.has(c.id));
     const tr = ls.get('sa_trace', false);
     const tline = t => tr ? `<div style="font-size:12px;color:#1f86e0;margin-top:2px">${t}</div>` : '';
-    const vrow = v => { const u = S.unread['v' + v.id]; return `<div class="item ${v.alive ? '' : 'off'}" data-vchat="${v.id}"><div style="flex:none">${avG(v2AvHtml(v.avatar, v.name || v.public_name, 46, v.id), v.group)}</div>
+    const vrow = v => { tLockApply(v); const u = S.unread['v' + v.id]; return `<div class="item ${v.alive ? '' : 'off'}" data-vchat="${v.id}"><div style="flex:none">${avG(v2AvHtml(v.avatar, v.name || v.public_name, 46, v.id), v.group)}</div>
       <div class="grow"><div class="t">${esc(v.name || v.public_name || 'Chat')}${v.group && v.fixed === false ? ' <span title="Chat anónimo">🎭</span>' : ''}${isMuted(v.id) ? ' <span title="Silenciado" style="font-size:13px;opacity:.7">🔕</span>' : ''}${u ? `<span class="badge">${u}</span>` : ''}</div><div class="s">${esc(v.last ? (v.last.mine ? 'Tú: ' : '') + prevBody(v.last.body) : (v.public_name || ''))}</div>${tline(!v.code_id && isDmName(v.public_name) ? 'Nombre del chat: el que le tenías puesto en el grupo' : v.name && v.name !== v.public_name && v.name !== 'Chat' ? 'Nombre del chat: puesto por ti' : 'Nombre del chat: el nombre público del código')}</div>
       <div style="text-align:right;font-size:14px;color:#8a8a8a;white-space:nowrap">${ago(v.last?.at || v.created_at)}</div></div>`; };
     const row = c => { const lm = lastMsg(c.id), code = codeOf(c.code_id), u = S.unread[c.id]; return `<div class="item" data-chat="${c.id}"><div style="flex:none">${avG(v2AvHtml(c.avatar, c.name, 46, c.id, c.blocked), c.is_group)}</div>
@@ -2680,14 +2683,21 @@ async function renderEdit() {
     <textarea id="arp" rows="2" maxlength="300" placeholder="Ej. Estoy conduciendo, te contesto en cuanto pueda." style="margin-top:6px">${esc(c.auto_reply || '')}</textarea></div>
     ${isNew ? '' : `<div class="asec"><div class="asech">${IC.transfer(17)}TRANSFERIR ESTE CÓDIGO</div><div style="font-size:13px;color:#777">Pásalo a otra cuenta de Scan2Com (p. ej. si vendes el coche). Tus chats de este código se quedan contigo.</div>
       <div style="display:flex;gap:6px;align-items:center"><input id="trf" type="email" placeholder="Email de la nueva cuenta" style="margin:6px 0"><button class="btn sm light" id="trb">Transferir</button></div></div>`}
-    ${isNew ? '' : `<div class="asec"><div class="asech">${IC.users(17)}USUARIOS VINCULADOS</div><div style="font-size:13px;color:#777">También reciben las alertas y los chats de este código. <a href="#" data-linkhelp onclick="event.preventDefault()">¿Cómo funciona?</a></div>
+    ${isNew ? '' : `<div class="asec"><div class="asech">${IC.users(17)}USUARIOS VINCULADOS</div><div style="font-size:13px;color:#777">Reciben las alertas y chats de este código. <a href="#" data-linkhelp onclick="event.preventDefault()">¿Cómo funciona?</a></div>
+      <div style="font-weight:700;font-size:14px;margin:10px 0 6px">¿Para qué lo vas a usar?</div>
+      <div class="usos">${USOS.filter(u => u.main).map(u => `<button type="button" data-uso="${u.k}"${c.style?.uso === u.k ? ' class="on"' : ''}>${u.i}<span>${u.t}</span></button>`).join('')}</div>
+      <details class="lhmore" style="margin-top:6px"${USOS.find(u => !u.main && u.k === c.style?.uso) ? ' open' : ''}><summary>Más usos</summary><div class="usos">${USOS.filter(u => !u.main).map(u => `<button type="button" data-uso="${u.k}"${c.style?.uso === u.k ? ' class="on"' : ''}>${u.i}<span>${u.t}</span></button>`).join('')}</div></details>
+      <label style="margin-top:8px" id="tlbl">${usoName(c.style?.uso).n}</label><div style="display:flex;gap:10px;align-items:center"><button type="button" class="btn light" id="tlp" title="Foto del equipo (opcional)" style="width:52px;height:52px;padding:0;border-radius:50%;overflow:hidden;flex:none">${c.style?.team_photo ? `<img src="${c.style.team_photo}" style="width:100%;height:100%;object-fit:cover">` : '📷'}</button><input id="tlb" maxlength="40" placeholder="${usoName(c.style?.uso).ph}" data-u="${esc(c.style?.uso || '')}" value="${esc(c.style?.team_label || '')}" style="margin:2px 0 2px;flex:1"></div>
+      <div class="chd" style="margin:0 0 8px">Con su foto (opcional). Si las respuestas son anónimas, es lo que ve el cliente.</div>
       <label style="margin-top:8px">Tu nombre en el equipo${mem.length ? ' <span style="color:#e8352b">*</span>' : ''}</label><input id="tmn" maxlength="30" placeholder="Ej. Luis" value="${esc(c.style?.team_name || '')}" style="margin:2px 0 6px">
-      <div class="chd" style="margin:0 0 8px">Es el que ven tus compañeros encima de tus mensajes. Puede ser un apodo.</div>
+      <div class="chd" style="margin:0 0 8px">Lo ven tus compañeros.</div>
       <div>${mem.map(m => `<div class="tmrow">${IC.avatar(18, true)}<span style="flex:1;min-width:0"><b>${esc(m.team_name || m.display_name || 'Sin nombre')}</b>${m.team_name ? '' : ' <span style="color:#e8352b;font-size:12px">· ponle un nombre</span>'}</span><button class="btn sm light" data-tmed="${m.user_id}" style="width:auto;padding:4px 10px">${IC.pencil(14)}</button><button class="back" style="font-size:13px" data-rm="${m.user_id}">✕</button></div>`).join('') || '<div style="font-size:13px;color:#999;margin:6px 0">Nadie vinculado.</div>'}</div>
-      <label class="chk" style="margin:10px 0 4px"><input type="checkbox" id="shtm" ${c.style?.show_team ? 'checked' : ''}> <span>Mostrar al cliente quién responde<span class="chd">Quien escanea verá vuestro nombre en el equipo encima de cada respuesta (por ejemplo «Marta»). Sin marcar, verá una sola conversación sin nombres.</span></span></label>
-      <div class="chd" style="margin:8px 0 2px">Vincular a alguien: su email de Scan2Com y el nombre con el que le verá el equipo.</div>
-      <input id="f6" type="email" placeholder="Email de otro usuario de Scan2Com" style="margin:4px 0">
-      <div style="display:flex;gap:6px;align-items:center"><input id="f6n" maxlength="30" placeholder="Su nombre (ej. Marta)" style="margin:2px 0 4px"><button class="btn sm light" id="addm">Vincular</button></div></div>`}
+      <div class="chd" style="margin:8px 0 2px">Añadir compañero:</div>
+      <input id="f6" type="email" placeholder="Su email de Scan2Com" style="margin:4px 0">
+      <div style="display:flex;gap:6px;align-items:center"><input id="f6n" maxlength="30" placeholder="Su nombre (ej. Marta)" style="margin:2px 0 4px"><button class="btn sm light" id="addm">Vincular</button></div>
+      <input type="checkbox" id="shtm" hidden ${c.style?.show_team ? 'checked' : ''}>
+      <label style="margin-top:12px">Respuestas al cliente</label><div class="seg" id="shseg"><button type="button" data-sh="0" class="${c.style?.show_team ? '' : 'on'}">🎭 Anónimas</button><button type="button" data-sh="1" class="${c.style?.show_team ? 'on' : ''}">👤 Nominales</button></div>
+      <div class="chd" id="shd" style="margin:4px 0 0">${shDesc(!!c.style?.show_team, c.style?.team_label)}</div></div>`}
     <div class="asec"><div class="asech">${IC.route(17)}TRAZABILIDAD</div><label class="chk" style="margin-top:4px"><input type="checkbox" id="ht" ${c.style?.hide_trace ? 'checked' : ''}> <span>Ocultar trazabilidad <span class="chd">Quien escanee no verá el número de este código en sus chats (verá «Código con trazabilidad oculta»). Solo afecta a los chats nuevos: los ya creados se quedan como estaban.</span></span></label></div>
     </details>
     ${S.err ? `<div class="err">${esc(S.err)}</div>` : ''}
@@ -2750,6 +2760,10 @@ async function renderEdit() {
   updRd();
   const callUi = focus => { const on = $('#c4').checked, tel = on && $('#cmT').checked; $('#cbox').style.display = on ? 'block' : 'none'; $('#pbox').style.display = tel ? 'block' : 'none'; if (tel && focus) $('#f4').focus(); };
   $('#c4').onchange = () => callUi(true); $('#c3').addEventListener('change', () => { const on = $('#c3').checked; $('#chbox').style.display = on ? 'block' : 'none'; if (!on) { $('#c4').checked = false; callUi(); } }); $('#cmA').onchange = () => callUi(true); $('#cmT').onchange = () => { callUi(true); toast('⚠️ Quien escanee verá tu número.'); };
+  app.querySelectorAll('#shseg [data-sh]').forEach(b => b.onclick = () => { const on = b.dataset.sh === '1'; $('#shtm').checked = on; app.querySelectorAll('#shseg button').forEach(x => x.classList.toggle('on', x === b)); $('#shd').textContent = shDesc(on, $('#tlb')?.value); });
+  if ($('#tlb')) $('#tlb').addEventListener('input', () => { if (!$('#shtm').checked) $('#shd').textContent = shDesc(false, $('#tlb').value); });
+  let teamPhoto = c.style?.team_photo || '';
+  if ($('#tlp')) $('#tlp').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.onchange = async () => { if (!f.files[0]) return; teamPhoto = await gSmallPhoto(f.files[0]); if (teamPhoto) $('#tlp').innerHTML = `<img src="${teamPhoto}" style="width:100%;height:100%;object-fit:cover">`; }; f.click(); };
   app.querySelectorAll('[data-tmed]').forEach(b => b.onclick = async () => { const m = mem.find(x => x.user_id === b.dataset.tmed); const n = prompt('Nombre con el que le verá el equipo:', m?.team_name || m?.display_name || ''); if (!n?.trim()) return;
     const { error } = await sb.from('code_members').update({ team_name: n.trim().slice(0, 30) }).eq('code_id', c.id).eq('user_id', b.dataset.tmed); if (error) return toast('No se ha podido cambiar' + (error.message?.includes('team_name') ? ' (falta una actualización del servidor).' : '.')); loadMembers(c.id); });
   app.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { await sb.from('code_members').delete().eq('code_id', c.id).eq('user_id', b.dataset.rm); await loadMembers(c.id); });
@@ -2777,7 +2791,7 @@ async function renderEdit() {
     if ($('#c4').checked && $('#cmT').checked && !$('#f4').value.trim()) { $('#f4').classList.add('bad'); miss.push('el teléfono (has activado Llamada)'); }
     if (miss.length) app.querySelectorAll('details.blk').forEach(d => { if (d.querySelector('.bad')) d.open = true; });
     if (miss.length) { const e = app.querySelector('.err') || Object.assign(document.createElement('div'), { className: 'err' }); e.textContent = 'Falta ' + miss.join(', ') + '.'; $('#sv').before(e); (app.querySelector('.bad') || $('#sv')).scrollIntoView({ block: 'center' }); return; }
-    const style = { ...(c.style || {}), design: selDsg, car: !!$('#cc')?.checked && !!$('#c2')?.checked, car_paint: selPaint, car_color: selCol, car_text: c.vip ? c.style?.car_text : selTxt === 'Alert' ? undefined : selTxt, car_line: c.vip ? (selTxt === 'Scan 2 Alert' ? undefined : selTxt) : c.style?.car_line, hide_trace: !!$('#ht')?.checked, car_icons: selIc.length ? selIc : undefined, team_name: ($('#tmn')?.value.trim() || '').slice(0, 30) || undefined, show_team: $('#shtm') ? $('#shtm').checked || undefined : c.style?.show_team }; if (c.style?.car || c.style?.car_code) style.car_code = true;
+    const style = { ...(c.style || {}), uso: $('#tlb')?.dataset.u || c.style?.uso || undefined, design: selDsg, car: !!$('#cc')?.checked && !!$('#c2')?.checked, car_paint: selPaint, car_color: selCol, car_text: c.vip ? c.style?.car_text : selTxt === 'Alert' ? undefined : selTxt, car_line: c.vip ? (selTxt === 'Scan 2 Alert' ? undefined : selTxt) : c.style?.car_line, hide_trace: !!$('#ht')?.checked, car_icons: selIc.length ? selIc : undefined, team_name: ($('#tmn')?.value.trim() || '').slice(0, 30) || undefined, show_team: $('#shtm') ? $('#shtm').checked || undefined : c.style?.show_team, team_label: $('#tlb') ? ($('#tlb').value.trim().slice(0, 40) || undefined) : c.style?.team_label, team_photo: $('#tlb') ? ($('#tlb').value.trim() && teamPhoto || undefined) : c.style?.team_photo }; if (c.style?.car || c.style?.car_code) style.car_code = true;
     if (locked && unlocked) style.print_override = true;  // confirmado: el diseño de la pegatina impresa se puede cambiar
     const row = { type: selType, style, name, private_info: $('#f5').value.trim() || null, public_name: pub || null, public_desc: $('#f3').value.trim() || null,
       ch_info: $('#c0').checked, ch_mail: $('#c1').checked, ch_alert: $('#c2').checked, auto_alert: $('#c5').checked, ch_chat: $('#c3').checked, group_chat: $('#c6').checked, ch_call: $('#c3').checked && $('#c4').checked, call_app: !$('#cmT').checked, ch_redirect: $('#c7').checked, redirect_url: urlOk ? url : null, phone: $('#f4').value.trim() || null };
@@ -3310,6 +3324,7 @@ function v2Msgs(k, list, o) {
 }
 // chat en el que estoy: dueño (o vinculado) de un código, o quien escaneó el código de otro
 // silenciado por la barra de automoderación (moderación automática de los grupos)
+const vBanned = (v, e) => { S.vchats = (S.vchats || []).filter(x => x.id !== v.id); if (S.view?.t === 'vchat') { S.view = null; S.tab = 'chats'; } toast(e === 'insult' ? 'Ese mensaje tiene insultos: no se ha enviado y no podrás escribir a este código durante un tiempo.' : 'No puedes escribir a este código durante un tiempo.'); render(); };
 const mutedMsg = until => '🤐 Estás silenciado' + (until ? ' hasta las ' + new Date(until).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '') + ' por insultos. Puedes leer, pero no escribir.';
 const modNow = (score, at) => Math.max(0, Math.round((score || 0) - 10 * (Date.now() - new Date(at || Date.now())) / 3600e3));
 const modBar = (pct, muted) => (muted ? ' 🤐' : '') + (pct > 0 ? `<span class="mbar" title="Barra de automoderación: ${pct} %"><i style="width:${Math.min(100, pct)}%"></i></span>` : '');
@@ -3319,7 +3334,7 @@ async function v2Send(k, body) {
   const ch = S.chats.find(x => x.id === k);
   if (ch) { const { data, error } = await sb.from('messages').insert({ chat_id: ch.id, from_visitor: false, sender_id: S.user.id, body }).select().single(); if (error) throw error; const l = (S.msgs[ch.id] ||= []); if (!l.find(x => x.id === data.id)) l.push(data); saveHist(); return; }
   const v = (S.vchats || []).find(x => x.id === k); if (!v) throw new Error('chat');
-  const { data } = await sb.rpc('visitor_send', { p_chat: v.id, p_token: v.token, p_body: body }); if (!data?.ok) { if (data?.error === 'muted') toast(mutedMsg(data.until)); throw new Error(data?.error || 'send'); } await vFetch(v, true);
+  const { data } = await sb.rpc('visitor_send', { p_chat: v.id, p_token: v.token, p_body: body }); if (!data?.ok) { if (data?.error === 'muted') toast(mutedMsg(data.until)); else if (data?.error === 'insult' || data?.error === 'banned') vBanned(v, data.error); throw new Error(data?.error || 'send'); } await vFetch(v, true);
 }
 // texto que se va a enviar: si estoy respondiendo, va con la cita
 function v2Wrap(k, t) { const r = V2.reply; if (!r || r.k !== k) return t; V2.reply = null; $('#rpbar')?.remove(); return 'rp:' + JSON.stringify(r.s ? { i: r.i, s: r.s, t: r.t, b: t } : { i: r.i, w: r.w, t: r.t, b: t }); }
@@ -3663,6 +3678,45 @@ document.addEventListener('click', async e => {
   toast(has ? '🙈 Vuelves a ser anónimo' : '🪪 Ahora los demás ven el nombre que has escrito');
   if (v) { v.gk = null; try { await vFetch(v); } catch (e) {} } else await loadGMembers(); render(true);
 });
+// usos de los usuarios vinculados: cada uno recomienda medios de comunicación y, si se acepta, preconfigura el código
+// m: medios (info, mail, alert, chat, call, car). Se pueden cambiar después a mano.
+const shDesc = (on, lbl) => on ? 'El cliente ve quién le responde: «Marta», «Andrés»…' : 'El cliente solo ve ' + (lbl?.trim() ? '«' + lbl.trim() + '»' : 'el nombre del grupo') + ' y su foto, conteste quien conteste. No puede cambiarlos.';
+const USOS = [
+  { k: 'coche', n: 'Nombre del coche', ph: 'Ej. Seat azul', i: '🚗', t: 'Coche familiar', main: 1, m: ['alert', 'car'], d: 'El aviso llega a todos los que conducen el coche.' },
+  { k: 'mayor', n: 'Nombre de tu familiar', ph: 'Ej. Abuela Carmen', i: '👵', t: 'Familiar mayor', main: 1, m: ['alert', 'chat', 'call'], d: 'Es urgente: alerta, chat y llamada. La llamada suena a todos y contesta el primero.' },
+  { k: 'mascota', n: 'Nombre de la mascota', ph: 'Ej. Toby', i: '🐶', t: 'Mascota', main: 1, m: ['chat', 'info'], d: 'Quien la encuentre os escribe con calma. En Info podéis poner su nombre y que está perdida.' },
+  { k: 'tienda', n: 'Nombre de la tienda', ph: 'Ej. Moda Sol', i: '🏪', t: 'Tienda o comercio', main: 1, m: ['chat', 'info'], d: 'Preguntas de clientes por chat y vuestro horario o datos en Info.' },
+  { k: 'taller', n: 'Nombre del servicio técnico', ph: 'Ej. Reparaciones Pérez', i: '🔧', t: 'Servicio técnico', main: 1, m: ['chat', 'info'], d: 'El cliente avisa de la avería y le atiende cualquiera del equipo.' },
+  { k: 'mant', n: 'Nombre del sitio', ph: 'Ej. Oficinas Centro', i: '🧰', t: 'Mantenimiento', main: 1, m: ['alert', 'chat'], d: 'El aviso llega a todo el equipo y se puede explicar por chat.' },
+  { k: 'bar', n: 'Nombre del restaurante', ph: 'Ej. Bar La Plaza', i: '🍽️', t: 'Restaurante o bar', m: ['chat'], d: 'Pedir la cuenta o algo más por chat, sin alertas que suenen fuerte.' },
+  { k: 'vecinos', n: 'Nombre de la comunidad', ph: 'Ej. Calle Mayor 12', i: '🏢', t: 'Comunidad de vecinos', m: ['chat', 'info'], d: 'Avisos de averías al presidente y al administrador.' },
+  { k: 'hotel', n: 'Nombre del alojamiento', ph: 'Ej. Apartamentos Mar', i: '🏨', t: 'Hotel o apartamento', m: ['chat', 'call', 'info'], d: 'El huésped escribe o llama; contesta recepción o el anfitrión.' },
+  { k: 'evento', n: 'Nombre del evento', ph: 'Ej. Feria de mayo', i: '🎪', t: 'Eventos', m: ['chat', 'info'], d: 'Punto de información atendido por varios voluntarios.' }];
+const usoName = k => USOS.find(u => u.k === k) || { n: 'Nombre del grupo', ph: 'Ej. Tienda Moda Sol' };
+const USO_ML = { info: ['Info', '#e8b923', 'info'], mail: ['Mail', '#1f86e0', 'mail'], alert: ['Alert', '#e8352b', 'alert'], chat: ['Chat', '#2fc23a', 'chat'], call: ['Llamada', '#2fc23a', 'phone'], car: ['Código de coche', '#888', null] };
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-uso]'); if (!b || !$('#c0')) return; e.preventDefault();
+  const u = USOS.find(x => x.k === b.dataset.uso); if (!u) return;
+  app.querySelectorAll('[data-uso]').forEach(x => x.classList.toggle('on', x === b)); if ($('#tlb')) { $('#tlb').dataset.u = u.k; $('#tlb').placeholder = u.ph; $('#tlbl').textContent = u.n; }
+  $('#overlay').innerHTML = zoneSheetBox(`<div style="text-align:center;font-size:40px;line-height:1">${u.i}</div>
+    <div style="font-weight:800;font-size:19px;text-align:center;margin:6px 0 4px">${u.t}</div>
+    <div style="font-size:14px;line-height:1.45;text-align:center;margin-bottom:10px">${u.d}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:12px">${u.m.map(k => { const [t, col, ic] = USO_ML[k]; return `<span class="gcnt" style="color:${col};font-weight:700">${ic ? IC[ic](16) : '🚗'} ${t}</span>`; }).join('')}</div>
+    <div style="font-size:14.5px;font-weight:700;text-align:center;margin-bottom:10px">¿Quieres que te preconfiguremos el código con estos medios de comunicación?</div>
+    <div class="v2ss" style="text-align:center;margin-bottom:12px">Después puedes cambiarlos como quieras en «Medios de comunicación».</div>
+    <button class="btn teal" id="usoy">Sí, configurarlo</button><button class="btn light" id="uson" style="margin-top:8px">No, gracias</button>`);
+  $('#zs').onclick = $('#uson').onclick = () => { $('#overlay').innerHTML = ''; };
+  $('#usoy').onclick = () => {
+    const set = (id, on) => { const x = $('#' + id); if (x && !x.disabled && x.checked !== on) { x.checked = on; x.dispatchEvent(new Event('change', { bubbles: true })); } };
+    if ($('#c7').checked) set('c7', false);
+    set('c0', u.m.includes('info')); set('c1', u.m.includes('mail')); set('c2', u.m.includes('alert') || u.m.includes('car'));
+    set('c3', u.m.includes('chat') || u.m.includes('call')); set('c4', u.m.includes('call'));
+    if (u.m.includes('car')) set('cc', true);
+    $('#overlay').innerHTML = '';
+    const md = [...app.querySelectorAll('details.blk')].find(d => d.textContent.includes('MEDIOS DE COMUNICACIÓN')); if (md) { md.open = true; setTimeout(() => md.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }
+    toast(`${u.i} Código preconfigurado para «${u.t}». Revisa los medios y guarda.`);
+  };
+});
 // ayuda de «Usuarios vinculados»: un mismo chat, el equipo siempre del mismo lado (ejemplo de una tienda)
 function linkHelp() {
   const b = (side, who, txt, col) => `<div style="display:flex;justify-content:${side === 'r' ? 'flex-end' : 'flex-start'};margin:4px 0"><div style="max-width:78%;background:${side === 'r' ? 'rgba(47,194,58,.22)' : 'rgba(127,127,127,.18)'};border-radius:14px;padding:5px 10px 6px;font-size:13.5px;line-height:1.3">${who ? `<div style="font-size:11px;font-weight:700;color:${col}">${who}</div>` : ''}${txt}</div></div>`;
@@ -3679,7 +3733,21 @@ function linkHelp() {
       <li>Todos reciben las <b>alertas</b> y los mensajes, y ven lo que contestan los demás: nadie responde dos veces.</li>
       <li>El cliente ve una sola conversación. Puede ver quién le contesta (Empleado 1, Empleado 2…).</li>
       <li>Nadie ve el teléfono ni el email de nadie.</li></ul>
-    <button class="btn teal" id="lhok">Entendido</button>`);
+    <div style="font-weight:800;font-size:15px;margin:4px 0 6px">¿Para qué más sirve?</div>
+    <div class="lhx">${[['🚗', 'Coche familiar', 'El código del cristal avisa a los dos de la pareja. Contesta el que lo vea primero: «Ya bajo a moverlo».'],
+      ['🐶', 'Collar de la mascota', 'Si se pierde y alguien la encuentra, el aviso llega a todos los de casa a la vez.'],
+      ['👵', 'Familiar mayor', 'Un código en su casa o en su cartera, vinculado con los hijos. Quien le ayude avisa a todos.'],
+      ['🧰', 'Mantenimiento', 'Un código en cada baño o máquina: «Falta papel», «No funciona». Lo recibe todo el equipo.']].map(([i, t, d]) => `<div class="lhi"><span>${i}</span><div><b>${t}</b><div>${d}</div></div></div>`).join('')}</div>
+    <details class="lhmore"><summary>Más ejemplos</summary><div class="lhx">${[['🍽️', 'Restaurante o bar', 'Un código en cada mesa para pedir la cuenta o algo más por chat. Atiende el que esté libre.'], ['📦', 'Portal o buzón', 'El repartidor escanea y avisa a toda la familia.'],
+      ['🏢', 'Comunidad de vecinos', 'En el portal o el ascensor, para avisar de averías al presidente y al administrador.'],
+      ['🅿️', 'Garaje compartido', '«Tu coche me tapa»: responde quien esté.'],
+      ['🏨', 'Hotel o apartamento turístico', 'El huésped escribe desde la habitación; contesta recepción o el anfitrión.'],
+      ['🔧', 'Taller o servicio técnico', 'Un código en cada caldera o máquina instalada: el cliente avisa de la avería y le atiende cualquiera del equipo.'],
+      ['🏠', 'Inmobiliaria', 'En el cartel de «Se vende», vinculado con los agentes.'],
+      ['🛎️', 'Recepción de una oficina', '«He llegado para la reunión»: contesta quien esté.'],
+      ['⚽', 'Colegio o club deportivo', 'En la puerta, para avisar a los monitores de un grupo.'],
+      ['🎪', 'Eventos', 'En el punto de información, atendido por varios voluntarios.']].map(([i, t, d]) => `<div class="lhi"><span>${i}</span><div><b>${t}</b><div>${d}</div></div></div>`).join('')}</div></details>
+    <button class="btn teal" id="lhok" style="margin-top:12px">Entendido</button>`);
   $('#zs').onclick = $('#lhok').onclick = () => { $('#overlay').innerHTML = ''; };
 }
 document.addEventListener('click', e => { if (e.target.closest?.('[data-linkhelp]')) { e.preventDefault(); linkHelp(); } });
@@ -3961,7 +4029,7 @@ async function vcList() { const [a, b] = await Promise.all([sb.rpc('my_visitor_c
 function busy(on, txt = 'Abriendo…') { let el = $('#busy'); if (!on) return el && el.remove(); if (el) return; el = document.createElement('div'); el.id = 'busy'; el.className = 'busy'; el.innerHTML = `<div style="text-align:center"><i></i>${txt}</div>`; document.body.appendChild(el); }
 async function startVChat2(id) {
   const { data: r } = await sb.rpc('start_chat', { p_id: id, p_first: null });
-  if (!r?.ok) return toast(r?.error === 'blocked' ? 'El dueño te ha bloqueado en este grupo.' : r?.error === 'rate_limited' ? 'Demasiados chats nuevos con este código. Prueba en unos minutos.' : 'Este código no admite chat ahora.');
+  if (!r?.ok) return toast(r?.error === 'blocked' ? 'El dueño te ha bloqueado en este grupo.' : r?.error === 'banned' ? 'No puedes escribir a este código durante un tiempo.' : r?.error === 'rate_limited' ? 'Demasiados chats nuevos con este código. Prueba en unos minutos.' : 'Este código no admite chat ahora.');
   if (r.group) { try { const l = await vcList(); if (l.data) S.vchats = l.data; } catch (e) {} S.view = { t: 'vchat', id: r.chat_id }; return render(); }   // grupo: la plaza queda en mi cuenta
   await sb.rpc('link_visitor_chat', { p_chat: r.chat_id, p_token: r.token });
   try { const l = await vcList(); if (l.data) S.vchats = l.data; } catch (e) {}
@@ -3970,6 +4038,7 @@ async function startVChat2(id) {
 let vPoll = null;
 async function renderVChat() {
   const v = (S.vchats || []).find(x => x.id === S.view.id); if (!v) { S.view = null; return render(); }
+  tLockApply(v);
   const unreadN = app.dataset.cv?.startsWith('v|' + v.id + '|') ? 0 : (S.unread['v' + v.id] || 0);
   if (S.unread['v' + v.id]) { delete S.unread['v' + v.id]; ls.set('sa_unread', S.unread); }
   const list = S.vmsgs?.[v.id] || [];
@@ -3977,7 +4046,7 @@ async function renderVChat() {
   const key = ['v', v.id, v.name, v.note, v.avatar, v.public_name, v.alive, ls.get('sa_tour_chat', 0), anon].join('|');
   if (patchMsgs(key, visitorMsgs(v, list))) return;
   app.innerHTML = `<div class="bar"><button class="back" id="bk" style="color:#aaa">${IC.back(18)}</button><button class="cavb" id="cav" title="Imagen del contacto">${v2AvHtml(v.avatar, v.name || v.public_name, 38, v.id)}</button><div class="grow" style="min-width:0"><div style="font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="nm">${esc(v.name || v.public_name || 'Chat')}</div><div style="font-size:12px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${anon ? '🎭 Anónimo · ' : ''}${esc(v.note ?? v.public_desc ?? ((v.public_name || '') + ' · código escaneado'))}</div></div>
-    ${anon ? '<button class="ib dark anonb" id="anon" title="Chat anónimo: cómo funciona">🎭</button>' : ''}${v.alive && v.call_app ? `<button class="ib dark" id="call" title="Llamar">${IC.phone(24)}</button>` : ''}${v.name ? '' : `<button class="ib dark" id="ren" title="Cambiar nombre">${IC.pencil(26)}</button>`}<button class="ib dark" id="cm" title="Más opciones">${IC.dots(24)}</button></div>
+    ${anon ? '<button class="ib dark anonb" id="anon" title="Chat anónimo: cómo funciona">🎭</button>' : ''}${v.alive && v.call_app ? `<button class="ib dark" id="call" title="Llamar">${IC.phone(24)}</button>` : ''}${v.name || v.locked ? '' : `<button class="ib dark" id="ren" title="Cambiar nombre">${IC.pencil(26)}</button>`}<button class="ib dark" id="cm" title="Más opciones">${IC.dots(24)}</button></div>
     ${v.alive ? '' : '<div class="notice">El dueño ha cerrado este chat: no puedes escribir ahora.</div>'}
     ${screenTour('chat')}${pcHint()}<div class="body scrollme" id="cb" style="padding-bottom:0"><div class="msgs" id="ms">${visitorMsgs(v, list)}</div></div>
     ${v.alive ? `${COMPOSE}` : ''}`;
@@ -3985,9 +4054,10 @@ async function renderVChat() {
   if ($('#oi')) $('#oi').onfocus = () => setTimeout(fitVV, 300);
   $('#bk').onclick = () => { clearInterval(vPoll); S.view = null; S.tab = 'chats'; render(); };
   if ($('#call')) $('#call').onclick = () => callStart(v.id, false);
-  $('#cav').onclick = () => v2AvPick(v.id);
+  tLockApply(v); const lockMsg = () => toast('🔒 El nombre y la foto de este chat los pone quien atiende el código: no se pueden cambiar.');
+  $('#cav').onclick = () => v.locked ? lockMsg() : v2AvPick(v.id);
   if ($('#ren')) $('#ren').onclick = () => $('#nm').onclick();
-  $('#nm').onclick = () => chatNameSheet({ name: v.name || v.public_name || '', note: v.note ?? v.public_desc ?? '', notePh: 'Ej. mi vecino, el taller…',
+  $('#nm').onclick = () => v.locked ? lockMsg() : chatNameSheet({ name: v.name || v.public_name || '', note: v.note ?? v.public_desc ?? '', notePh: 'Ej. mi vecino, el taller…',
     hint: 'Este chat no nace de un número de teléfono, sino del código QR que escaneaste: ninguno ve el teléfono del otro. Si es un amigo o un conocido, ponle su nombre. Si es un comercio o un servicio, normalmente ya trae su descripción: puedes dejarla así.',
     save: async (n, d) => { const o = [v.name, v.note]; v.name = n; v.note = d; app.dataset.cv = ''; render();
       const [a, b] = await Promise.all([sb.rpc('visitor_rename', { p_chat: v.id, p_name: n }), sb.rpc('visitor_note', { p_chat: v.id, p_note: d })]);
@@ -4012,15 +4082,26 @@ async function renderVChat() {
   };
   const send = async () => { const i = $('#oi'), t = i.value.trim(); if (!t) return; if (navigator.onLine) v2SendFly(); i.value = ''; S.bmJustSent = Date.now(); outSend('v', v.id, v2Wrap(v.id, t)); $('#oi')?.focus(); };
   if ($('#os')) { $('#os').onclick = send; $('#oi').onkeydown = e => { if (e.key === 'Enter') send(); }; }
-  if ($('#os')) bindCompose(v.id, async b => { S.bmJustSent = Date.now(); const { data } = await sb.rpc('visitor_send', { p_chat: v.id, p_token: v.token, p_body: b }); if (!data?.ok) { if (data?.error === 'muted') toast(mutedMsg(data.until)); throw new Error('send'); } await vFetch(v); });
+  if ($('#os')) bindCompose(v.id, async b => { S.bmJustSent = Date.now(); const { data } = await sb.rpc('visitor_send', { p_chat: v.id, p_token: v.token, p_body: b }); if (!data?.ok) { if (data?.error === 'muted') toast(mutedMsg(data.until)); else if (data?.error === 'insult' || data?.error === 'banned') vBanned(v, data.error); throw new Error('send'); } await vFetch(v); });
   vFetch(v);   // al abrir el chat siempre se pide ya (y se marca leído): antes, si ya estaba cargado, esperaba a la comprobación de reserva (hasta 15 s) y el boomerang del otro tardaba en volver
   clearInterval(vPoll); let vTick = 0; vPoll = setInterval(() => { if (S.view?.t !== 'vchat' || S.view.id !== v.id || document.hidden) return; vTick++; if (!V2.typOk || vTick % 5 === 0) vFetch(v); }, 3000);   // con el aviso en tiempo real conectado: de reserva cada 15 s
+}
+// chat con el nombre (y la foto) que pone el equipo del código: quien escanea no los puede cambiar
+const tLock = id => ls.get('sa_tlock', {})[id] || null;
+const tLockApply = v => { const L = tLock(v.id); if (L) { v.name = L.n; v.locked = true; if (L.p) v.avatar = 'p'; } return v; };
+function tLockSet(v, data) {
+  const all = ls.get('sa_tlock', {});
+  if (data.team_label) { const old = all[v.id] || {}; if (data.team_photo) ls.set('sa_avp_' + v.id, data.team_photo);
+    all[v.id] = { n: data.team_label, p: !!(data.team_photo || old.p) }; ls.set('sa_tlock', all);
+    if (v.name !== data.team_label || !v.locked) { tLockApply(v); app.dataset.cv = ''; render(true); } }
+  else if (all[v.id] && data.team_label === null && data.ok) { delete all[v.id]; ls.set('sa_tlock', all); v.locked = false; }
 }
 async function vFetch(v, bg) {
   S.vmsgs ||= {}; let l = S.vmsgs[v.id] ||= [];
   const { data } = await sb.rpc('visitor_messages', { p_chat: v.id, p_token: v.token, p_after: l.at(-1)?.id || 0, p_seen: !bg && !document.hidden });
   l = S.vmsgs[v.id] ||= l;   // mientras esperaba, la copia local pudo recargarse (al volver la cobertura): se añade a la lista actual, no a la vieja (antes el mensaje salía en la lista de chats pero no dentro del chat)
   if (!data?.ok) { if (data?.error === 'blocked' && v.alive) { v.alive = false; render(true); } return; }
+  if (!data.group && (data.team_label !== undefined)) tLockSet(v, data);
   if (data.group && (!v.ggAt || Date.now() - v.ggAt > 4000)) { v.ggAt = Date.now(); gGameLoad(v.id, v.token); }
   if (data.group) { v.group = true; if (!bg && !document.hidden) gSeen(v.id, Math.max(l.at(-1)?.id || 0, ...(data.messages || []).map(x => x.id)), v.token); setTimeout(() => gProgress(v.id, v.token), 300); }
   if (data.group) { const k = JSON.stringify([data.members, data.me, data.round_from, data.owner_alias, data.owner_name, data.names_fixed, data.shake_votes, data.shake_mine, data.owner_mod, data.owner_muted]); if (k !== v.gk) { const old = v.gm; v.gk = k; v.gm = data.members || {}; v.me = data.me; v.on = data.owner_name || null; v.fixed = !!data.names_fixed; v.om = +data.owner_mod || 0; v.omu = data.owner_muted || null; v.sv = +data.shake_votes || 0; v.sn = +data.shake_needed || 0; v.sm = !!data.shake_mine;

@@ -537,6 +537,10 @@ html.dark .privbox{background:#1d2a1f!important;border-color:#2f4a33!important;c
 .bfr i svg,.spin2 svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.45)) drop-shadow(0 0 .5px rgba(0,0,0,.35))}
 
 .mst{position:relative;display:inline-block;flex:none;width:42px;height:19px;margin-right:8px;vertical-align:-2px;isolation:isolate}.mst img{width:100%;height:100%;display:block}.mst u{position:absolute;inset:0;background:var(--cs);-webkit-mask:url(/app/img2014/coche_stk.png) center/100% 100% no-repeat;mask:url(/app/img2014/coche_stk.png) center/100% 100% no-repeat;mix-blend-mode:multiply}.mst i{position:absolute;inset:0;background:var(--cc);-webkit-mask:url(/app/img2014/coche_mask.png) center/100% 100% no-repeat;mask:url(/app/img2014/coche_mask.png) center/100% 100% no-repeat;mix-blend-mode:multiply}.mst .mbt{position:absolute;right:-8px;top:-9px;width:15px;height:15px;border-radius:50%;background:#0a7cff;display:grid;place-items:center;box-shadow:0 0 0 1.5px #fff}html.dark .mst .mbt{box-shadow:0 0 0 1.5px #18191b}
+.rrow{display:flex;align-items:center;gap:8px;margin-top:3px;line-height:14px}.page .ev .grow:has(.rrow) .s1{margin-top:1px}.rrow .rbar{flex:1;margin:0}.rrow .rbt{margin:0;white-space:nowrap;min-width:122px;text-align:right}
+/* las tarjetas de las 4 pestañas (chats, códigos, avisos, envíos) miden lo mismo */
+.page .item .mst{vertical-align:-4px;margin-top:-4px;margin-bottom:-2px}
+.page .item,.page .ev:not(.open){height:72px;min-height:0;box-sizing:border-box;overflow:hidden}
 </style>
 </head>
 <body>
@@ -2219,7 +2223,7 @@ function renderHome() {
     return `<div class="zhead"><div class="zt"><b>Avisos por zona</b>${gn ? 'Envías como ' + esc(gn) : ''}${S.zrole?.admin ? (gn ? ' · ' : '') + 'Administrador: ves todos los grupos' : ''}</div><a class="zbtn" href="/admin/zona.html">${AVI.megaphone}Enviar aviso</a></div>`
       + (hs.length ? hs.map((h, i) => `<div class="ev" data-zhist="${h.id}">${ring('#e8352b', AVI[(ZKIND[h.kind] || ZKIND.other)[0]])}<div class="grow"><div class="t1">${esc(h.title)}</div>
         <div class="s1">${h.group && (S.zrole?.admin || (S.zrole?.groups || []).length > 1) ? esc(h.group) + ' · ' : ''}${new Date(h.at).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${Array.isArray(h.poly) ? 'zona dibujada' : fm(h.radius)}${h.ended_at ? ` · <b style="color:#1a9c16">${h.end_kind === 'error' ? '↩️ anulado' : '✅ terminado'}</b>` : ' · <b style="color:#e8352b">activo</b>'}</div>
-        <div class="rbar"><i style="width:${h.users ? Math.round(h.read / h.users * 100) : 0}%"></i></div><div class="rbt">${h.read} de ${h.users} lo ${h.read === 1 ? 'ha' : 'han'} leído${h.users ? ' · ' + Math.round(h.read / h.users * 100) + ' %' : ''}</div></div></div>`).join('')
+        <div class="rrow"><div class="rbar"><i style="width:${h.users ? Math.round(h.read / h.users * 100) : 0}%"></i></div><span class="rbt">${h.read} de ${h.users} ${h.read === 1 ? 'leído' : 'leídos'}${h.users ? ' · ' + Math.round(h.read / h.users * 100) + ' %' : ''}</span></div></div></div>`).join('')
       : `<div class="empty">Aquí verás los avisos por zona que envíe ${(S.zrole?.groups || []).length === 1 && !S.zrole.admin ? esc(S.zrole.groups[0].name) : 'tu grupo'}: a cuánta gente llegaron, cuántos los han leído y la zona en el mapa.</div>`);
   }
   if (tab === 'codes') {

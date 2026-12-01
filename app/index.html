@@ -2434,7 +2434,7 @@ async function pinKey(pin, salt) { const k = await crypto.subtle.importKey('raw'
 async function backupExport() {
   const pin = prompt('Elige un PIN para proteger la copia (mínimo 4 cifras). Lo necesitarás para recuperarla.'); if (!pin) return; if (!/^\d{4,}$/.test(pin.trim())) return toast('El PIN tiene que tener al menos 4 cifras.');
   const data = (await IDB.get(histKey())) || {}, salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const plain = new TextEncoder().encode(JSON.stringify({ v: 1, user: S.user.email, at: new Date().toISOString(), hist: data, bg: (() => { try { return { id: localStorage.getItem('sa_chatbg'), img: localStorage.getItem('sa_chatbg_img') }; } catch (e) { return null; } })() }));
+  const plain = new TextEncoder().encode(JSON.stringify({ v: 1, user: S.user.email, at: new Date().toISOString(), hist: data, avp: (() => { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('sa_avp_')) o[k] = localStorage.getItem(k); } } catch (e) {} return o; })(), bg: (() => { try { return { id: localStorage.getItem('sa_chatbg'), img: localStorage.getItem('sa_chatbg_img') }; } catch (e) { return null; } })() }));
   const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await pinKey(pin.trim(), salt), plain);
   const file = JSON.stringify({ scan2com_backup: 1, salt: b64(salt), iv: b64(iv), data: b64(ct) }), name = `scan2com-chats-${new Date().toISOString().slice(0, 10)}.s2c`;
   const blob = new Blob([file], { type: 'application/octet-stream' }), f = new File([blob], name, { type: 'application/octet-stream' });
@@ -2456,6 +2456,7 @@ async function backupImport(file) {
     const mergeMap = (a = {}, b = {}) => { const o = { ...a }; Object.entries(b).forEach(([k, l]) => { o[k] = Array.isArray(l) ? mergeById(l, o[k] || []) : (o[k] ?? l); }); return o; };
     const out = { ...cur, o: mergeMap(cur.o, h.o), v: mergeMap(cur.v, h.v), vr: { ...(h.vr || {}), ...(cur.vr || {}) }, r: { ...(h.r || {}), ...(cur.r || {}) }, pp: { ...(h.pp || {}), ...(cur.pp || {}) }, dl: { ...(h.dl || {}), ...(cur.dl || {}) } };
     await IDB.set(histKey(), out);
+    if (d.avp) try { Object.entries(d.avp).forEach(([k, v]) => { if (k.startsWith('sa_avp_') && v && !localStorage.getItem(k)) localStorage.setItem(k, v); }); } catch (e) {}
     if (d.bg?.id) try { localStorage.setItem('sa_chatbg', d.bg.id); if (d.bg.img) localStorage.setItem('sa_chatbg_img', d.bg.img); } catch (e) {}
     alert('Copia recuperada' + (d.at ? ' (del ' + new Date(d.at).toLocaleDateString('es-ES') + ')' : '') + '. La app se va a recargar.'); location.reload();
   } catch (e) { toast('Ese archivo no es una copia de Scan2Com.'); }
@@ -2467,7 +2468,7 @@ const bkLast = () => { let t = 0; try { t = +localStorage.getItem('sa_bk_last') 
 function backupSheet() {
   $('#overlay').innerHTML = `<div class="sheet" id="bks"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
     <div style="font-weight:700;font-size:18px;margin-bottom:6px">💾 Copia de seguridad de los chats</div>
-    <div style="font-size:14px;color:#555;line-height:1.45;margin-bottom:14px">Tus mensajes se guardan <b>solo en este móvil</b>. Haz una copia antes de cambiar de móvil o de borrar la app: se guarda en un archivo protegido con un <b>PIN</b> (nadie puede leerlo sin él, ni nosotros). Guárdalo en Google Drive, en tu correo o en tu ordenador.</div>
+    <div style="font-size:14px;color:#555;line-height:1.45;margin-bottom:14px">Tus mensajes y las fotos que pones a tus contactos se guardan <b>solo en este móvil</b> (los nombres de tus contactos van con tu cuenta). Haz una copia antes de cambiar de móvil o de borrar la app: se guarda en un archivo protegido con un <b>PIN</b> (nadie puede leerlo sin él, ni nosotros). Guárdalo en Google Drive, en tu correo o en tu ordenador.</div>
     <div style="font-size:13.5px;line-height:1.45;margin-bottom:12px;padding:8px 12px;border-left:4px solid #e8a400">⚠️ <b style="color:#d18f00">Si desinstalas la app, tus chats se borran de este móvil.</b> Crea antes una copia. ${bkLast()}</div>
     <button class="btn" id="bke">Crear copia</button>
     <label class="btn light" style="margin-top:8px;display:block;text-align:center">Recuperar una copia<input type="file" id="bki" accept=".s2c,application/octet-stream,application/json,*/*" style="display:none"></label>
@@ -2576,7 +2577,7 @@ function accountMenu() {
     ${mrow('zn', IC.alert(20), 'Avisos de emergencia en tu zona', 'Te avisa de incendios, inundaciones, calles cortadas o retirada de coches cerca de ti o de donde dejaste el coche. Los envían la policía y los servicios de emergencia. ¿Eres un servicio público? Contáctanos para ofrecerlos · <b style="color:' + (S.zone ? '#1a9c16' : '#999') + '">' + (S.zone ? (S.av && (S.av.loc === false || S.av.locOn === false) ? 'Falta la ubicación' : 'Activados') : 'Desactivados') + '</b>')}
     ${mrow('cbg', IC.chat(20), 'Fondo de los chats', chatBgName())}
     ${mrow('bmfx', BMA(225, 20), 'El boomerang: qué significa', (bmFx() ? 'Efecto activado' : 'Efecto desactivado') + ' · mira cada color y cada caso')}
-    ${mrow('bkp', '💾', 'Copia de seguridad de los chats', 'Guárdalos en un archivo protegido con PIN y recupéralos en otro móvil')}
+    ${mrow('bkp', '💾', 'Copia de seguridad de los chats', 'Mensajes y fotos de contactos, en un archivo protegido con PIN')}
     ${mrow('lck', '🔒', 'Bloqueo de la app', appPin() ? (useBio() ? 'Activado: huella o PIN al abrir' : 'Activado: pide tu PIN al abrir') : 'Pide un PIN o tu huella al abrir la app')}
     ${mrow('sp', BTCAR, 'Coche: Bluetooth y lugares seguros', `La pegatina del coche se activa sola al apagarse el Bluetooth del coche (al bajarte), salvo en tus lugares seguros (${(S.places || []).length})`)}
     <div class="msec">AYUDA</div>

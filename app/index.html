@@ -2638,16 +2638,16 @@ async function renderEdit() {
       <label style="width:100%;margin-top:8px">Iconos en el móvil de la pegatina <span style="font-weight:400;color:#888">(toca para ponerlo o quitarlo)</span></label>
       <div class="phic" style="width:100%">${PH_IC.map(([k, t, col, ic]) => `<button type="button" data-phic="${k}" title="${t}" aria-label="${t}" class="${carIcons(c).includes(k) ? 'on' : ''}" style="--pc:${col}">${IC[ic](22)}<i>${t}</i></button>`).join('')}</div></div>
     </details><details class="blk" ${isNew ? 'open' : ''}><summary><span class="req">MEDIOS DE COMUNICACIÓN</span></summary><div class="hint">Elige al menos uno.</div>
-    <label class="chk"><input type="checkbox" id="c0" ${c.ch_info ? 'checked' : ''}> <span style="color:#e8b923">${IC.info(20)}</span> <span>Info<span class="chd">Un texto para quien escanee</span></span></label>
+    <label class="chk"><input type="checkbox" id="c0" ${c.ch_info ? 'checked' : ''}> <span style="color:#e8b923">${IC.info(20)}</span> <span>Info<span class="chd">Este texto es visible para quien escanea</span></span></label>
     <div id="ibox" class="sub" style="display:${c.ch_info ? 'block' : 'none'};margin-left:30px"><div class="hint" style="font-weight:600;color:#555;margin-top:2px">Lo que ve quien escanea</div>
       <label>Nombre público</label><input id="f2" value="${esc(c.public_name)}" placeholder="Ej. Mi coche" maxlength="60">
       <label>Información pública</label><textarea id="f3" rows="3" placeholder="Ej. Si mi coche molesta, avísame con Alert. ¡Gracias!" maxlength="1000">${esc(c.public_desc)}</textarea>
       <div class="hint">Es lo primero que verá quien escanee el código.</div></div>
     <label class="chk"><input type="checkbox" id="c1" ${c.ch_mail ? 'checked' : ''}> <span style="color:#1f86e0">${IC.mail(20)}</span> Mail</label>
-    <label class="chk"><input type="checkbox" id="c2" ${c.ch_alert || c.bt_auto ? 'checked' : ''} ${c.bt_auto ? 'disabled' : ''}> <span style="color:#e8352b">${IC.alert(20)}</span> Alert <span id="c2a" style="font-size:13px;color:#888;display:${c.bt_auto ? 'inline' : 'none'}">(siempre activo: coche)</span></label>
+    <label class="chk"><input type="checkbox" id="c2" ${c.ch_alert || c.bt_auto ? 'checked' : ''} ${c.bt_auto ? 'disabled' : ''}> <span style="color:#e8352b">${IC.alert(20)}</span> Alert <span id="c2a" style="font-size:13px;color:#888;display:${c.bt_auto ? 'inline' : 'none'}">(siempre activo: vehículo)</span></label>
     <label class="chk sub"><input type="checkbox" id="c5" ${c.auto_alert ? 'checked' : ''}> Sonar en cuanto se abre la web</label>
     <div id="carw" style="display:${c.ch_alert || c.bt_auto ? 'block' : 'none'}">
-    <label class="chk sub"><input type="checkbox" id="cc" ${isCarCode(c) ? 'checked' : ''}> <span style="flex:1">🚗 Código de coche</span></label>
+    <label class="chk sub"><input type="checkbox" id="cc" ${isCarCode(c) ? 'checked' : ''}> <span style="flex:1">🚗 Código de vehículo</span></label>
     <div id="carbox" style="display:${isCarCode(c) ? 'block' : 'none'};margin:2px 0 6px 76px;padding-left:12px;border-left:2px solid rgba(128,128,128,.35)">
       <div style="font-size:13px;color:#666;margin:4px 0 6px">¿De qué color es tu coche?</div><div style="display:flex;flex-wrap:wrap;gap:8px">${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-cpaint="${k}" title="${t}" aria-label="${t}" style="width:30px;height:30px;border-radius:50%;background:${h};border:0;box-shadow:0 0 0 1px rgba(128,128,128,.5);cursor:pointer"${carPaint(c)[0] === k ? ' class="swon"' : ''}></button>`).join('')}</div>
     <div id="btbox" style="margin-top:4px">
@@ -2929,7 +2929,7 @@ const carColor = c => CAR_COLORS.find(k => k[0] === c?.style?.car_color) || CAR_
 // color del coche (cochecito de la lista y de la web): independiente de la pegatina; los códigos de antes usan el de su pegatina
 const carPaint = c => CAR_COLORS.find(k => k[0] === (c?.style?.car_paint || c?.style?.car_color)) || CAR_COLORS[0];
 // cochecito del color de la pegatina a la izquierda del nombre (códigos de coche) + Bluetooth si está vinculado al del coche
-const carBadge = c => isCarCode(c) ? `<span class="mst" style="--cc:${carPaint(c)[1]};--cs:${carColor(c)[1]}" title="Código de coche${c.bt_auto && c.bt_addr ? ' · conectado al Bluetooth del coche' : ''}"><img src="/app/img2014/coche_s.png" alt="">` + '<i></i><u></u>' + (c.bt_auto && c.bt_addr ? '<b class="mbt"><svg width="9" height="11" viewBox="0 0 12 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5l7.5 6.5L6 14V2l3.5 3L2 11.5"/></svg></b>' : '') + '</span>' : '';
+const carBadge = c => isCarCode(c) ? `<span class="mst" style="--cc:${carPaint(c)[1]};--cs:${carColor(c)[1]}" title="Código de vehículo${c.bt_auto && c.bt_addr ? ' · conectado al Bluetooth del coche' : ''}"><img src="/app/img2014/coche_s.png" alt="">` + '<i></i><u></u>' + (c.bt_auto && c.bt_addr ? '<b class="mbt"><svg width="9" height="11" viewBox="0 0 12 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5l7.5 6.5L6 14V2l3.5 3L2 11.5"/></svg></b>' : '') + '</span>' : '';
 // cambia el rojo de la plantilla por otro color, manteniendo el degradado y los bordes suaves
 function tintRed(ctx, w, h, hex) {
   if (!hex || hex === '#fe0000') return;
@@ -3693,7 +3693,7 @@ const USOS = [
   { k: 'hotel', n: 'Nombre del alojamiento', ph: 'Ej. Apartamentos Mar', i: '🏨', t: 'Hotel o apartamento', m: ['chat', 'call', 'info'], d: 'El huésped escribe o llama; contesta recepción o el anfitrión.' },
   { k: 'evento', n: 'Nombre del evento', ph: 'Ej. Feria de mayo', i: '🎪', t: 'Eventos', m: ['chat', 'info'], d: 'Punto de información atendido por varios voluntarios.' }];
 const usoName = k => USOS.find(u => u.k === k) || { n: 'Nombre del grupo', ph: 'Ej. Tienda Moda Sol' };
-const USO_ML = { info: ['Info', '#e8b923', 'info'], mail: ['Mail', '#1f86e0', 'mail'], alert: ['Alert', '#e8352b', 'alert'], chat: ['Chat', '#2fc23a', 'chat'], call: ['Llamada', '#2fc23a', 'phone'], car: ['Código de coche', '#888', null] };
+const USO_ML = { info: ['Info', '#e8b923', 'info'], mail: ['Mail', '#1f86e0', 'mail'], alert: ['Alert', '#e8352b', 'alert'], chat: ['Chat', '#2fc23a', 'chat'], call: ['Llamada', '#2fc23a', 'phone'], car: ['Código de vehículo', '#888', null] };
 document.addEventListener('click', e => {
   const b = e.target.closest?.('[data-uso]'); if (!b || !$('#c0')) return; e.preventDefault();
   const u = USOS.find(x => x.k === b.dataset.uso); if (!u) return;
@@ -4527,7 +4527,7 @@ function policeSheet(id) {
     const { data, error } = await sb.rpc('police_alert', { p_id: id, p_body: msg, p_lat: pos?.latitude ?? null, p_lng: pos?.longitude ?? null });
     $('#overlay').innerHTML = '';
     if (data?.ok) toast(`Aviso enviado al dueño de “${data.public_name || id}”`);
-    else toast({ not_eligible: 'Este código no es de coche ni de Alert.', rate_limited: 'Demasiados avisos seguidos. Espera unos minutos.', unavailable: 'Código no encontrado o sin dueño.', not_authority: 'Tu cuenta no es de autoridad.' }[data?.error] || 'No se ha podido enviar' + (error ? ': ' + error.message : '.'));
+    else toast({ not_eligible: 'Este código no es de vehículo ni de Alert.', rate_limited: 'Demasiados avisos seguidos. Espera unos minutos.', unavailable: 'Código no encontrado o sin dueño.', not_authority: 'Tu cuenta no es de autoridad.' }[data?.error] || 'No se ha podido enviar' + (error ? ': ' + error.message : '.'));
   };
 }
 /* ---------- condiciones de uso ---------- */

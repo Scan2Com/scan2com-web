@@ -31,18 +31,23 @@ jobs:
           npx cap add android
           pip install pillow numpy qrcode scipy opencv-python-headless
           python3 setup.py
-      - name: Compilar APK
+      - name: Compilar APK y AAB (Google Play)
         working-directory: android/android
-        run: ./gradlew assembleRelease --no-daemon --stacktrace
+        run: ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
       - name: Publicar APK en la web
         run: |
           cp android/android/app/build/outputs/apk/release/app-release.apk app/scan2com.apk
+          cp android/android/app/build/outputs/bundle/release/app-release.aab app/scan2com.aab
           echo "{\"build\": $GITHUB_RUN_NUMBER, \"date\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > app/version-apk.json
           git config user.name "scan2com-bot"
           git config user.email "scan2com-bot@users.noreply.github.com"
           git rm -q --ignore-unmatch app/scanandpro.apk
-          git add app/scan2com.apk app/version-apk.json app/img2014 app/logo.png app/icon-192.png app/icon-512.png
+          git add app/scan2com.apk app/scan2com.aab app/version-apk.json app/img2014 app/logo.png app/icon-192.png app/icon-512.png
           git commit -m "APK Android actualizado" || echo "sin cambios"
           git pull --rebase && git push
       - uses: actions/upload-artifact@v4
-        with: { name: scan2com-apk, path: app/scan2com.apk }
+        with:
+          name: scan2com-apk
+          path: |
+            app/scan2com.apk
+            app/scan2com.aab

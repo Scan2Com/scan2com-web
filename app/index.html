@@ -51,6 +51,15 @@ details.blk>summary em{font-style:normal;font-weight:500;letter-spacing:0;color:
 .item.drg{background:#2b3137!important;opacity:1!important;transform-origin:center}
 .cordbar{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#123447;border:2px solid #1aa3d9;font-size:14px;box-shadow:0 6px 12px rgba(0,0,0,.5)}.cordbar .btn{background:#1aa3d9;color:#fff}.cordbar span{flex:1}.cordbar .btn{width:auto;padding:8px 16px;margin:0}
 .item.reord{touch-action:pan-y;user-select:none}.item.drg{position:relative;z-index:6;box-shadow:0 14px 30px rgba(0,0,0,.7),0 0 0 2px #1aa3d9;transition:none}.cdrag{font-size:28px;line-height:1;padding:8px 6px 8px 12px;color:var(--v2sub,#9aa0a6);touch-action:none;cursor:grab}
+.avbg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:zoom-out}.avbgn{color:#eee;font-size:18px;font-weight:600}
+.crp{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;touch-action:none;padding:20px}
+.crpt{color:#ddd;font-size:15px;position:relative;z-index:2}.crpz,.crpbt{position:relative;z-index:2}.crpb{position:relative;overflow:visible;touch-action:none;cursor:grab}
+.crpb img{position:absolute;left:50%;top:50%;max-width:none;user-select:none;pointer-events:none}
+.crpb::before{content:'';position:absolute;inset:0;overflow:hidden}
+.crpm{position:absolute;inset:0;border-radius:24%;box-shadow:0 0 0 2000px rgba(0,0,0,.72);pointer-events:none;outline:2px solid rgba(255,255,255,.85);outline-offset:-1px}
+.crpf{inset:-14px!important}.crpf i{width:34px!important;height:34px!important}.crpf .tl{color:#1f86e0}.crpf .tr{color:#2fc23a}.crpf .bl{color:#e8352b}.crpf .br{color:#e8b923}
+.crpz{width:min(84vw,420px)}.crpbt{display:flex;gap:10px;width:min(84vw,420px)}.crpbt .btn{flex:1;margin:0}
+.cav:has(img),[data-rsq]{border-radius:24%!important}
 .namebar{flex:none;margin:10px 14px 0;border:2px solid rgba(150,156,162,.8);background:var(--v2card,#1b2023);color:inherit;border-radius:16px;font-size:16px;font-weight:600;padding:12px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pubcard{background:var(--v2card,#1b2023);border-radius:16px;padding:12px 16px;margin-top:4px}
 /* como la tarjeta amarilla de la web de quien escanea, con sus 4 bumeranes */
 .pubcard.yl{position:relative;margin:14px 6px 0;background:color-mix(in srgb,#e8b923 9%,#fff)}html.dark .pubcard.yl{background:color-mix(in srgb,#e8b923 7%,#1b2023)}.pubcard.yl b{color:#9a7400}html.dark .pubcard.yl b{color:#f1c936}html.dark .pubcard.yl{color:#e9dca8}.pbfr{position:absolute;inset:-6px;pointer-events:none}.pbfr i{position:absolute;width:22px;height:22px;display:block;color:#e8b923}.pbfr i svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}.pbfr .tl{left:0;top:0}.pbfr .tr{right:0;top:0;transform:scaleX(-1)}.pbfr .bl{left:0;bottom:0;transform:scaleY(-1)}.pbfr .br{right:0;bottom:0;transform:scale(-1,-1)}
@@ -2705,7 +2714,7 @@ async function renderEdit() {
     </details><details class="blk" ${isNew ? 'open' : ''}><summary><span class="req">MEDIOS DE COMUNICACIÓN</span></summary><div class="hint">Elige al menos uno.</div>
     <label class="chk"><input type="checkbox" id="c0" ${c.ch_info ? 'checked' : ''}> <span style="color:#e8b923">${IC.info(20)}</span> <span>Info<span class="chd">Este texto es visible para quien escanea</span></span></label>
     <div id="ibox" class="sub" style="display:${c.ch_info ? 'block' : 'none'};margin-left:30px">
-      <label>Nombre y foto públicos</label><div style="display:flex;gap:10px;align-items:center"><button type="button" class="btn light" id="pph" title="Foto pública (opcional)" style="width:52px;height:52px;padding:0;border-radius:50%;overflow:hidden;flex:none">${c.style?.photo ? `<img src="${c.style.photo}" style="width:100%;height:100%;object-fit:cover">` : '📷'}</button><input id="f2" value="${esc(c.public_name)}" placeholder="Ej. Mi vehículo" maxlength="60" style="margin:0;flex:1"></div>
+      <label>Nombre y foto públicos</label><div style="display:flex;gap:10px;align-items:center"><button type="button" class="btn light" id="pph" data-rsq="1" title="Foto pública (opcional)" style="width:52px;height:52px;padding:0;border-radius:50%;overflow:hidden;flex:none">${c.style?.photo ? `<img src="${c.style.photo}" style="width:100%;height:100%;object-fit:cover">` : '📷'}</button><input id="f2" value="${esc(c.public_name)}" placeholder="Ej. Mi vehículo" maxlength="60" style="margin:0;flex:1"></div>
       <div class="hint" id="pphx" style="margin-top:4px">${c.style?.photo ? '<a href="#" id="pphd">Quitar foto</a> · ' : ''}La foto es opcional: quien escanee la tendrá como foto de tu chat y podrá cambiarla.</div>
       <label>Información pública</label><textarea id="f3" rows="3" placeholder="Ej. Si mi vehículo molesta, avísame con Alert. ¡Gracias!" maxlength="1000">${esc(c.public_desc)}</textarea>
       <div class="hint">Es lo primero que verá quien escanee el código.</div></div>
@@ -2754,7 +2763,7 @@ async function renderEdit() {
       <div style="font-weight:700;font-size:14px;margin:10px 0 6px">¿Para qué lo vas a usar?</div>
       <div class="usos">${USOS.filter(u => u.main).map(u => `<button type="button" data-uso="${u.k}"${c.style?.uso === u.k ? ' class="on"' : ''}>${u.i}<span>${u.t}</span></button>`).join('')}</div>
       <details class="lhmore" style="margin-top:6px"${USOS.find(u => !u.main && u.k === c.style?.uso) ? ' open' : ''}><summary>Más usos</summary><div class="usos">${USOS.filter(u => !u.main).map(u => `<button type="button" data-uso="${u.k}"${c.style?.uso === u.k ? ' class="on"' : ''}>${u.i}<span>${u.t}</span></button>`).join('')}</div></details>
-      <label style="margin-top:8px" id="tlbl">${usoName(c.style?.uso).n}</label><div style="display:flex;gap:10px;align-items:center"><button type="button" class="btn light" id="tlp" title="Foto del equipo (opcional)" style="width:52px;height:52px;padding:0;border-radius:50%;overflow:hidden;flex:none">${c.style?.team_photo ? `<img src="${c.style.team_photo}" style="width:100%;height:100%;object-fit:cover">` : '📷'}</button><input id="tlb" maxlength="40" placeholder="${usoName(c.style?.uso).ph}" data-u="${esc(c.style?.uso || '')}" value="${esc(c.style?.team_label || '')}" style="margin:2px 0 2px;flex:1"></div>
+      <label style="margin-top:8px" id="tlbl">${usoName(c.style?.uso).n}</label><div style="display:flex;gap:10px;align-items:center"><button type="button" class="btn light" id="tlp" data-rsq="1" title="Foto del equipo (opcional)" style="width:52px;height:52px;padding:0;border-radius:50%;overflow:hidden;flex:none">${c.style?.team_photo ? `<img src="${c.style.team_photo}" style="width:100%;height:100%;object-fit:cover">` : '📷'}</button><input id="tlb" maxlength="40" placeholder="${usoName(c.style?.uso).ph}" data-u="${esc(c.style?.uso || '')}" value="${esc(c.style?.team_label || '')}" style="margin:2px 0 2px;flex:1"></div>
       <div class="chd" style="margin:0 0 8px">Con su foto (opcional). Si las respuestas son anónimas, es lo que ve el cliente.</div>
       <label style="margin-top:8px">Tu nombre en el equipo${mem.length ? ' <span style="color:#e8352b">*</span>' : ''}</label><input id="tmn" maxlength="30" placeholder="Ej. Luis" value="${esc(c.style?.team_name || '')}" style="margin:2px 0 6px">
       <div class="chd" style="margin:0 0 8px">Lo ven tus compañeros.</div>
@@ -3648,18 +3657,18 @@ function v2AvPick(k) {
   const CATS = [['⭐', AVE.join(' ')], ...EMOJI]; let cat = 0;
   const opt = (spec, inner) => '<button class="avo' + (spec === sel ? ' on' : '') + '" data-av="' + esc(spec) + '">' + inner + (spec === sel ? FRAME() : '') + '</button>';
   const draw = () => {
-    $('#overlay').innerHTML = '<div class="sheet keep" id="avs"><div class="v2sheet" onclick="event.stopPropagation()"><div style="display:flex;gap:12px;align-items:center">' + v2AvHtml(sel, name, 54, k) + '<div><div class="v2st">Imagen de ' + esc(name) + '</div><div class="v2ss">Solo la ves tú. ' + esc(name) + ' no sabe qué imagen le has puesto.</div></div></div>'
+    $('#overlay').innerHTML = '<div class="sheet keep" id="avs"><div class="v2sheet" onclick="event.stopPropagation()"><div style="display:flex;gap:12px;align-items:center"><button type="button" id="avbig" title="Ver en grande" style="border:0;background:none;padding:0;cursor:zoom-in;flex:none">' + v2AvHtml(sel, name, 54, k) + '</button><div><div class="v2st">Imagen de ' + esc(name) + '</div><div class="v2ss">Solo la ves tú. ' + esc(name) + ' no sabe qué imagen le has puesto.</div></div></div>'
       + '<div class="v2sec">ANTIFAZ</div><div class="avr">' + AVC.map(c => opt('m:' + c, v2AvHtml('m:' + c, name, 40, k))).join('') + '</div>'
       + '<div class="v2sec">INICIAL</div><div class="avr">' + AVC.map(c => opt('i:' + c, v2AvHtml('i:' + c, name, 40, k))).join('') + '</div>'
       + '<div class="v2sec">DIBUJO O EMOJI</div><div class="avtabs">' + CATS.map((c, i) => '<button data-cat="' + i + '"' + (i === cat ? ' class="on"' : '') + '>' + c[0] + '</button>').join('') + '</div><div class="avr avgrid">' + CATS[cat][1].split(' ').filter(Boolean).map(e => opt('e:' + e, v2AvHtml('e:' + e, name, 40, k))).join('') + '</div>'
       + '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn light" id="avf">📷 Foto de tu galería</button><button class="btn teal" id="avy">Guardar</button></div>'
       + '<div class="v2ss" style="margin-top:8px">La foto se queda solo en este móvil: no se sube a ningún sitio.</div></div></div>';
     $('#avs').onclick = () => { $('#overlay').innerHTML = ''; };
+    $('#avbig').onclick = () => { const el = document.createElement('div'); el.className = 'avbg'; el.innerHTML = v2AvHtml(sel, name, Math.round(Math.min(innerWidth, innerHeight) * .78), k) + '<div class="avbgn">' + esc(name) + '</div>'; el.onclick = () => el.remove(); document.body.appendChild(el); };
     document.querySelectorAll('#avs [data-av]').forEach(b => b.onclick = () => { const y = $('.avgrid')?.scrollTop; sel = b.dataset.av; draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; });
     document.querySelectorAll('#avs [data-cat]').forEach(b => b.onclick = () => { cat = +b.dataset.cat; draw(); });
     $('#avf').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = async () => { const f = i.files?.[0]; if (!f) return;
-      try { const img = await createImageBitmap(f), s = 160, cv = document.createElement('canvas'); cv.width = cv.height = s; const x = cv.getContext('2d'), m = Math.min(img.width, img.height);
-        x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s); ls.set('sa_avp_' + k, cv.toDataURL('image/jpeg', .82)); sel = 'p'; draw(); } catch (e) { toast('No se ha podido usar esa foto.'); } }; i.click(); };
+      try { const d = await cropImage(await fileToData(f), 480); if (!d) return; ls.set('sa_avp_' + k, d); sel = 'p'; draw(); } catch (e) { toast('No se ha podido usar esa foto.'); } }; i.click(); };
     $('#avy').onclick = async () => { $('#overlay').innerHTML = ''; const o = ch ? ch.avatar : v.avatar; if (ch) ch.avatar = sel; else v.avatar = sel; app.dataset.cv = ''; render();
       const r = ch ? await sb.from('chats').update({ avatar: sel }).eq('id', k) : await sb.rpc('visitor_avatar', { p_chat: k, p_av: sel });
       if (r.error || (!ch && !r.data?.ok)) { if (ch) ch.avatar = o; else v.avatar = o; app.dataset.cv = ''; render(); toast('No se ha podido guardar.'); } else toast('Imagen guardada'); };
@@ -3703,8 +3712,34 @@ async function gGameLoad(chat, token) {
     const k = JSON.stringify(data), old = S.ggame[chat]?._k; data._k = k; S.ggame[chat] = data;
     if (k !== old && S.view?.id === chat) { app.dataset.cv = ''; render(true); } gNameAsk(chat); } catch (e) {} }
 // foto pequeña (192 px) para el grupo
-const gSmallPhoto = file => new Promise(ok => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), s = 192, k = Math.max(s / im.width, s / im.height);
-  c.width = c.height = s; c.getContext('2d').drawImage(im, (s - im.width * k) / 2, (s - im.height * k) / 2, im.width * k, im.height * k); ok(c.toDataURL('image/jpeg', .82)); }; im.onerror = () => ok(''); im.src = r.result; }; r.onerror = () => ok(''); r.readAsDataURL(file); });
+// recortar una foto elegida: cuadrado de bordes redondeados (la forma que encierran los 4 boomerangs); se mueve con el dedo y se amplía pellizcando o con la barra
+function cropImage(src, out = 192) { return new Promise(done => {
+  const W = Math.round(Math.min(innerWidth * .84, innerHeight * .55, 420)), el = document.createElement('div'); el.className = 'crp';
+  el.innerHTML = `<div class="crpt">Mueve y amplía la foto</div><div class="crpb" style="width:${W}px;height:${W}px"><img alt=""><span class="crpm"></span><span class="pbfr crpf">${['tl', 'tr', 'bl', 'br'].map(k => `<i class="${k}">${BMSVG}</i>`).join('')}</span></div>
+    <input class="crpz" type="range" min="1" max="4" step="0.01" value="1" aria-label="Ampliar"><div class="crpbt"><button class="btn light" id="crpx">Cancelar</button><button class="btn teal" id="crpy">Usar foto</button></div>`;
+  document.body.appendChild(el);
+  const im = el.querySelector('img'), box = el.querySelector('.crpb'), rg = el.querySelector('.crpz'), pts = new Map();
+  let iw = 1, ih = 1, base = 1, z = 1, x = 0, y = 0, d0 = 0, z0 = 1, last = null;
+  const put = () => { const w = iw * base * z, h = ih * base * z, mx = Math.max(0, (w - W) / 2), my = Math.max(0, (h - W) / 2); x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y));
+    im.style.width = w + 'px'; im.style.height = h + 'px'; im.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`; rg.value = z; };
+  const end = v => { el.remove(); done(v); };
+  im.onload = () => { iw = im.naturalWidth || 1; ih = im.naturalHeight || 1; base = W / Math.min(iw, ih); put(); };
+  im.onerror = () => { toast('No se ha podido abrir esa foto.'); end(''); };
+  im.src = src;
+  box.onpointerdown = e => { box.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; if (pts.size === 2) { const [a, b] = [...pts.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = z; } };
+  box.onpointermove = e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; z = Math.min(4, Math.max(1, z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / (d0 || 1))); }
+    else if (last) { x += e.clientX - last[0]; y += e.clientY - last[1]; }
+    last = [e.clientX, e.clientY]; put(); };
+  box.onpointerup = box.onpointercancel = e => { pts.delete(e.pointerId); last = pts.size ? [...pts.values()][0] : null; };
+  box.onwheel = e => { e.preventDefault(); z = Math.min(4, Math.max(1, z * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); put(); };
+  rg.oninput = () => { z = +rg.value; put(); };
+  el.querySelector('#crpx').onclick = () => end('');
+  el.querySelector('#crpy').onclick = () => { const c = document.createElement('canvas'), k = out / W, w = iw * base * z, h = ih * base * z; c.width = c.height = out;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, out, out); g.drawImage(im, (W / 2 + x - w / 2) * k, (W / 2 + y - h / 2) * k, w * k, h * k); end(c.toDataURL('image/jpeg', .85)); };
+}); }
+const fileToData = file => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(''); r.readAsDataURL(file); });
+const gSmallPhoto = async file => { const d = await fileToData(file); return d ? cropImage(d, 192) : ''; };
 // al entrar en un grupo: el nombre real es obligatorio (secreto mientras el grupo es anónimo) y la foto, opcional
 function gNameAsk(chat) {
   const g = S.ggame[chat]; if (!g || g.my_name || S.view?.id !== chat || $('#gna') || $('#overlay').innerHTML.trim()) return;
@@ -3713,7 +3748,7 @@ function gNameAsk(chat) {
     <div style="text-align:center;font-size:40px;line-height:1">${g.fixed ? '👋' : '🎭'}</div>
     <div class="v2st" style="text-align:center;margin:6px 0 4px">${g.fixed ? '¿Cómo te llamas?' : '¿Cómo te llamas de verdad?'}</div>
     <div class="v2ss" style="text-align:center;margin-bottom:12px">${g.fixed ? 'Es el nombre que verán los demás en el grupo. Cada uno podrá ponerte el apodo que quiera en su móvil.' : 'Escribe tu <b>nombre real</b>: se guarda en secreto. Nadie lo verá hasta que acabe el juego o decidas decirlo. Mientras, los demás intentarán adivinarlo.'}</div>
-    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><button class="btn light" id="gnap" style="width:64px;height:64px;padding:0;border-radius:50%;overflow:hidden;flex:none" title="Foto (opcional)">📷</button>
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><button class="btn light" id="gnap" data-rsq="1" style="width:64px;height:64px;padding:0;border-radius:50%;overflow:hidden;flex:none" title="Foto (opcional)">📷</button>
       <div style="flex:1"><input id="gnan" maxlength="40" placeholder="Nombre que verá quien escanee" style="margin:0"><div class="v2ss" style="margin-top:4px">Foto opcional${g.fixed ? '' : ': también se verá al acabar el juego'}.</div></div></div>
     <button class="btn teal" id="gnay" disabled>Entrar al grupo</button></div></div>`;
   const inp = $('#gnan'); inp.oninput = () => { $('#gnay').disabled = !inp.value.trim(); }; setTimeout(() => inp.focus(), 200);
@@ -4573,7 +4608,7 @@ function askContact(then) {
   $('#overlay').innerHTML = zoneSheetBox(`<div style="text-align:center;font-size:40px;line-height:1">👤</div>
     <div style="font-weight:700;font-size:18px;margin:6px 0 4px;text-align:center">Tu código de contacto</div>
     <div style="font-size:14px;color:#555;line-height:1.5;text-align:center;margin-bottom:12px">Pon el nombre y, si quieres, la foto que verá quien lo escanee: así ya tendrá tu contacto y no tendrá que ponértelo. Luego podrá cambiarlos a su gusto.<br><b>Solo se usa como información pública de este código</b>: no se guarda en tu cuenta y puedes cambiarlo o borrarlo cuando quieras.</div>
-    <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><button class="btn light" id="ctp" title="Foto (opcional)" style="width:64px;height:64px;padding:0;border-radius:50%;overflow:hidden;flex:none">📷</button><input id="ctn" maxlength="40" placeholder="Nombre que verá quien escanee" style="margin:0;flex:1"></div>
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><button class="btn light" id="ctp" data-rsq="1" title="Foto (opcional)" style="width:64px;height:64px;padding:0;border-radius:50%;overflow:hidden;flex:none">📷</button><input id="ctn" maxlength="40" placeholder="Nombre que verá quien escanee" style="margin:0;flex:1"></div>
     <input id="ctd" maxlength="120" placeholder="Algo sobre ti (opcional). Ej. Electricista en Getafe" style="margin:0">
     <button class="btn teal" id="cty" style="margin-top:14px" disabled>Crear código de contacto</button>
     <button class="btn light" id="ctx" style="margin-top:8px">Ahora no</button>`);

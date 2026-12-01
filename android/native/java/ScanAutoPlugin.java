@@ -1,6 +1,20 @@
 package com.scan2com.app;
 
 import android.Manifest;
+import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.ContentUris;
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.os.Environment;
+import android.provider.DocumentsContract;
+import android.provider.MediaStore;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.annotation.ActivityCallback;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import android.annotation.SuppressLint;
 import android.app.AppOpsManager;
 import android.app.NotificationManager;
@@ -318,5 +332,101 @@ public class ScanAutoPlugin extends Plugin {
                 });
             } catch (Exception e) { JSObject r = new JSObject(); r.put("ok", false); r.put("error", e.getMessage()); call.resolve(r); }
         });
+    }
+
+    // ---------- copia de seguridad automática: un archivo en Descargas/Scan2Com/Backups (Android 10+, sin pedir permisos) ----------
+    @SuppressLint("NewApi")
+    @PluginMethod
+    public void saveBackup(PluginCall call) {
+        JSObject r = new JSObject();
+        String name = call.getString("name", "scan2com-copia-automatica.s2c"), data = call.getString("data", ""), sub = call.getString("sub", ""); boolean bin = Boolean.TRUE.equals(call.getBoolean("b64", false));
+        if (Build.VERSION.SDK_INT < 29) { r.put("ok", false); r.put("error", "old"); call.resolve(r); return; }
+        try {
+            ContentResolver cr = getContext().getContentResolver();
+            Uri col = MediaStore.Downloads.EXTERNAL_CONTENT_URI; String rel = Environment.DIRECTORY_DOWNLOADS + "/Scan2Com/Backups/" + (sub.isEmpty() ? "" : sub.replaceAll("[^A-Za-z0-9_-]", "") + "/");
+            Uri uri = null;
+            try (Cursor c = cr.query(col, new String[]{MediaStore.MediaColumns._ID}, MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?", new String[]{rel, name}, null)) {
+                if (c != null && c.moveToFirst()) uri = ContentUris.withAppendedId(col, c.getLong(0));
+            }
+            if (uri == null) {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.DISPLAY_NAME, name); v.put(MediaStore.MediaColumns.MIME_TYPE, call.getString("mime", "application/octet-stream")); v.put(MediaStore.MediaColumns.RELATIVE_PATH, rel);
+                uri = cr.insert(col, v);
+            }
+            if (uri == null) throw new Exception("insert");
+            try (OutputStream o = cr.openOutputStream(uri, "wt")) { o.write(bin ? android.util.Base64.decode(data, android.util.Base64.DEFAULT) : data.getBytes(StandardCharsets.UTF_8)); }
+            r.put("ok", true); r.put("path", "Descargas/Scan2Com/Backups/" + name);
+        } catch (Exception e) { r.put("ok", false); r.put("error", String.valueOf(e.getMessage())); }
+        call.resolve(r);
+    }
+
+    // selector de archivos del móvil abierto ya en Descargas/Scan2Com/Backups; devuelve el contenido del archivo elegido
+    @PluginMethod
+    public void pickBackup(PluginCall call) {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT); i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("*/*");
+        if (Build.VERSION.SDK_INT >= 26) {
+            try { i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download/Scan2Com/Backups")); } catch (Exception e) { }
+        }
+        startActivityForResult(call, i, "pickBackupDone");
+    }
+
+    @ActivityCallback
+    private void pickBackupDone(PluginCall call, ActivityResult res) {
+        if (call == null) return;
+        JSObject r = new JSObject();
+        if (res.getResultCode() != Activity.RESULT_OK || res.getData() == null || res.getData().getData() == null) { r.put("ok", false); r.put("error", "cancel"); call.resolve(r); return; }
+        try (InputStream in = getContext().getContentResolver().openInputStream(res.getData().getData())) {
+            ByteArrayOutputStream b = new ByteArrayOutputStream(); byte[] buf = new byte[65536]; int n;
+            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+            r.put("ok", true); r.put("data", new String(b.toByteArray(), StandardCharsets.UTF_8));
+        } catch (Exception e) { r.put("ok", false); r.put("error", String.valueOf(e.getMessage())); }
+        call.resolve(r);
+    }
+
+    // recuperar eligiendo la carpeta Backups (permite leer la copia y su multimedia aunque los dejara la instalación anterior)
+    @PluginMethod
+    public void pickBackupFolder(PluginCall call) {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        if (Build.VERSION.SDK_INT >= 26) {
+            try { i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download/Scan2Com/Backups")); } catch (Exception e) { }
+        }
+        startActivityForResult(call, i, "pickFolderDone");
+    }
+
+    private void listInto(Uri tree, String docId, String prefix, JSArray out) {
+        Uri kids = DocumentsContract.buildChildDocumentsUriUsingTree(tree, docId);
+        try (Cursor c = getContext().getContentResolver().query(kids, new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_LAST_MODIFIED}, null, null, null)) {
+            while (c != null && c.moveToNext()) {
+                String id = c.getString(0), nm = c.getString(1), mt = c.getString(2);
+                if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mt)) { if (prefix.isEmpty()) listInto(tree, id, nm + "/", out); continue; }
+                JSObject f = new JSObject(); f.put("name", prefix + nm); f.put("uri", DocumentsContract.buildDocumentUriUsingTree(tree, id).toString()); f.put("at", c.getLong(3)); out.put(f);
+            }
+        }
+    }
+
+    @ActivityCallback
+    private void pickFolderDone(PluginCall call, ActivityResult res) {
+        if (call == null) return;
+        JSObject r = new JSObject();
+        if (res.getResultCode() != Activity.RESULT_OK || res.getData() == null || res.getData().getData() == null) { r.put("ok", false); r.put("error", "cancel"); call.resolve(r); return; }
+        try {
+            Uri tree = res.getData().getData();
+            JSArray files = new JSArray(); listInto(tree, DocumentsContract.getTreeDocumentId(tree), "", files);
+            r.put("ok", true); r.put("files", files);
+        } catch (Exception e) { r.put("ok", false); r.put("error", String.valueOf(e.getMessage())); }
+        call.resolve(r);
+    }
+
+    // lee un archivo de esa carpeta: texto (la copia) o base64 (multimedia)
+    @PluginMethod
+    public void readDoc(PluginCall call) {
+        JSObject r = new JSObject();
+        try (InputStream in = getContext().getContentResolver().openInputStream(Uri.parse(call.getString("uri", "")))) {
+            ByteArrayOutputStream b = new ByteArrayOutputStream(); byte[] buf = new byte[65536]; int n;
+            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+            r.put("ok", true);
+            r.put("data", Boolean.TRUE.equals(call.getBoolean("b64", false)) ? android.util.Base64.encodeToString(b.toByteArray(), android.util.Base64.NO_WRAP) : new String(b.toByteArray(), StandardCharsets.UTF_8));
+        } catch (Exception e) { r.put("ok", false); r.put("error", String.valueOf(e.getMessage())); }
+        call.resolve(r);
     }
 }

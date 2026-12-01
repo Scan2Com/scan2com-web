@@ -1281,7 +1281,7 @@ async function avInit() {
 }
 // al volver de los ajustes del sistema se sigue con el siguiente paso
 const avResume = () => { if (S.zoneWait) return zoneResume(); if (S.avOpen) setTimeout(avNext, 500); else if (S.av) avStatus().then(() => { if (S.view?.t === 'edit') refreshAutoPerm(); else render(true); }); };   // en Ajustes del código no se redibuja: se perderían las casillas sin guardar
-try { if (NATIVE && window.Capacitor.Plugins.App) { window.Capacitor.Plugins.App.addListener('resume', () => { S.paused = false; lockBack(); avResume(); callsCheck(); if (Date.now() - (S.verAt || 0) > 300000) { S.verAt = Date.now(); checkVersion(); } }); window.Capacitor.Plugins.App.addListener('pause', () => { S.paused = true; lockAway(); if (S.touring) stopTour(); }); } } catch (e) {}
+try { if (NATIVE && window.Capacitor.Plugins.App) { window.Capacitor.Plugins.App.addListener('resume', () => { S.paused = false; setTimeout(backupAuto, 8000); lockBack(); avResume(); callsCheck(); if (Date.now() - (S.verAt || 0) > 300000) { S.verAt = Date.now(); checkVersion(); } }); window.Capacitor.Plugins.App.addListener('pause', () => { S.paused = true; lockAway(); if (S.touring) stopTour(); }); } } catch (e) {}
 /* ---------------- llamadas por la app (call.js) ---------------- */
 const callRpc = async (fn, args) => { const { data } = await sb.rpc(fn, args); return data; };
 const CALL_ERR = { nocall: 'Este código no admite llamadas por la app.', busy: 'Ya hay una llamada en curso en este chat.', closed: 'El chat está cerrado.', limit: 'Demasiadas llamadas seguidas. Prueba más tarde.', forbidden: 'No se puede llamar desde aquí.' };
@@ -1683,7 +1683,7 @@ async function mediaCached(u) { if (mHave.has(u)) return true; try { const c = a
 async function mediaBlob(u) {
   try { const c = await caches.open(MCACHE), r = await c.match(u); if (r) { mHave.add(u); return await r.blob(); } } catch (e) {}
   const r = await fetch(u); if (!r.ok) throw new Error('gone');
-  const b = await r.clone().blob(); try { await (await caches.open(MCACHE)).put(u, r); mHave.add(u); } catch (e) {} return b;
+  const b = await r.clone().blob(); try { await (await caches.open(MCACHE)).put(u, r); mHave.add(u); } catch (e) {} bkMediaSave(u, b); return b;
 }
 let mBusy = false;
 async function cacheAllMedia() {
@@ -1994,7 +1994,8 @@ const ring = (col, inner, badge) => `<div class="ring" style="--c:${col}">${inne
 const face = (blocked, s) => `<span class="facew" style="--s:${s}px"><img src="/app/img2014/${blocked ? 'chat_blocked' : 'chat_ok'}.png" width="${s}" height="${s}" alt="" style="display:block"></span>`;
 const codeOf = id => S.codes.find(c => c.id === id);
 const lastMsg = cid => (S.msgs[cid] || []).findLast(m => !/^rx:\d+:/.test(m.body || ''));
-const newEvents = () => S.events.filter(e => e.id > S.seenEv).length + (S.zalerts || []).filter(z => !z.read).length;
+const evNew = e => e.id > S.seenEv && (S.seenEv > 0 || !e.read_at);   // recién instalada (sin nada visto en este móvil): solo las que el servidor tiene sin leer
+const newEvents = () => S.events.filter(evNew).length + (S.zalerts || []).filter(z => !z.read).length;
 const unreadTotal = () => Object.values(S.unread).reduce((a, b) => a + b, 0);
 
 let channel = null;
@@ -2288,7 +2289,7 @@ function renderHome() {
     body = zhtml + (S.events.length || !za.length ? '' : '<div style="height:4px"></div>');
     body += S.events.length ? S.events.map(e => { const c = codeOf(e.code_id); const ic = e.kind === 'police' ? ring('#2f62d8', '<img src="/app/img2014/police.png" width="26" height="30" alt="Policía">') : e.kind === 'alert' ? ring('#e8352b', c && isCarCode(c) ? AVI.tow : AVI.siren) : e.kind === 'mail' ? ring('#1f86e0', AVI.mail) : ring('#2fc23a', AVI.phone);
       const title = e.kind === 'police' ? 'Aviso de la Policía' + (e.authority?.body ? ' (' + esc(e.authority.body) + ', agente ' + esc(e.authority.badge || '') + ')' : '') : e.kind === 'alert' ? (e.auto ? 'Alerta al escanear' : 'Alerta') : e.kind === 'mail' ? 'Mensaje' : 'Piden que llames';
-      return `<div class="ev ${e.id > seen ? 'new' : ''}" onclick="evOpen(this)">${ic}<div class="grow"><div class="t1">${title} · ${esc(c?.name || e.code_id)}</div>
+      return `<div class="ev ${evNew(e) ? 'new' : ''}" onclick="evOpen(this)">${ic}<div class="grow"><div class="t1">${title} · ${esc(c?.name || e.code_id)}</div>
       <div class="s1">${e.body ? `“${esc(e.body)}” · ` : ''}${ago(e.created_at)}${e.cancelled_at ? ' · <span style="color:#1a9c16">✅ resuelta por quien avisó</span>' : e.read_at ? ' · <span style="color:#1a9c16">✓ leído</span>' : ''}</div></div>${e.reply_email ? `<a class="rep" href="mailto:${esc(e.reply_email)}" onclick="event.stopPropagation()">Responder</a>` : ''}</div>`; }).join('')
       : za.length ? '' : `<div class="empty">Aquí verás las alertas y mensajes que te envíen al escanear tus códigos.</div>`;
     if (tab === S.tab) {
@@ -2451,6 +2452,7 @@ async function shareApp() {
 async function deleteAccount() {
   if (!confirm('¿Borrar tu cuenta para siempre?\n\nSe borran tus códigos (dejarán de funcionar y no se podrán recuperar), tus chats y tus avisos. Los chats que tengas en este móvil también se borrarán.')) return;
   const w = prompt('Para confirmar, escribe BORRAR'); if (!w || w.trim().toUpperCase() !== 'BORRAR') return toast('No se ha borrado nada.');
+  try { const n = await avpCloudList(); if (n.length) await sb.storage.from('avatars').remove(n.map(x => S.user.id + '/' + x)); } catch (e) {}
   const { data, error } = await sb.rpc('delete_my_account');
   if (error || !data?.ok) return toast('No se ha podido borrar la cuenta. Inténtalo de nuevo.');
   try { await IDB.set(histKey(), null); } catch (e) {} try { await pushOff(); } catch (e) {} try { await sb.auth.signOut(); } catch (e) {}
@@ -2459,15 +2461,156 @@ async function deleteAccount() {
 // ---------- copia de seguridad: archivo cifrado con PIN (AES-GCM, clave derivada con PBKDF2) ----------
 const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 async function pinKey(pin, salt) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+// imágenes de contacto (la foto que pones a cada contacto) en tu cuenta: lo elige cada persona («En mi cuenta» o «Solo en mi móvil»).
+// Carpeta privada <tu id>/ del almacén «avatars»; solo tú puedes leerla. Al instalar de nuevo la app se bajan solas.
+const avpWhere = () => { try { return localStorage.getItem('sa_avp_cloud') || ''; } catch (e) { return ''; } };   // '1' cuenta · '0' solo móvil · '' sin elegir
+const avpCloudOn = () => avpWhere() === '1';
+const avpPath = k => S.user.id + '/' + String(k).replace(/[^\w-]/g, '_') + '.jpg';
+async function avpUp(k, d) { try { const b = await (await fetch(d)).blob(); await sb.storage.from('avatars').upload(avpPath(k), b, { upsert: true, contentType: b.type || 'image/jpeg' }); } catch (e) {} }
+function avpSet(k, d) { ls.set('sa_avp_' + k, d); if (S.user && avpCloudOn()) avpUp(k, d); }
+const avpLocal = () => { const o = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('sa_avp_') && k !== 'sa_avp_cloud') o.push(k.slice(7)); } } catch (e) {} return o; };
+async function avpCloudList() { const { data } = await sb.storage.from('avatars').list(S.user.id, { limit: 1000 }); return (data || []).map(f => f.name); }
+async function avpCloudSet(on, quiet) {
+  if (on) { try { localStorage.setItem('sa_avp_cloud', '1'); } catch (e) {} const l = avpLocal(); for (const k of l) await avpUp(k, ls.get('sa_avp_' + k, '')); if (!quiet) toast('Imágenes de contacto guardadas en tu cuenta'); return true; }
+  let had = []; try { had = await avpCloudList(); } catch (e) {}
+  if (had.length && !confirm('¿Borrar de tu cuenta tus imágenes de contacto? En este móvil se quedan, y van en tus copias de seguridad.')) return false;
+  try { localStorage.setItem('sa_avp_cloud', '0'); } catch (e) {}
+  try { if (had.length) await sb.storage.from('avatars').remove(had.map(x => S.user.id + '/' + x)); } catch (e) {} if (!quiet) toast(had.length ? 'Imágenes de contacto borradas de tu cuenta' : 'Imágenes de contacto: solo en tu móvil'); return true;
+}
+// la primera vez que pones una foto como imagen de contacto: elegir dónde se guardan (una sola vez)
+function avpAsk() {
+  if (avpWhere() || !S.user) return;
+  $('#overlay').innerHTML = `<div class="sheet keep" id="avq"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
+    <div style="font-weight:700;font-size:18px;margin-bottom:6px">📷 ¿Dónde guardamos tus imágenes de contacto?</div>
+    <div style="font-size:14px;color:#555;line-height:1.45;margin-bottom:14px">Son las imágenes que pones a tus chats para reconocerlos (no las fotos que envías en ellos). Solo las ves tú.</div>
+    <button class="btn" id="avq1">En mi cuenta<div style="font-weight:400;font-size:12.5px;opacity:.85">Vuelven solas si cambias de móvil o reinstalas la app</div></button>
+    <button class="btn light" id="avq0" style="margin-top:8px">Solo en mi móvil<div style="font-weight:400;font-size:12.5px;opacity:.85">Van en tus copias de seguridad; sin copia, se pierden</div></button>
+    <div style="font-size:12.5px;color:#666;margin-top:10px">Puedes cambiarlo cuando quieras en ⋮ › Copia de seguridad.</div></div></div>`;
+  $('#avq1').onclick = () => { $('#overlay').innerHTML = ''; avpCloudSet(true); };
+  $('#avq0').onclick = () => { $('#overlay').innerHTML = ''; avpCloudSet(false); };
+}
+// al entrar: si guardaste las imágenes en tu cuenta y en este móvil faltan, se bajan
+async function avpCloudRestore() {
+  try { if (!S.user || avpWhere() === '0') return; const names = await avpCloudList(); if (!names.length) return;
+    try { localStorage.setItem('sa_avp_cloud', '1'); } catch (e) {} const have = new Set(avpLocal().map(k => String(k).replace(/[^\w-]/g, '_'))); let n = 0;
+    const ids = [...S.chats.map(c => c.id), ...(S.vchats || []).map(v => v.id)];
+    for (const k of ids) { const f = String(k).replace(/[^\w-]/g, '_'); if (have.has(f) || !names.includes(f + '.jpg')) continue;
+      const { data: b } = await sb.storage.from('avatars').download(S.user.id + '/' + f + '.jpg'); if (!b) continue;
+      const d = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(''); r.readAsDataURL(b); }); if (d) { ls.set('sa_avp_' + k, d); n++; } }
+    if (n) { app.dataset.cv = ''; render(true); }
+  } catch (e) {}
+}
+// ---- multimedia en la copia (app Android, opcional): cada foto, vídeo, audio o archivo se guarda en Descargas/Scan2Com/Backups/media
+// en cuanto la app lo descarga, poco a poco. Así la copia (texto) pesa poco y no hay que hacer un archivo enorme de golpe.
+const bkMediaOn = () => { try { return localStorage.getItem('sa_bk_media') === '1'; } catch (e) { return false; } };
+const bkMName = async u => { const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(u)))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 32); return h + '.' + ((u.match(/\.(\w{1,5})(?:$|[?#])/) || [, 'bin'])[1]).toLowerCase(); };
+let bkMSet = null; const bkMDone = async () => bkMSet ||= new Set((await IDB.get('bkm_' + S.user.id)) || []);
+let bkMQ = Promise.resolve();
+function bkMediaSave(u, b) {
+  if (!bkMediaOn() || !AUTO() || !S.user || !u || !b || b.size > 40e6) return;
+  bkMQ = bkMQ.then(async () => { try { const done = await bkMDone(), nm = await bkMName(u); if (done.has(nm)) return;
+    const b64 = await new Promise(ok => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1] || ''); f.onerror = () => ok(''); f.readAsDataURL(b); }); if (!b64) return;
+    const r = await AUTO().saveBackup({ name: nm, data: b64, b64: true, sub: 'media', mime: b.type || 'application/octet-stream' });
+    if (r?.ok) { done.add(nm); IDB.set('bkm_' + S.user.id, [...done]); } } catch (e) {} });
+}
+// al activarlo (y de vez en cuando): pasar a la carpeta lo que ya está en el móvil
+// barra de progreso abajo (copiar o recuperar multimedia): «34 de 120 · quedan unos 2 min»
+function bkBar(txt, done, total, t0) {
+  let el = $('#bkbar'); if (txt === null) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'bkbar'; el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;background:#1b2023;color:#fff;border-radius:14px;padding:10px 14px;font-size:13.5px;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none'; document.body.appendChild(el); }
+  const pc = total ? Math.round(done / total * 100) : 0, left = done && t0 ? (Date.now() - t0) / done * (total - done) / 1000 : 0;
+  const eta = !done ? 'calculando…' : left < 60 ? 'queda menos de 1 min' : 'quedan unos ' + Math.ceil(left / 60) + ' min';
+  el.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(txt)}</b><span>${done} de ${total}</span></div><div style="height:6px;border-radius:3px;background:#3a4246;margin:7px 0 5px;overflow:hidden"><div style="height:100%;width:${pc}%;background:#2fc23a;transition:width .3s"></div></div><div style="font-size:12px;color:#aab3b7">${pc} % · ${eta}</div>`;
+}
+let bkMAll = false;
+async function bkMediaAll() {
+  if (bkMAll || !bkMediaOn() || !AUTO() || !S.user) return; bkMAll = true;
+  try { const all = [...new Set([...Object.values(S.msgs || {}).flat(), ...Object.values(S.vmsgs || {}).flat()].map(m => mediaUrl(m.body)).filter(Boolean))];
+    const done = await bkMDone(), todo = [];
+    for (const u of all) if (!done.has(await bkMName(u)) && await mediaCached(u)) todo.push(u);
+    if (!todo.length) return;
+    const t0 = Date.now(), bar = todo.length > 3; let n = 0;
+    if (bar) bkBar('Copiando multimedia a Backups', 0, todo.length, t0);
+    for (const u of todo) { try { bkMediaSave(u, await mediaBlob(u)); await bkMQ; } catch (e) {} n++; if (bar) bkBar('Copiando multimedia a Backups', n, todo.length, t0); }
+    if (bar) { bkBar(null); toast('Multimedia copiado: ' + n + ' archivos en Backups › media'); }
+  } finally { bkMAll = false; }
+}
+async function backupPlain() {
+  const data = (await IDB.get(histKey())) || {};
+  return new TextEncoder().encode(JSON.stringify({ v: 1, user: S.user.email, at: new Date().toISOString(), hist: data, avp: (() => { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('sa_avp_') && k !== 'sa_avp_cloud') o[k] = localStorage.getItem(k); } } catch (e) {} return o; })(), bg: (() => { try { return { id: localStorage.getItem('sa_chatbg'), img: localStorage.getItem('sa_chatbg_img') }; } catch (e) { return null; } })() }));
+}
+async function backupSeal(key, salt) { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, await backupPlain()); return JSON.stringify({ scan2com_backup: 1, salt: b64(salt), iv: b64(iv), data: b64(ct) }); }
 async function backupExport() {
   const pin = prompt('Elige un PIN para proteger la copia (mínimo 4 cifras). Lo necesitarás para recuperarla.'); if (!pin) return; if (!/^\d{4,}$/.test(pin.trim())) return toast('El PIN tiene que tener al menos 4 cifras.');
-  const data = (await IDB.get(histKey())) || {}, salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const plain = new TextEncoder().encode(JSON.stringify({ v: 1, user: S.user.email, at: new Date().toISOString(), hist: data, avp: (() => { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('sa_avp_')) o[k] = localStorage.getItem(k); } } catch (e) {} return o; })(), bg: (() => { try { return { id: localStorage.getItem('sa_chatbg'), img: localStorage.getItem('sa_chatbg_img') }; } catch (e) { return null; } })() }));
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await pinKey(pin.trim(), salt), plain);
-  const file = JSON.stringify({ scan2com_backup: 1, salt: b64(salt), iv: b64(iv), data: b64(ct) }), name = `scan2com-chats-${new Date().toISOString().slice(0, 10)}.s2c`;
+  const salt = crypto.getRandomValues(new Uint8Array(16)), file = await backupSeal(await pinKey(pin.trim(), salt), salt), name = `scan2com-chats-${new Date().toISOString().slice(0, 10)}.s2c`;
   const blob = new Blob([file], { type: 'application/octet-stream' }), f = new File([blob], name, { type: 'application/octet-stream' });
   try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: 'Copia de Scan2Com' }); bkMark(); return toast('Copia creada. Guárdala en Drive, en tu correo o en tu ordenador.'); } } catch (e) { if (e?.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); bkMark(); toast('Copia descargada: ' + name);
+}
+// copia automática en el móvil (app Android): un archivo cifrado en Descargas/Scan2Com/Backups que se rehace cada X días al abrir la app.
+// La clave sale del PIN que eliges al activarla y se guarda en este móvil sin poder extraerse (no se guarda el PIN).
+const bkEvery = () => { try { return +localStorage.getItem('sa_bk_auto') || 0; } catch (e) { return 0; } };
+async function backupAuto(manual) {
+  try {
+    const n = bkEvery(), A = AUTO(); if (!n || !A || !S.user) return;
+    const last = +(localStorage.getItem('sa_bk_auto_at') || 0); if (!manual && Date.now() - last < n * 864e5 - 36e5) return;
+    const k = await IDB.get('bkkey_' + S.user.id); if (!k?.key) return;
+    const r = await A.saveBackup({ name: 'scan2com-copia-automatica.s2c', data: await backupSeal(k.key, unb64(k.salt)) });
+    if (r?.ok) { localStorage.setItem('sa_bk_auto_at', String(Date.now())); bkMark(); if (manual) toast('Copia guardada en Descargas › Scan2Com › Backups'); }
+    else if (manual) toast(r?.error === 'old' ? 'La copia automática necesita Android 10 o más nuevo.' : 'No se ha podido guardar la copia.');
+  } catch (e) { if (manual) toast('No se ha podido guardar la copia. Actualiza la app.'); }
+}
+const BK_WHAT = '<b>Lo que guardamos nosotros</b> (va con tu cuenta, no hace falta copia): tus códigos, la lista de tus chats, el nombre que pones a cada contacto, su imagen de contacto si es un antifaz, una inicial o un dibujo (y también si es una foto, cuando eliges «En mi cuenta»), y tus mensajes solo hasta que le llegan al otro (como mucho 7 días).<br><b>Lo que se queda solo en tu móvil</b> (y por eso va en la copia): tus mensajes; tus fotos, vídeos, audios y archivos (solo si eliges «Texto y multimedia»); tus imágenes de contacto con foto (si eliges «Solo en mi móvil») y el fondo de los chats.';
+async function bkAutoSet(n) {
+  if (n && !bkEvery() && !confirm('Copia automática\n\nSe guarda cifrada con tu PIN en Descargas › Scan2Com › Backups. Es un solo archivo que se sustituye en cada copia.\n\nLleva tus mensajes, tus imágenes de contacto (si las guardas solo en tu móvil) y el fondo de los chats. Si eliges «Texto y multimedia», también tus fotos, vídeos, audios y archivos, que se guardan aparte, poco a poco, en la carpeta Backups › media.\n\nNosotros solo guardamos tus códigos, tus chats con el nombre que pones a cada contacto, tus imágenes de contacto si eliges «En mi cuenta», y los mensajes hasta que llegan (como mucho 7 días).')) return false;
+  if (n && !(await IDB.get('bkkey_' + S.user.id))?.key) {
+    const pin = prompt('Elige un PIN para tus copias automáticas (mínimo 4 cifras). Lo necesitarás para recuperarlas.'); if (!pin) return false;
+    if (!/^\d{4,}$/.test(pin.trim())) { toast('El PIN tiene que tener al menos 4 cifras.'); return false; }
+    const salt = crypto.getRandomValues(new Uint8Array(16)); await IDB.set('bkkey_' + S.user.id, { key: await pinKey(pin.trim(), salt), salt: b64(salt) });
+  }
+  try { localStorage.setItem('sa_bk_auto', String(n)); } catch (e) {} if (n) backupAuto(true); else toast('Copia automática desactivada'); return true;
+}
+// elegir una copia: en la app abre el selector del móvil ya en Descargas/Scan2Com/Backups
+async function backupPick() {
+  const A = AUTO();
+  if (A) { try { const r = await A.pickBackup(); if (r?.ok && r.data) return backupImport(r.data); if (r?.error === 'cancel') return; } catch (e) {} }
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.s2c,application/octet-stream,application/json,*/*'; i.onchange = () => { const f = i.files?.[0]; if (f) backupImport(f); }; i.click();
+}
+// recuperar eligiendo la carpeta Backups: la copia más reciente y, si está, su multimedia (Backups › media)
+async function backupPickFolder() {
+  const A = AUTO(); let r; try { r = await A.pickBackupFolder(); } catch (e) { return backupPick(); }
+  if (!r?.ok) { if (r?.error !== 'cancel') toast('No se ha podido abrir la carpeta.'); return; }
+  const files = r.files || [], cps = files.filter(f => !f.name.includes('/') && /\.s2c$/i.test(f.name)).sort((a, b) => b.at - a.at);
+  if (!cps.length) return toast('En esa carpeta no hay ninguna copia de Scan2Com.');
+  const t = await A.readDoc({ uri: cps[0].uri }); if (!t?.ok) return toast('No se ha podido leer la copia.');
+  const media = {}; files.filter(f => f.name.startsWith('media/')).forEach(f => { media[f.name.slice(6)] = f.uri; });
+  backupImport(t.data, { media });
+}
+async function bkMediaRestore(hist, media) {
+  const A = AUTO(), names = Object.keys(media); let ok = 0, miss = 0; if (!A || !names.length) return { ok, miss };
+  const all = [...new Set([...Object.values(hist.o || {}).flat(), ...Object.values(hist.v || {}).flat()].map(m => mediaUrl(m?.body)).filter(Boolean))];
+  const c = await caches.open(MCACHE), done = [], t0 = Date.now(); let k = 0; bkBar('Recuperando multimedia', 0, all.length, t0);
+  for (const u of all) { bkBar('Recuperando multimedia', k++, all.length, t0); const nm = await bkMName(u); if (!media[nm]) { if (!(await c.match(u))) miss++; continue; }
+    try { if (!(await c.match(u))) { const r = await A.readDoc({ uri: media[nm], b64: true }); if (!r?.ok) { miss++; continue; }
+        const bin = Uint8Array.from(atob(r.data), x => x.charCodeAt(0)), ext = nm.split('.').pop();
+        const type = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', mp4: 'video/mp4', webm: 'video/webm', m4a: 'audio/mp4', mp3: 'audio/mpeg', ogg: 'audio/ogg', pdf: 'application/pdf' }[ext] || 'application/octet-stream';
+        await c.put(u, new Response(new Blob([bin], { type }), { headers: { 'Content-Type': type } })); }
+      ok++; done.push(nm); } catch (e) { miss++; } }
+  bkBar(null);
+  try { localStorage.setItem('sa_bk_media', '1'); } catch (e) {} if (S.user) IDB.set('bkm_' + S.user.id, [...new Set([...((await IDB.get('bkm_' + S.user.id)) || []), ...done])]);
+  return { ok, miss };
+}
+// primera vez que se abre la app en este móvil con una cuenta que ya tiene chats: ofrecer recuperar una copia
+function bkAsk() {
+  if ($('#overlay').innerHTML.trim()) return setTimeout(bkAsk, 4000);
+  try { localStorage.setItem('sa_bk_asked_' + S.user.id, '1'); } catch (e) {}
+  $('#overlay').innerHTML = `<div class="sheet keep" id="bka0"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
+    <div style="font-weight:700;font-size:18px;margin-bottom:6px">💾 ¿Tienes una copia de seguridad?</div>
+    <div style="font-size:14px;color:#555;line-height:1.45;margin-bottom:14px">Tus mensajes se guardan solo en el móvil. Si hiciste una copia, recupérala ahora. Las copias automáticas están en <b>Descargas › Scan2Com › Backups</b>: elige esa carpeta y toca «Usar esta carpeta».</div>
+    <button class="btn" id="bkap">Elegir la carpeta Backups</button><button class="btn light" id="bkao" style="margin-top:8px">Tengo la copia en otro sitio</button><button class="btn light" id="bkan" style="margin-top:8px">No tengo copia</button></div></div>`;
+  $('#bkan').onclick = () => { $('#overlay').innerHTML = ''; };
+  $('#bkap').onclick = () => { $('#overlay').innerHTML = ''; backupPickFolder(); };
+  $('#bkao').onclick = () => { $('#overlay').innerHTML = ''; backupPick(); };
 }
 // borrados «para mí»: el servidor guarda solo qué números de mensaje has borrado (sin contenido), para que no reaparezcan
 // al recuperar una copia de seguridad ni en otro móvil
@@ -2475,18 +2618,19 @@ async function hidSync() { try { if (!S.user) return; const { data } = await sb.
   (data || []).forEach(r => (by[r.chat_key] ||= []).push(+r.msg_id)); let ch = false;
   Object.entries(by).forEach(([k, l]) => { const cur = hidOf(k), add = l.filter(i => !cur.includes(i)); if (add.length) { ls.set('sa_hid_' + k, [...cur, ...add]); ch = true; } });
   if (ch) render(true); } catch (e) {} }
-async function backupImport(file) {
+async function backupImport(file, opt) {
   try {
-    const j = JSON.parse(await file.text()); if (!j.scan2com_backup) throw new Error('formato');
+    const j = JSON.parse(typeof file === 'string' ? file : await file.text()); if (!j.scan2com_backup) throw new Error('formato');
     const pin = prompt('Escribe el PIN de la copia'); if (!pin) return;
     let plain; try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(j.iv) }, await pinKey(pin.trim(), unb64(j.salt)), unb64(j.data)); } catch (e) { return toast('PIN incorrecto.'); }
     const d = JSON.parse(new TextDecoder().decode(plain)), h = d.hist || {}, cur = (await IDB.get(histKey())) || {};
     const mergeMap = (a = {}, b = {}) => { const o = { ...a }; Object.entries(b).forEach(([k, l]) => { o[k] = Array.isArray(l) ? mergeById(l, o[k] || []) : (o[k] ?? l); }); return o; };
     const out = { ...cur, o: mergeMap(cur.o, h.o), v: mergeMap(cur.v, h.v), vr: { ...(h.vr || {}), ...(cur.vr || {}) }, r: { ...(h.r || {}), ...(cur.r || {}) }, pp: { ...(h.pp || {}), ...(cur.pp || {}) }, dl: { ...(h.dl || {}), ...(cur.dl || {}) } };
     await IDB.set(histKey(), out);
-    if (d.avp) try { Object.entries(d.avp).forEach(([k, v]) => { if (k.startsWith('sa_avp_') && v && !localStorage.getItem(k)) localStorage.setItem(k, v); }); } catch (e) {}
+    if (opt?.media && Object.keys(opt.media).length) { const m = await bkMediaRestore(out, opt.media); opt.mOk = m.ok; opt.mMiss = m.miss; } else if (opt) opt.media = null;
+    let nPh = 0, badPh = 0; if (d.avp) Object.entries(d.avp).forEach(([k, v]) => { if (!k.startsWith('sa_avp_') || k === 'sa_avp_cloud' || !v) return; try { localStorage.setItem(k, v); nPh++; } catch (e) { badPh++; } });   // una a una: si una no cabe, siguen las demás
     if (d.bg?.id) try { localStorage.setItem('sa_chatbg', d.bg.id); if (d.bg.img) localStorage.setItem('sa_chatbg_img', d.bg.img); } catch (e) {}
-    alert('Copia recuperada' + (d.at ? ' (del ' + new Date(d.at).toLocaleDateString('es-ES') + ')' : '') + '. La app se va a recargar.'); location.reload();
+    alert('Copia recuperada' + (d.at ? ' (del ' + new Date(d.at).toLocaleDateString('es-ES') + ')' : '') + '.\n' + (d.avp ? 'Imágenes de contacto: ' + nPh + (badPh ? ' (' + badPh + ' no caben en el móvil)' : '') : 'Esta copia es anterior al 1-12-2026 y no lleva tus imágenes de contacto.') + (opt?.media ? '\nFotos, vídeos y audios: ' + opt.mOk + (opt.mMiss ? ' (faltan ' + opt.mMiss + ')' : '') : '') + '\n\nLa app se va a recargar.'); location.reload();
   } catch (e) { toast('Ese archivo no es una copia de Scan2Com.'); }
 }
 // última copia hecha en este móvil (solo la fecha, para recordarlo en la pantalla de copia de seguridad)
@@ -2496,14 +2640,25 @@ const bkLast = () => { let t = 0; try { t = +localStorage.getItem('sa_bk_last') 
 function backupSheet() {
   $('#overlay').innerHTML = `<div class="sheet" id="bks"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
     <div style="font-weight:700;font-size:18px;margin-bottom:6px">💾 Copia de seguridad de los chats</div>
-    <div style="font-size:14px;color:#555;line-height:1.45;margin-bottom:14px">Tus mensajes y las fotos que pones a tus contactos se guardan <b>solo en este móvil</b> (los nombres de tus contactos van con tu cuenta). Haz una copia antes de cambiar de móvil o de borrar la app: se guarda en un archivo protegido con un <b>PIN</b> (nadie puede leerlo sin él, ni nosotros). Guárdalo en Google Drive, en tu correo o en tu ordenador.</div>
+    <div style="font-size:14px;color:#555;line-height:1.45;margin-bottom:14px">Tus mensajes se guardan <b>solo en este móvil</b> (los nombres que pones a tus contactos van con tu cuenta). Haz una copia antes de cambiar de móvil o de borrar la app: se guarda en un archivo protegido con un <b>PIN</b> (nadie puede leerlo sin él, ni nosotros). Guárdalo en Google Drive, en tu correo o en tu ordenador.</div>
+    <details style="font-size:13.5px;line-height:1.45;margin-bottom:12px"><summary style="cursor:pointer;color:#1f86e0">Qué se guarda y dónde</summary><div style="margin-top:6px">${BK_WHAT}</div></details>
     <div style="font-size:13.5px;line-height:1.45;margin-bottom:12px;padding:8px 12px;border-left:4px solid #e8a400">⚠️ <b style="color:#d18f00">Si desinstalas la app, tus chats se borran de este móvil.</b> Crea antes una copia. ${bkLast()}</div>
     <button class="btn" id="bke">Crear copia</button>
-    <label class="btn light" style="margin-top:8px;display:block;text-align:center">Recuperar una copia<input type="file" id="bki" accept=".s2c,application/octet-stream,application/json,*/*" style="display:none"></label>
+    ${AUTO() ? `<button class="btn light" id="bkf" style="margin-top:8px">Recuperar desde la carpeta Backups</button>` : ''}
+    <button class="btn light" id="bki" style="margin-top:8px">Recuperar ${AUTO() ? 'otro archivo de copia' : 'una copia'}</button>
+    ${AUTO() ? `<div style="margin-top:14px;font-size:14px;line-height:1.45"><b>Copia automática</b> en el móvil (Descargas › Scan2Com › Backups), al abrir la app:<select id="bka" style="display:block;width:100%;margin-top:6px;padding:10px;border-radius:10px;font-size:15px">${[[0, 'Desactivada'], [1, 'Cada día'], [3, 'Cada 3 días'], [7, 'Cada semana']].map(([n, t]) => `<option value="${n}"${bkEvery() === n ? ' selected' : ''}>${t}</option>`).join('')}</select><div style="font-size:12.5px;color:#666;margin-top:4px">Si desinstalas la app, ese archivo se queda en el móvil y podrás recuperarlo al volver a instalarla.</div></div>` : ''}
+    ${AUTO() ? `<div style="margin-top:14px;font-size:14px;line-height:1.45"><b>La copia lleva</b><select id="bkm" style="display:block;width:100%;margin-top:6px;padding:10px;border-radius:10px;font-size:15px"><option value="0"${bkMediaOn() ? '' : ' selected'}>Solo texto (pesa poco)</option><option value="1"${bkMediaOn() ? ' selected' : ''}>Texto y multimedia</option></select><div style="font-size:12.5px;color:#666;margin-top:4px">Multimedia = fotos, vídeos, audios y archivos. Cada uno se guarda aparte en Backups › media en cuanto lo recibes, poco a poco. Ocupa más espacio en el móvil.</div></div>` : ''}
+    <div style="margin-top:14px;font-size:14px;line-height:1.45"><b>Imágenes de contacto</b> <span style="font-size:12.5px;color:#666">(las imágenes que pones a tus chats para reconocerlos)</span>
+      <label style="display:flex;gap:10px;align-items:flex-start;justify-content:flex-start;text-align:left;width:100%;margin-top:8px;color:inherit;font-size:14px"><input type="radio" name="bkc" value="1" style="width:20px;height:20px;flex:none;margin:1px 0 0;padding:0"${avpWhere() === '1' ? ' checked' : ''}><span>En mi cuenta <span style="font-size:12.5px;color:#666">— vuelven solas si cambias de móvil. Solo las ves tú.</span></span></label>
+      <label style="display:flex;gap:10px;align-items:flex-start;justify-content:flex-start;text-align:left;width:100%;margin-top:8px;color:inherit;font-size:14px"><input type="radio" name="bkc" value="0" style="width:20px;height:20px;flex:none;margin:1px 0 0;padding:0"${avpWhere() === '0' ? ' checked' : ''}><span>Solo en mi móvil <span style="font-size:12.5px;color:#666">— van en tus copias de seguridad.</span></span></label></div>
     <button class="btn light" id="bkx" style="margin-top:8px">Cerrar</button></div></div>`;
   $('#bks').onclick = $('#bkx').onclick = () => { $('#overlay').innerHTML = ''; };
   $('#bke').onclick = () => { $('#overlay').innerHTML = ''; backupExport(); };
-  $('#bki').onchange = e => { const f = e.target.files?.[0]; $('#overlay').innerHTML = ''; if (f) backupImport(f); };
+  $('#bki').onclick = () => { $('#overlay').innerHTML = ''; backupPick(); };
+  document.querySelectorAll('[name=bkc]').forEach(r => r.onchange = async e => { if (!(await avpCloudSet(e.target.value === '1'))) { const w = avpWhere(); document.querySelectorAll('[name=bkc]').forEach(x => { x.checked = x.value === w; }); } });
+  if ($('#bkm')) $('#bkm').onchange = e => { const on = e.target.value === '1'; try { localStorage.setItem('sa_bk_media', on ? '1' : '0'); } catch (x) {} if (on) { toast('Guardando tus fotos, vídeos y audios en Backups › media, poco a poco'); bkMediaAll(); } else toast('La copia lleva solo texto'); };
+  if ($('#bkf')) $('#bkf').onclick = () => { $('#overlay').innerHTML = ''; backupPickFolder(); };
+  if ($('#bka')) $('#bka').onchange = async e => { const n = +e.target.value; if (!(await bkAutoSet(n))) e.target.value = String(bkEvery()); };
 }
 // ---------- bloqueo de la app con PIN (en este móvil) ----------
 const useBio = () => { try { return localStorage.getItem('sa_lock_bio') === '1' && !!AUTO()?.bioAuth; } catch (e) { return false; } };
@@ -2605,7 +2760,7 @@ function accountMenu() {
     ${mrow('zn', IC.alert(20), 'Avisos de emergencia en tu zona', 'Te avisa de incendios, inundaciones, calles cortadas o retirada de coches cerca de ti o de donde dejaste el vehículo. Los envían la policía y los servicios de emergencia. ¿Eres un servicio público? Contáctanos para ofrecerlos · <b style="color:' + (S.zone ? '#1a9c16' : '#999') + '">' + (S.zone ? (S.av && (S.av.loc === false || S.av.locOn === false) ? 'Falta la ubicación' : 'Activados') : 'Desactivados') + '</b>')}
     ${mrow('cbg', IC.chat(20), 'Fondo de los chats', chatBgName())}
     ${mrow('bmfx', BMA(225, 20), 'El boomerang: qué significa', (bmFx() ? 'Efecto activado' : 'Efecto desactivado') + ' · mira cada color y cada caso')}
-    ${mrow('bkp', '💾', 'Copia de seguridad de los chats', 'Mensajes y fotos de contactos, en un archivo protegido con PIN')}
+    ${mrow('bkp', '💾', 'Copia de seguridad de los chats', 'Mensajes, imágenes de contacto y, si quieres, multimedia, protegidos con PIN')}
     ${mrow('lck', '🔒', 'Bloqueo de la app', appPin() ? (useBio() ? 'Activado: huella o PIN al abrir' : 'Activado: pide tu PIN al abrir') : 'Pide un PIN o tu huella al abrir la app')}
     ${mrow('sp', BTCAR, 'Vehículo: Bluetooth y lugares seguros', `La pegatina del vehículo se activa sola al apagarse el Bluetooth del vehículo (al bajarte), salvo en tus lugares seguros (${(S.places || []).length})`)}
     <div class="msec">AYUDA</div>
@@ -3676,10 +3831,10 @@ function v2AvPick(k) {
     document.querySelectorAll('#avs [data-av]').forEach(b => b.onclick = () => { const y = $('.avgrid')?.scrollTop; sel = b.dataset.av; draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; });
     document.querySelectorAll('#avs [data-cat]').forEach(b => b.onclick = () => { cat = +b.dataset.cat; draw(); });
     $('#avf').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = async () => { const f = i.files?.[0]; if (!f) return;
-      try { const d = await cropImage(await fileToData(f), 480); if (!d) return; ls.set('sa_avp_' + k, d); sel = 'p'; draw(); } catch (e) { toast('No se ha podido usar esa foto.'); } }; i.click(); };
+      try { const d = await cropImage(await fileToData(f), 480); if (!d) return; avpSet(k, d); sel = 'p'; draw(); } catch (e) { toast('No se ha podido usar esa foto.'); } }; i.click(); };
     $('#avy').onclick = async () => { $('#overlay').innerHTML = ''; const o = ch ? ch.avatar : v.avatar; if (ch) ch.avatar = sel; else v.avatar = sel; app.dataset.cv = ''; render();
       const r = ch ? await sb.from('chats').update({ avatar: sel }).eq('id', k) : await sb.rpc('visitor_avatar', { p_chat: k, p_av: sel });
-      if (r.error || (!ch && !r.data?.ok)) { if (ch) ch.avatar = o; else v.avatar = o; app.dataset.cv = ''; render(); toast('No se ha podido guardar.'); } else toast('Imagen guardada'); };
+      if (r.error || (!ch && !r.data?.ok)) { if (ch) ch.avatar = o; else v.avatar = o; app.dataset.cv = ''; render(); toast('No se ha podido guardar.'); } else { toast('Imagen guardada'); if (sel === 'p') setTimeout(avpAsk, 600); } };
   };
   draw();
 }
@@ -3963,7 +4118,7 @@ async function groupDm(chat, key, name, note, img) {
     if (!S.chats.find(c => c.id === data.chat_id)) { const r = await sb.from('chats').select('id,code_id,name,created_at,blocked,code_name,note,avatar,calls,is_group').eq('id', data.chat_id).single(); if (r.data) S.chats.unshift(r.data); }
     S.view = { t: 'chat', id: data.chat_id }; return render();
   }
-  if (!data.existing && img) { ls.set('sa_avp_' + data.chat_id, img); try { await sb.rpc('visitor_avatar', { p_chat: data.chat_id, p_av: 'p' }); } catch (e) {} }
+  if (!data.existing && img) { avpSet(data.chat_id, img); try { await sb.rpc('visitor_avatar', { p_chat: data.chat_id, p_av: 'p' }); } catch (e) {} }
   try { const l = await vcList(); if (l.data) S.vchats = l.data; } catch (e) {}
   if (!(S.vchats || []).find(x => x.id === data.chat_id)) (S.vchats ||= []).unshift({ id: data.chat_id, token: data.token, name: name, public_name: '', created_at: new Date().toISOString(), alive: true, note: note || '', avatar: img ? 'p' : null });
   S.view = { t: 'vchat', id: data.chat_id }; render();
@@ -4172,7 +4327,7 @@ async function startVChat2(id) {
   if (!r?.ok) return toast(r?.error === 'blocked' ? 'El dueño te ha bloqueado en este grupo.' : r?.error === 'banned' ? 'No puedes escribir a este código durante un tiempo.' : r?.error === 'rate_limited' ? 'Demasiados chats nuevos con este código. Prueba en unos minutos.' : 'Este código no admite chat ahora.');
   if (r.group) { try { const l = await vcList(); if (l.data) S.vchats = l.data; } catch (e) {} S.view = { t: 'vchat', id: r.chat_id }; return render(); }   // grupo: la plaza queda en mi cuenta
   await sb.rpc('link_visitor_chat', { p_chat: r.chat_id, p_token: r.token });
-  if (S.pubPhoto?.id === id && !ls.get('sa_avp_' + r.chat_id, '')) { ls.set('sa_avp_' + r.chat_id, S.pubPhoto.photo); try { await sb.rpc('visitor_avatar', { p_chat: r.chat_id, p_av: 'p' }); } catch (e) {} }
+  if (S.pubPhoto?.id === id && !ls.get('sa_avp_' + r.chat_id, '')) { avpSet(r.chat_id, S.pubPhoto.photo); try { await sb.rpc('visitor_avatar', { p_chat: r.chat_id, p_av: 'p' }); } catch (e) {} }
   try { const l = await vcList(); if (l.data) S.vchats = l.data; } catch (e) {}
   S.view = { t: 'vchat', id: r.chat_id }; render();
 }
@@ -4232,7 +4387,7 @@ const tLock = id => ls.get('sa_tlock', {})[id] || null;
 const tLockApply = v => { const L = tLock(v.id); if (L) { v.name = L.n; v.locked = true; if (L.p) v.avatar = 'p'; } return v; };
 function tLockSet(v, data) {
   const all = ls.get('sa_tlock', {});
-  if (data.team_label) { const old = all[v.id] || {}; if (data.team_photo) ls.set('sa_avp_' + v.id, data.team_photo);
+  if (data.team_label) { const old = all[v.id] || {}; if (data.team_photo) avpSet(v.id, data.team_photo);
     all[v.id] = { n: data.team_label, p: !!(data.team_photo || old.p) }; ls.set('sa_tlock', all);
     if (v.name !== data.team_label || !v.locked) { tLockApply(v); app.dataset.cv = ''; render(true); } }
   else if (all[v.id] && data.team_label === null && data.ok) { delete all[v.id]; ls.set('sa_tlock', all); v.locked = false; }
@@ -4720,7 +4875,7 @@ function appBack() {
 history.pushState({ sa: 1 }, '');
 addEventListener('popstate', () => { if (appBack()) history.pushState({ sa: 1 }, ''); });
 if (NATIVE && window.Capacitor.Plugins.App) window.Capacitor.Plugins.App.addListener('backButton', () => { if (!appBack()) window.Capacitor.Plugins.App.minimizeApp(); });
-const TERMS_V = '2026-12-01b';
+const TERMS_V = '2026-12-01c';
 async function checkTerms() {
   if (S.terms === TERMS_V) return;
   if (ls.get('sa_terms_ok_' + (S.user.email || '').toLowerCase(), '') === TERMS_V) { await sb.rpc('accept_terms', { p_version: TERMS_V }); S.terms = TERMS_V; return; }
@@ -4790,7 +4945,8 @@ async function start(session) {
   S.user = session?.user || null;
   if (!S.user) { channel?.unsubscribe(); return render(); }
   app.innerHTML = `<div style="position:fixed;inset:0;background:#000;display:grid;place-items:center;z-index:30"><img src="/app/img2014/icon.png" width="170" height="170" alt="Scan2Com" onerror="this.src='/app/icon-192.png'"></div>`;
-  await loadAll(); setTimeout(outFlush, 2000); setTimeout(hidSync, 1500); await ensureStarter(); await ensureCar(); subscribe(); render(); starterHelp(); callsCheck(); document.addEventListener('visibilitychange', () => { if (!document.hidden) callsCheck(); }); syncAuto(); zoneGeo(); checkTerms(); setTimeout(() => mailCarSheet(), 3000);
+  let fresh = false; try { fresh = NATIVE && !localStorage.getItem('sa_bk_asked_' + S.user.id) && !(await IDB.get(histKey())); } catch (e) {}
+  await loadAll(); setTimeout(outFlush, 2000); setTimeout(hidSync, 1500); if (fresh && (S.chats.length || (S.vchats || []).length)) setTimeout(bkAsk, 900); else try { localStorage.setItem('sa_bk_asked_' + S.user.id, '1'); } catch (e) {} setTimeout(backupAuto, 20000); setTimeout(bkMediaAll, 60000); setTimeout(avpCloudRestore, 2500); await ensureStarter(); await ensureCar(); subscribe(); render(); starterHelp(); callsCheck(); document.addEventListener('visibilitychange', () => { if (!document.hidden) callsCheck(); }); syncAuto(); zoneGeo(); checkTerms(); setTimeout(() => mailCarSheet(), 3000);
   if (location.search) { openUrl(location.href); history.replaceState(null, '', '/app/'); }
   checkVersion();
   if (NATIVE) { await Promise.race([enableNativePush(false), new Promise(r => setTimeout(r, 5000))]); avInit(); } else if (pushOK() && Notification.permission === 'granted') enablePush(false);

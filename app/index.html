@@ -45,7 +45,8 @@ details.blk>summary em{font-style:normal;font-weight:500;letter-spacing:0;color:
 .mrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(127,127,127,.11);border:0;border-radius:14px;padding:12px 10px;margin-bottom:6px;color:inherit;font:inherit;cursor:pointer}.mrow:active{background:rgba(127,127,127,.12)}
 .mri{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(127,127,127,.14);font-size:17px}.mrt{flex:1;min-width:0;display:flex;flex-direction:column}.mrt b{font-weight:600;font-size:15px}.mrt small b{font-size:inherit}.mrt small{font-size:12.5px;color:#8a8f94;line-height:1.35;margin-top:1px}.mrc{color:#8a8f94;font-size:20px}
 .thsw{position:relative;flex:none;width:64px;height:32px;border-radius:16px;border:0;background:rgba(127,127,127,.2);display:flex;align-items:center;justify-content:space-between;padding:0 7px;font-size:14px;cursor:pointer}.thsw i{position:absolute;top:3px;left:35px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}.thsw.dk i{left:3px}
-.namebar{flex:none;margin:10px 14px 0;background:var(--v2card,#1b2023);color:inherit;border-radius:16px;font-size:16px;font-weight:600;padding:12px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pubcard{background:var(--v2card,#1b2023);border-radius:16px;padding:12px 16px;margin-top:4px}
+.qzm{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;touch-action:none;overflow:hidden}.qzm img{width:min(92vw,92vh);height:auto;transform-origin:center;will-change:transform;pointer-events:none;image-rendering:pixelated}.qzx{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px;z-index:2}.qzh{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);left:0;right:0;text-align:center;color:#bbb;font-size:13px}
+.namebar{flex:none;margin:10px 14px 0;border:2px solid rgba(150,156,162,.8);background:var(--v2card,#1b2023);color:inherit;border-radius:16px;font-size:16px;font-weight:600;padding:12px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pubcard{background:var(--v2card,#1b2023);border-radius:16px;padding:12px 16px;margin-top:4px}
 /* como la tarjeta amarilla de la web de quien escanea, con sus 4 bumeranes */
 .pubcard.yl{position:relative;margin:14px 6px 0;background:color-mix(in srgb,#e8b923 9%,#fff)}html.dark .pubcard.yl{background:color-mix(in srgb,#e8b923 7%,#1b2023)}.pubcard.yl b{color:#9a7400}html.dark .pubcard.yl b{color:#f1c936}html.dark .pubcard.yl{color:#e9dca8}.pbfr{position:absolute;inset:-6px;pointer-events:none}.pbfr i{position:absolute;width:22px;height:22px;display:block;color:#e8b923}.pbfr i svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}.pbfr .tl{left:0;top:0}.pbfr .tr{right:0;top:0;transform:scaleX(-1)}.pbfr .bl{left:0;bottom:0;transform:scaleY(-1)}.pbfr .br{right:0;bottom:0;transform:scale(-1,-1)}
 .tabs .ind{position:absolute;left:0;bottom:0;width:33.3333%;height:4px;background:#33b5e5;transition:transform .28s cubic-bezier(.2,.8,.2,1);pointer-events:none}
@@ -3117,6 +3118,24 @@ async function showScannedQR(id, name) {
   $('#sqs').onclick = () => shareCode(c, url);
   await drawRound($('#sqc'), url, 600);
 }
+// ver el código en grande: pellizcar para ampliar, doble toque para 2×, tocar fuera o ✕ para cerrar
+function qrZoom(cv) {
+  if (!cv) return; let src; try { src = cv.toDataURL('image/png'); } catch (e) { return; }
+  $('#overlay').innerHTML = `<div class="qzm" id="qzm"><button class="qzx" id="qzx" aria-label="Cerrar">✕</button><img id="qzi" src="${src}" alt="Código QR"><div class="qzh">Pellizca para ampliar</div></div>`;
+  const box = $('#qzm'), im = $('#qzi'), pts = new Map(); let sc = 1, tx = 0, ty = 0, d0 = 0, s0 = 1, last = null, tap = 0, moved = false;
+  const put = () => { im.style.transform = `translate(${tx}px,${ty}px) scale(${sc})`; };
+  const close = () => { $('#overlay').innerHTML = ''; };
+  $('#qzx').onclick = close;
+  box.onpointerdown = e => { box.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = false; if (pts.size === 2) { const [a, b] = [...pts.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); s0 = sc; } last = [e.clientX, e.clientY]; };
+  box.onpointermove = e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; sc = Math.min(6, Math.max(1, s0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / d0)); moved = true; }
+    else if (sc > 1 && last) { tx += e.clientX - last[0]; ty += e.clientY - last[1]; moved = true; }
+    last = [e.clientX, e.clientY]; if (sc === 1) tx = ty = 0; put(); };
+  box.onpointerup = box.onpointercancel = e => { pts.delete(e.pointerId); last = pts.size ? [...pts.values()][0] : null;
+    if (e.type === 'pointerup' && !moved && !pts.size) { const now = Date.now();
+      if (now - tap < 300) { sc = sc > 1 ? 1 : 2.5; tx = ty = 0; put(); tap = 0; }
+      else { tap = now; if (e.target === box && sc === 1) setTimeout(() => { if (tap === now) close(); }, 300); } } };
+}
 function renderQR() {
   const c = codeOf(S.view.id); if (!c) { S.view = null; return render(); }
   const url = `${SITE}/s/${c.id}`, own = c.owner_id === S.user.id;
@@ -3129,16 +3148,17 @@ function renderQR() {
       ${c.is_on ? '' : '<div style="margin-top:6px;font-size:14px;font-weight:600;color:#e8352b">Código apagado: nadie nuevo puede entrar</div>'}</div>
       <div class="pad" style="padding-top:4px">
         ${own && c.bt_auto && !c.bt_addr ? `<button class="btn" id="btset" style="margin-bottom:10px;background:#e8352b">${IC.lock(20)}${NATIVE ? 'Elige el Bluetooth de tu coche' : 'Instala la app Android para activarlo al bajar del coche'}</button>` : ''}
-        <button class="btn teal" id="op">${IC.eye(20)}Ver lo que ve quien escanea</button>
-        <div style="margin:10px -16px 0">${screenTour('qr')}</div>
         <div class="pubcard yl"><span class="pbfr">${['tl', 'tr', 'bl', 'br'].map(k => `<i class="${k}">${BMSVG}</i>`).join('')}</span><div style="font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#c9a227;margin-bottom:6px">INFORMACIÓN PÚBLICA <span style="font-weight:500;letter-spacing:0">(lo ve quien escanea)</span></div>
         ${c.ch_info && (c.public_name || c.public_desc) ? `<div style="font-size:14px;line-height:1.6"><div><span style="color:var(--v2sub,#888)">Nombre:</span> <b>${esc(c.public_name || '—')}</b>${c.ch_chat || c.ch_call ? ' <span style="font-size:12px;color:var(--v2sub,#888)">· será el nombre de su chat</span>' : ''}</div><div style="white-space:pre-line"><span style="color:var(--v2sub,#888)">Descripción:</span> ${esc(c.public_desc || '—')}${c.ch_chat || c.ch_call ? ' <span style="font-size:12px;color:var(--v2sub,#888)">· será la descripción de su chat</span>' : ''}</div></div>` : '<div style="font-size:13px;color:#888">No has escrito nombre ni descripción públicos.</div>'}
         <div style="margin-top:8px">${chans.map(([col, x]) => { const fz = c.ch_redirect && c.redirect_url && !/Redirige/.test(x); return `<span class="pill mpill" style="--mc:${fz ? '#8d979b' : col}${fz ? ';opacity:.6' : ''}">${x}</span>`; }).join('') || '<span class="pill">Sin medios activos</span>'}</div>
         ${c.ch_redirect && c.redirect_url ? '<div style="font-size:11.5px;color:#e0249a;margin-top:4px">La redirección congela los demás medios: quien escanea va directo a la web.</div>' : ''}</div>
         ${own ? '<div id="qst" class="qst"></div>' : ''}
         ${nChats ? `<button class="btn light" style="margin-top:14px" id="gc">${IC.chat(20)}${nChats} chat${nChats > 1 ? 's' : ''} de este código</button>` : ''}
+        <button class="btn teal" id="op" style="margin-top:14px">${IC.eye(20)}Ver lo que ve quien escanea</button>
+        <div style="margin:10px -16px 0">${screenTour('qr')}</div>
       </div></div>`;
   drawDesign($('#cv'), c, url);
+  $('#qrfr').onclick = () => qrZoom($('#cv'));
   setTimeout(() => { const cv = $('#cv'), f = $('#qrfr'); if (cv && f && (cv.classList.contains('stk') || cv.classList.contains('prt') || /car|print/.test(designOf(c)))) { f.querySelector('.bfr')?.remove(); f.querySelector('.qlas')?.remove(); f.style.padding = '0'; } }, 0);
   if ($('#bk')) $('#bk').onclick = () => { S.view = null; render(); };
   if ($('#ed')) $('#ed').onclick = () => { S.view = { t: 'edit', id: c.id }; render(); };

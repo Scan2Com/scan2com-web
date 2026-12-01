@@ -4720,7 +4720,7 @@ function appBack() {
 history.pushState({ sa: 1 }, '');
 addEventListener('popstate', () => { if (appBack()) history.pushState({ sa: 1 }, ''); });
 if (NATIVE && window.Capacitor.Plugins.App) window.Capacitor.Plugins.App.addListener('backButton', () => { if (!appBack()) window.Capacitor.Plugins.App.minimizeApp(); });
-const TERMS_V = '2026-12-01';
+const TERMS_V = '2026-12-01b';
 async function checkTerms() {
   if (S.terms === TERMS_V) return;
   if (ls.get('sa_terms_ok_' + (S.user.email || '').toLowerCase(), '') === TERMS_V) { await sb.rpc('accept_terms', { p_version: TERMS_V }); S.terms = TERMS_V; return; }

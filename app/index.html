@@ -2639,7 +2639,7 @@ async function renderEdit() {
       <div class="phic" style="width:100%">${PH_IC.map(([k, t, col, ic]) => `<button type="button" data-phic="${k}" title="${t}" aria-label="${t}" class="${carIcons(c).includes(k) ? 'on' : ''}" style="--pc:${col}">${IC[ic](22)}<i>${t}</i></button>`).join('')}</div></div>
     </details><details class="blk" ${isNew ? 'open' : ''}><summary><span class="req">MEDIOS DE COMUNICACIÓN</span></summary><div class="hint">Elige al menos uno.</div>
     <label class="chk"><input type="checkbox" id="c0" ${c.ch_info ? 'checked' : ''}> <span style="color:#e8b923">${IC.info(20)}</span> <span>Info<span class="chd">Este texto es visible para quien escanea</span></span></label>
-    <div id="ibox" class="sub" style="display:${c.ch_info ? 'block' : 'none'};margin-left:30px"><div class="hint" style="font-weight:600;color:#555;margin-top:2px">Lo que ve quien escanea</div>
+    <div id="ibox" class="sub" style="display:${c.ch_info ? 'block' : 'none'};margin-left:30px">
       <label>Nombre público</label><input id="f2" value="${esc(c.public_name)}" placeholder="Ej. Mi coche" maxlength="60">
       <label>Información pública</label><textarea id="f3" rows="3" placeholder="Ej. Si mi coche molesta, avísame con Alert. ¡Gracias!" maxlength="1000">${esc(c.public_desc)}</textarea>
       <div class="hint">Es lo primero que verá quien escanee el código.</div></div>
@@ -4558,7 +4558,7 @@ function appBack() {
 history.pushState({ sa: 1 }, '');
 addEventListener('popstate', () => { if (appBack()) history.pushState({ sa: 1 }, ''); });
 if (NATIVE && window.Capacitor.Plugins.App) window.Capacitor.Plugins.App.addListener('backButton', () => { if (!appBack()) window.Capacitor.Plugins.App.minimizeApp(); });
-const TERMS_V = '2026-11-29';
+const TERMS_V = '2026-12-01';
 async function checkTerms() {
   if (S.terms === TERMS_V) return;
   if (ls.get('sa_terms_ok_' + (S.user.email || '').toLowerCase(), '') === TERMS_V) { await sb.rpc('accept_terms', { p_version: TERMS_V }); S.terms = TERMS_V; return; }

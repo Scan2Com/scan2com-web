@@ -268,7 +268,7 @@ html.dark .zhead{background:#18191b;border-bottom-color:#2a2c2f}html.dark .zhead
 .page .ev .av{width:54px;height:54px}
 .ev .t1{font-weight:400;font-size:19px;color:#1d1d1d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev .s1{font-size:15px;color:#8a8a8a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
-.page .ev.open{height:auto;min-height:83px;padding:12px 14px}.ev.open .t1,.ev.open .s1{white-space:normal}
+.page .ev.open{height:auto;min-height:72px;padding:8px 14px 8px 8px}.ev.open .t1,.ev.open .s1{white-space:normal}
 .ev .rep{flex:none;font-size:13px;color:#1f86e0;text-decoration:none;border:1px solid #1f86e0;border-radius:14px;padding:4px 10px}
 .feat svg{stroke-width:1.5}
 .camwrap{position:relative;background:#000;border-radius:14px;overflow:hidden}
@@ -2284,7 +2284,7 @@ function renderHome() {
     body = zhtml + (S.events.length || !za.length ? '' : '<div style="height:4px"></div>');
     body += S.events.length ? S.events.map(e => { const c = codeOf(e.code_id); const ic = e.kind === 'police' ? ring('#2f62d8', '<img src="/app/img2014/police.png" width="26" height="30" alt="Policía">') : e.kind === 'alert' ? ring('#e8352b', c && isCarCode(c) ? AVI.tow : AVI.siren) : e.kind === 'mail' ? ring('#1f86e0', AVI.mail) : ring('#2fc23a', AVI.phone);
       const title = e.kind === 'police' ? 'Aviso de la Policía' + (e.authority?.body ? ' (' + esc(e.authority.body) + ', agente ' + esc(e.authority.badge || '') + ')' : '') : e.kind === 'alert' ? (e.auto ? 'Alerta al escanear' : 'Alerta') : e.kind === 'mail' ? 'Mensaje' : 'Piden que llames';
-      return `<div class="ev ${e.id > seen ? 'new' : ''}" onclick="this.classList.toggle('open')">${ic}<div class="grow"><div class="t1">${title} · ${esc(c?.name || e.code_id)}</div>
+      return `<div class="ev ${e.id > seen ? 'new' : ''}" onclick="evOpen(this)">${ic}<div class="grow"><div class="t1">${title} · ${esc(c?.name || e.code_id)}</div>
       <div class="s1">${e.body ? `“${esc(e.body)}” · ` : ''}${ago(e.created_at)}${e.cancelled_at ? ' · <span style="color:#1a9c16">✅ resuelta por quien avisó</span>' : e.read_at ? ' · <span style="color:#1a9c16">✓ leído</span>' : ''}</div></div>${e.reply_email ? `<a class="rep" href="mailto:${esc(e.reply_email)}" onclick="event.stopPropagation()">Responder</a>` : ''}</div>`; }).join('')
       : za.length ? '' : `<div class="empty">Aquí verás las alertas y mensajes que te envíen al escanear tus códigos.</div>`;
     if (tab === S.tab) {
@@ -2647,6 +2647,8 @@ function cordTip() {
   $('#zs').onclick = $('#zx').onclick = () => { $('#overlay').innerHTML = ''; };
   $('#ctord').onclick = () => { $('#overlay').innerHTML = ''; S.corder = true; render(); };
 }
+// aviso con el texto cortado («…»): al tocarlo se ve entero; si cabe entero, no hace nada
+window.evOpen = evOpen; function evOpen(el) { if (el.classList.contains('open') || [...el.querySelectorAll('.t1,.s1')].some(x => x.scrollWidth > x.clientWidth + 1)) el.classList.toggle('open'); }
 function corderBind() {
   document.body.classList.toggle('cording', !!S.corder && S.tab === 'codes'); if (!S.corder) return;
   if ($('#cordok')) $('#cordok').onclick = () => { ls.set('sa_corder_' + S.user.id, [...app.querySelectorAll('.item.reord[data-code]')].map(x => x.dataset.code)); S.corder = false; render(); toast('Orden guardado'); };
@@ -2956,7 +2958,7 @@ async function phoneIcons(x, [X0, X1, Y0, Y1], list) {
     x.drawImage(phImg[k], cx - s / 2, cy - s / 2, s, s);
   }
 }
-const carFont = () => carFont.p ||= (async () => { try { const g = await new FontFace('S2CScan', 'url(/app/fonts/s2c-rounded-regular.woff2)').load(); document.fonts.add(g); } catch (e) {} })();
+const carFont = () => carFont.p ||= (async () => { try { const g = await new FontFace('S2CScan', 'url(/app/fonts/s2c-rounded-regular.woff2?v=2)').load(); document.fonts.add(g); } catch (e) {} })();
 // recuadro del texto en cada base: [x izquierda, x derecha (fin de la raya), línea base, centro vertical (opcional)]
 // vertical: el texto va a media altura entre la raya baja del cuadro del QR y la raya de la diana; horizontal: entre el borde de arriba y la raya (Luis 30-11-2026)
 // horizontal: la raya llega hasta dejar con el cuadro del QR la misma distancia que hay del cuadro al borde derecho

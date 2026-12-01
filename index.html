@@ -445,7 +445,7 @@ setInterval(() => document.querySelectorAll('.ph').forEach(ph => { const off = p
 (() => {
   const imgs = [...document.querySelectorAll('img.tint')], orig = new Map(), cache = {};
   const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
-  const s2Font = () => s2Font.p ||= new FontFace('S2CScan', 'url(/app/fonts/s2c-rounded-regular.woff2)').load().then(f => document.fonts.add(f)).catch(() => {});
+  const s2Font = () => s2Font.p ||= new FontFace('S2CScan', 'url(/app/fonts/s2c-rounded-regular.woff2?v=2)').load().then(f => document.fonts.add(f)).catch(() => {});
   async function tint(hex) {
     if (cache[hex]) return cache[hex];
     const T = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), out = [];

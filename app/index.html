@@ -3639,7 +3639,7 @@ function gNameAsk(chat) {
     <div class="v2st" style="text-align:center;margin:6px 0 4px">${g.fixed ? '¿Cómo te llamas?' : '¿Cómo te llamas de verdad?'}</div>
     <div class="v2ss" style="text-align:center;margin-bottom:12px">${g.fixed ? 'Es el nombre que verán los demás en el grupo. Cada uno podrá ponerte el apodo que quiera en su móvil.' : 'Escribe tu <b>nombre real</b>: se guarda en secreto. Nadie lo verá hasta que acabe el juego o decidas decirlo. Mientras, los demás intentarán adivinarlo.'}</div>
     <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><button class="btn light" id="gnap" style="width:64px;height:64px;padding:0;border-radius:50%;overflow:hidden;flex:none" title="Foto (opcional)">📷</button>
-      <div style="flex:1"><input id="gnan" maxlength="40" placeholder="Tu nombre" style="margin:0"><div class="v2ss" style="margin-top:4px">Foto opcional${g.fixed ? '' : ': también se verá al acabar el juego'}.</div></div></div>
+      <div style="flex:1"><input id="gnan" maxlength="40" placeholder="Nombre que verá quien escanee" style="margin:0"><div class="v2ss" style="margin-top:4px">Foto opcional${g.fixed ? '' : ': también se verá al acabar el juego'}.</div></div></div>
     <button class="btn teal" id="gnay" disabled>Entrar al grupo</button></div></div>`;
   const inp = $('#gnan'); inp.oninput = () => { $('#gnay').disabled = !inp.value.trim(); }; setTimeout(() => inp.focus(), 200);
   $('#gnap').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.onchange = async () => { if (!f.files[0]) return; photo = await gSmallPhoto(f.files[0]); if (photo) $('#gnap').innerHTML = `<img src="${photo}" style="width:100%;height:100%;object-fit:cover">`; }; f.click(); };
@@ -4473,8 +4473,6 @@ async function ensureStarter() {
   // usuario nuevo: un código ya preparado por cada medio, con nombre y descripción que explican para qué sirve (se pueden cambiar o borrar)
   const base = { owner_id: S.user.id, type: 'link', ch_info: false, ch_mail: false, ch_alert: false, ch_chat: false, ch_call: false, ch_redirect: false };
   const rows = [
-    { ...base, type: 'chat', name: 'Para chatear', public_name: 'Chatea conmigo', public_desc: 'Escanea este código para chatear conmigo o llamarme por la app, sin necesidad de mi número de teléfono.', ch_chat: true, ch_call: true, call_app: true,
-      private_info: 'Solo lo ves tú. Comparte este código (o imprímelo) para que te escriban: quien lo escanee abrirá un chat contigo y podrá llamarte por la app, sin ver tu número.' },
     { ...base, name: 'Para información', public_name: 'Información', public_desc: 'Este código sirve para mostrar información pública: escribe aquí lo que quieras que vea quien lo escanee (horario, instrucciones, datos de contacto…).', ch_info: true,
       private_info: 'Solo lo ves tú. Cambia el nombre público y la descripción por la información que quieras dar, y pega el código donde la necesiten (puerta, escaparate, maleta…).' },
     { ...base, name: 'Para recibir mensajes', public_name: 'Déjame un mensaje', public_desc: 'Escanea este código para dejarme un mensaje. Me llega al momento, sin que veas mi email ni mi teléfono.', ch_mail: true,
@@ -4483,14 +4481,36 @@ async function ensureStarter() {
       private_info: 'Solo lo ves tú. En «Enlace web dinámico» cambia scan2com.com por la dirección de tu web: quien escanee el código irá directo a ella.' }];
   let ok = false; S.starterIn = {}; S.starterAt = Date.now();
   for (const r of rows) { const { data, error } = await sb.from('codes').insert(r).select().single(); if (!error && data) { S.codes.push(data); S.starterIn[data.id] = Object.keys(S.starterIn).length; ok = true; } }
-  if (ok) { ls.set('sa_starter_' + S.user.id, 1); S.starterHelp = 1; }
+  if (ok) { ls.set('sa_starter_' + S.user.id, 1); S.starterHelp = 1; S.askContact = 1; }
+}
+// código «Mi contacto»: con tu nombre y una descripción, para que quien lo escanee ya sepa quién eres (y su chat contigo se llame así)
+async function makeContact(name, desc) {
+  const nm = (name || '').trim(), ds = (desc || '').trim();
+  const r = await sb.from('codes').insert({ owner_id: S.user.id, type: 'chat', name: 'Mi contacto', public_name: nm || 'Mi contacto',
+    public_desc: ds || 'Escanea este código para chatear conmigo o llamarme por la app, sin necesidad de mi número de teléfono.',
+    ch_info: true, ch_mail: false, ch_alert: false, ch_chat: true, ch_call: true, call_app: true, ch_redirect: false,
+    private_info: 'Solo lo ves tú. Es tu tarjeta de contacto: quien lo escanee verá tu nombre y tu descripción, y podrá escribirte o llamarte por la app sin ver tu número. Su chat contigo ya se llamará así.' }).select().single();
+  if (!r.error && r.data) { S.codes.unshift(r.data); S.starterIn = { [r.data.id]: 0 }; }
+}
+function askContact(then) {
+  $('#overlay').innerHTML = zoneSheetBox(`<div style="text-align:center;font-size:40px;line-height:1">👤</div>
+    <div style="font-weight:700;font-size:18px;margin:6px 0 4px;text-align:center">Tu código de contacto</div>
+    <div style="font-size:14px;color:#555;line-height:1.5;text-align:center;margin-bottom:12px">Escribe el nombre que verá quien lo escanee, así sabrá quién eres sin tener que ponerte nombre.<br><b>Solo se usa como información pública de este código</b>: no se guarda en tu cuenta y puedes cambiarlo o borrarlo cuando quieras.</div>
+    <input id="ctn" maxlength="40" placeholder="Nombre que verá quien escanee" style="margin:0 0 8px">
+    <input id="ctd" maxlength="120" placeholder="Algo sobre ti (opcional). Ej. Electricista en Getafe" style="margin:0">
+    <button class="btn teal" id="cty" style="margin-top:14px" disabled>Crear código de contacto</button>
+    <button class="btn light" id="ctx" style="margin-top:8px">Ahora no</button>`);
+  const n = $('#ctn'); n.oninput = () => { $('#cty').disabled = !n.value.trim(); }; setTimeout(() => n.focus(), 250);
+  $('#zs').onclick = null;
+  $('#cty').onclick = async () => { $('#cty').disabled = true; await makeContact(n.value, $('#ctd').value); $('#overlay').innerHTML = ''; S.starterAt = Date.now(); render(); then(); };
+  $('#ctx').onclick = async () => { $('#overlay').innerHTML = ''; await makeContact('', ''); S.starterAt = Date.now(); render(); then(); };
 }
 // al registrarse: los códigos preparados aparecen uno tras otro y una ayuda explica para qué sirve cada uno
 function starterHelp() {
-  if (!S.starterHelp) return; S.starterHelp = 0;
+  if (!S.starterHelp) return; if (S.askContact) { S.askContact = 0; return askContact(starterHelp); } S.starterHelp = 0;
   setTimeout(() => { $('#overlay').innerHTML = zoneSheetBox(`<div style="font-weight:700;font-size:18px;margin-bottom:6px">🎁 Te hemos preparado tus códigos</div>
     <div style="font-size:14px;color:#555;line-height:1.5">Uno por cada forma de comunicarse, para que veas todo lo que puedes hacer:<br>
-    💬 <b>Para chatear</b>: chat y llamadas por la app, sin tu número.<br>ℹ️ <b>Para información</b>: lo que quieras que lean.<br>✉️ <b>Para recibir mensajes</b>: te dejan un recado.<br>🌐 <b>Mi página web</b>: lleva a tu web.<br>🚗 <b>Mi coche</b>: te avisan si le pasa algo.<br><br>
+    👤 <b>Mi contacto</b>: tu nombre, y quien lo escanee puede escribirte o llamarte sin tu número.<br>ℹ️ <b>Para información</b>: lo que quieras que lean.<br>✉️ <b>Para recibir mensajes</b>: te dejan un recado.<br>🌐 <b>Mi página web</b>: lleva a tu web.<br>🚗 <b>Mi coche</b>: te avisan si le pasa algo.<br><br>
     Toca cualquiera para cambiar su nombre o lo que hace. En <b>Información privada</b> (solo la ves tú) tienes las instrucciones de cada uno.</div>
     <button class="btn" id="zx" style="margin-top:14px">Entendido</button>`);
     $('#zs').onclick = $('#zx').onclick = () => { $('#overlay').innerHTML = ''; }; }, 5 * 550 + 900);

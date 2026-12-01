@@ -1607,7 +1607,18 @@ function zoneSheet() {
     else if (r === 'fail') zoneHelp();
   };
 }
-// lugares seguros: también se añaden desde «Activar al bajar del vehículo» en el código
+// ayuda: la pegatina no tiene Bluetooth; el que cuenta es el del vehículo donde está pegada
+function btHelp() {
+  $('#overlay').innerHTML = zoneSheetBox(`<div style="text-align:center;font-size:34px;line-height:1.2">🚗 <span style="color:#1f86e0">ᛒ</span> 📱</div>
+    <div style="font-weight:700;font-size:18px;margin:8px 0 6px;text-align:center">Activación automática por Bluetooth</div>
+    <div style="font-size:14px;color:#555;line-height:1.55">La pegatina <b>no lleva Bluetooth</b>. El que cuenta es el <b>Bluetooth de tu vehículo</b>, el que se conecta a tu móvil cuando lo arrancas (radio, manos libres…).<br><br>
+    🚗📱 <b>Te subes y tu móvil se conecta</b> → el código se <b>apaga</b>: nadie puede hacer sonar la alerta mientras conduces.<br>
+    🚶 <b>Te bajas y el móvil se desconecta</b> → a los 30 segundos el código se <b>enciende solo</b>: si tu vehículo molesta, te pueden avisar.<br>🏠 En tus <b>lugares seguros</b> (casa, tu garaje…) no se enciende.<br><br>
+    Solo tienes que elegir una vez el Bluetooth de tu vehículo. Funciona con la app de Android, aunque esté cerrada.</div>
+    <button class="btn" id="zx" style="margin-top:14px">Entendido</button>`);
+  $('#zs').onclick = $('#zx').onclick = () => { $('#overlay').innerHTML = ''; };
+}
+// lugares seguros: también se añaden desde «Activación automática por Bluetooth» en el código
 const placesHint = () => { const l = S.places || []; return l.length ? `No se activa en tus lugares seguros: <b>${l.map(p => esc(p.name)).join(', ')}</b>.` : 'Aún no tienes lugares seguros (casa, tu parking…): ahí el código no se activa.'; };
 function placesSheet() {
   const list = S.places || [];
@@ -2706,7 +2717,8 @@ async function renderEdit() {
     <div id="carbox" style="display:${isCarCode(c) ? 'block' : 'none'};margin:2px 0 6px 76px;padding-left:12px;border-left:2px solid rgba(128,128,128,.35)">
       <div style="font-size:13px;color:#666;margin:4px 0 6px">¿De qué color es tu vehículo?</div><div style="display:flex;flex-wrap:wrap;gap:8px">${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-cpaint="${k}" title="${t}" aria-label="${t}" style="width:30px;height:30px;border-radius:50%;background:${h};border:0;box-shadow:0 0 0 1px rgba(128,128,128,.5);cursor:pointer"${carPaint(c)[0] === k ? ' class="swon"' : ''}></button>`).join('')}</div>
     <div id="btbox" style="margin-top:4px">
-      <label class="chk" style="margin-left:0"><input type="checkbox" id="c8" ${c.bt_auto ? 'checked' : ''} ${NATIVE ? '' : 'disabled'}> <span style="color:#1f86e0;line-height:0"><svg width="16" height="18" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5l7.5 6.5L6 14V2l3.5 3L2 11.5"/></svg></span> Activar al bajar del vehículo</label>
+      <label class="chk" style="margin-left:0"><input type="checkbox" id="c8" ${c.bt_auto ? 'checked' : ''} ${NATIVE ? '' : 'disabled'}> <span style="color:#1f86e0;line-height:0"><svg width="16" height="18" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5l7.5 6.5L6 14V2l3.5 3L2 11.5"/></svg></span> Activación automática por Bluetooth <button type="button" class="ib" id="bthelp" title="¿Cómo funciona?" style="width:26px;height:26px;margin-left:2px;font-size:15px;color:#1f86e0" onclick="event.preventDefault();event.stopPropagation()">ⓘ</button></label>
+      <div class="chd" style="margin:-2px 0 4px 30px">La pegatina no lleva Bluetooth: usa el de tu vehículo.</div>
       ${NATIVE ? `<div id="btcfg" style="display:${c.bt_auto ? 'block' : 'none'};margin-left:30px">
         <label class="req">Bluetooth del vehículo</label><select id="f8">${btOptions(c.bt_addr, c.bt_name)}</select>
         <div class="hint">Se desactiva al conectar el móvil al Bluetooth del vehículo (así nunca suena mientras conduces) y se activa a los 30 segundos de bajarte.</div>
@@ -2792,10 +2804,11 @@ async function renderEdit() {
   });
   app.querySelectorAll('[data-cpaint]').forEach(b => b.onclick = () => { selPaint = b.dataset.cpaint; app.querySelectorAll('[data-cpaint]').forEach(x => x.classList.toggle('swon', x === b)); });
   app.querySelectorAll('[data-ccol]').forEach(b => b.onclick = () => askUnlock(() => { selCol = b.dataset.ccol; app.querySelectorAll('[data-ccol]').forEach(x => x.classList.toggle('swon', x === b)); carPrev(); }));
-  // "Activar al bajar del vehículo" solo con Alerta y diseño pegatina de coche
+  // "Activación automática por Bluetooth" solo con Alerta y diseño pegatina de coche
   // con la pegatina de coche, Alert queda siempre activo
-  // Alert «siempre activo» depende de marcar el código como coche (Activar al bajar del vehículo), no del diseño de la pegatina
-  // el coche es una casilla propia (no depende del diseño de la pegatina); dentro, «Activar al bajar del vehículo», que deja Alert siempre activo
+  // Alert «siempre activo» depende de marcar el código como coche (Activación automática por Bluetooth), no del diseño de la pegatina
+  // el coche es una casilla propia (no depende del diseño de la pegatina); dentro, «Activación automática por Bluetooth», que deja Alert siempre activo
+  if ($('#bthelp')) $('#bthelp').addEventListener('click', btHelp);
   const updBt = () => { const isc = !!$('#cc')?.checked; if (!isc && $('#c8')?.checked) { $('#c8').checked = false; if ($('#btcfg')) $('#btcfg').style.display = 'none'; }
     const car = !!$('#c8')?.checked, a = $('#c2'); if (a) { if (car) a.checked = true; a.disabled = car; } if ($('#c2a')) $('#c2a').style.display = car ? 'inline' : 'none'; if ($('#carbox')) $('#carbox').style.display = isc ? 'block' : 'none'; if ($('#carw')) $('#carw').style.display = a?.checked ? 'block' : 'none'; };
   if ($('#cc')) $('#cc').addEventListener('change', updBt);
@@ -3209,7 +3222,7 @@ function renderQR() {
     <div class="body"><div class="qrbox"><div class="qrfr" id="qrfr">${FRAME(codeCols(c))}<canvas id="cv"></canvas>${c.is_on ? '<span class="qlas"></span>' : ''}</div><div class="link">${c.vip ? `${SITE}/s/<b class="vipt">VIP</b>${esc(c.style?.vip_id || c.id)}` : url}</div>
       ${c.is_on ? '' : '<div style="margin-top:6px;font-size:14px;font-weight:600;color:#e8352b">Código apagado: nadie nuevo puede entrar</div>'}</div>
       <div class="pad" style="padding-top:4px">
-        ${own && c.bt_auto && !c.bt_addr ? `<button class="btn" id="btset" style="margin-bottom:10px;background:#e8352b">${IC.lock(20)}${NATIVE ? 'Elige el Bluetooth de tu vehículo' : 'Instala la app Android para activarlo al bajar del vehículo'}</button>` : ''}
+        ${own && c.bt_auto && !c.bt_addr ? `<button class="btn" id="btset" style="margin-bottom:10px;background:#e8352b">${IC.lock(20)}${NATIVE ? 'Elige el Bluetooth de tu vehículo' : 'Instala la app Android para la activación automática por Bluetooth'}</button>` : ''}
         <div class="pubcard yl"><span class="pbfr">${['tl', 'tr', 'bl', 'br'].map(k => `<i class="${k}">${BMSVG}</i>`).join('')}</span><div style="font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#c9a227;margin-bottom:6px">INFORMACIÓN PÚBLICA <span style="font-weight:500;letter-spacing:0">(lo ve quien escanea)</span></div>
         ${c.ch_info && (c.public_name || c.public_desc) ? `<div style="font-size:14px;line-height:1.6"><div><span style="color:var(--v2sub,#888)">Nombre:</span> <b>${esc(c.public_name || '—')}</b>${c.ch_chat || c.ch_call ? ' <span style="font-size:12px;color:var(--v2sub,#888)">· será el nombre de su chat</span>' : ''}</div><div style="white-space:pre-line"><span style="color:var(--v2sub,#888)">Descripción:</span> ${esc(c.public_desc || '—')}${c.ch_chat || c.ch_call ? ' <span style="font-size:12px;color:var(--v2sub,#888)">· será la descripción de su chat</span>' : ''}</div></div>` : '<div style="font-size:13px;color:#888">No has escrito nombre ni descripción públicos.</div>'}
         <div style="margin-top:8px">${chans.map(([col, x]) => { const fz = c.ch_redirect && c.redirect_url && !/Redirige/.test(x); return `<span class="pill mpill" style="--mc:${fz ? '#8d979b' : col}${fz ? ';opacity:.6' : ''}">${x}</span>`; }).join('') || '<span class="pill">Sin medios activos</span>'}</div>

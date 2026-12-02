@@ -1704,7 +1704,7 @@ async function cacheAllMedia() {
   ackSoon(); hydrateMedia();
 }
 // en pantalla, las fotos, audios y archivos salen de la copia guardada (sirve aunque el servidor ya los haya borrado)
-let recPendS = null, recPendK = ''; const recPendHas = u => { const raw = localStorage.getItem('sa_rec_pend') || ''; if (raw !== recPendK) { recPendK = raw; try { recPendS = new Set(JSON.parse(raw || '[]')); } catch (e) { recPendS = new Set(); } } return recPendS.has(u); };
+let recPendS = new Set(), recPendK = ''; const recPendHas = u => { const raw = localStorage.getItem('sa_rec_pend') || ''; if (raw !== recPendK) { recPendK = raw; try { recPendS = new Set(JSON.parse(raw || '[]')); } catch (e) { recPendS = new Set(); } } return recPendS.has(u); };
 async function hydrateMedia() {
   for (const el of document.querySelectorAll('#ms img.mph, #ms audio, #ms video.mvid, #ms a.filw')) {
     const raw = el.dataset.u || (el.tagName === 'A' ? el.getAttribute('href').split('?')[0] : el.getAttribute('src')); if (!raw || raw.startsWith('blob:')) continue;

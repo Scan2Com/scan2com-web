@@ -548,6 +548,30 @@ html.dark .privbox{background:#1d2a1f!important;border-color:#2f4a33!important;c
 /* las tarjetas de las 4 pestañas (chats, códigos, avisos, envíos) miden lo mismo */
 .page .item .mst{vertical-align:-4px;margin-top:-4px;margin-bottom:-2px}
 .page .item,.page .ev:not(.open){height:72px;min-height:0;box-sizing:border-box;overflow:hidden}
+
+/* emojis animados: en reposo junto a la hora; viajando por encima de todo */
+.emr{display:inline-flex;align-items:flex-end;line-height:1;font-size:15px;cursor:pointer;margin-right:2px;font-style:normal;font-weight:normal;-webkit-tap-highlight-color:transparent}
+.emr .fl{display:flex;align-items:flex-end;position:relative;scale:var(--s,1) 1}.emr.rkt .fl{--s:-1}
+.emr .e{display:inline-block;transform-origin:50% 100%}
+.emr .fd{position:absolute;left:-7px;bottom:7px;font-size:9px;rotate:-8deg;line-height:1}
+.emofly{position:fixed;z-index:72;pointer-events:none;margin:0;font-size:15px}.emofly .fl{scale:var(--s,1) 1}
+.emofx{position:fixed;z-index:71;pointer-events:none;line-height:1;font-size:10px}
+.emofx.moon{width:32px;height:32px;opacity:0;transition:opacity .5s}.emofx.moon.on{opacity:1}.emofx.moon svg{width:100%;height:100%;display:block;overflow:visible;transition:filter 1.6s}.emofx.moon .msh{transition:transform 1.6s ease-in-out}.emofx.moon.full .msh{transform:translateX(-34px)}.emofx.moon.full svg{filter:drop-shadow(0 0 6px rgba(255,245,200,.55))}
+.emr.rab.go .e{animation:erhop .32s ease-in-out infinite}.emr.rab.eat .e,.emr.rab.rest .e,.m .emr.rab .e{animation:ernib .8s ease-in-out infinite}.emofly.rab.go .e{animation:erhop .32s ease-in-out infinite}
+@keyframes erhop{0%,100%{translate:0 0;scale:1.12 .85}30%{scale:.9 1.12}50%{translate:0 -9px;scale:1 1;rotate:-8deg}80%{scale:.95 1.05}}@keyframes ernib{50%{rotate:-14deg;translate:-1px 1px}}
+.emr.rkt .e{rotate:45deg}.emr.rkt .fl::before{content:'';width:0}.m .emr.rkt .e,.emr.rkt.rest .e{animation:erhov 1.6s ease-in-out infinite}.emofly.rkt .e{animation:ershk .08s linear infinite alternate}
+.emofly.rkt .fl::before{content:'';display:inline-block;width:15px;height:13px;margin-right:-4px;margin-bottom:2px;background:radial-gradient(ellipse at 100% 50%,#fff3a6 0 18%,#ffb21a 30%,#ff6a1a 55%,transparent 70%);filter:drop-shadow(0 0 4px #ff8a1a) drop-shadow(0 0 8px #ff5a00);animation:erflk .1s linear infinite alternate;transform-origin:100% 50%}
+@keyframes ershk{to{translate:0 -1px}}@keyframes erhov{50%{translate:0 -2px}}@keyframes erflk{from{scale:.75 .85}to{scale:1.15 1.1}}
+.emfire{width:13px;height:15px;overflow:visible;display:block;filter:drop-shadow(0 0 3px #ff9a2a);animation:erglw .5s ease-in-out infinite alternate}.emfire g{transform-box:fill-box;transform-origin:50% 100%}
+.emfire .frb{animation:fr1 .35s ease-in-out infinite alternate}.emfire .frm{animation:fr2 .27s ease-in-out infinite alternate}.emfire .frc{animation:fr3 .2s ease-in-out infinite alternate}
+@keyframes fr1{from{scale:1 .92;rotate:-3deg}to{scale:1.04 1.08;rotate:3deg}}@keyframes fr2{from{scale:1 1.08;rotate:4deg}to{scale:.95 .9;rotate:-4deg}}@keyframes fr3{from{scale:.9 .85}to{scale:1.1 1.15}}
+@keyframes erglw{to{filter:drop-shadow(0 0 6px #ffb21a) drop-shadow(0 0 10px #ff5a00)}}.emofly.fir .emfire{animation:erglw .5s ease-in-out infinite alternate,erhov .3s ease-in-out infinite}
+.emr .dachs{width:2.1em;height:1.18em;overflow:visible}.emr .dachs .dlf,.emr .dachs .dlb{transform-box:fill-box;transform-origin:50% 0}.emr .dachs .dtl{transform-box:fill-box;transform-origin:100% 100%;animation:dwag .25s ease-in-out infinite alternate}.emr .dachs .dear{transform-box:fill-box;transform-origin:50% 4%;animation:dear 1.2s ease-in-out infinite alternate}
+.emofly.dog.go .dachs{animation:dgal .36s ease-in-out infinite;transform-origin:50% 100%}.emofly.dog.go .dlf{animation:dtrot .18s ease-in-out infinite alternate}.emofly.dog.go .dlb{animation:dtrot .18s ease-in-out infinite alternate-reverse}.emofly.dog.go .dear{animation:dear .22s ease-in-out infinite alternate}
+@keyframes dgal{0%,100%{translate:0 0;rotate:0;scale:1.04 .94}25%{translate:0 -5px;rotate:-7deg;scale:.97 1.04}50%{translate:0 -6px;rotate:0;scale:1 1.03}75%{translate:0 -3px;rotate:6deg;scale:.98 1.02}}
+@keyframes dtrot{from{rotate:-22deg}to{rotate:22deg}}@keyframes dwag{from{rotate:-18deg}to{rotate:24deg}}@keyframes dear{from{rotate:-6deg}to{rotate:14deg}}
+.sendb .bmanim{display:none}.sendb.anim.txt .bmsend{display:none}.sendb.anim.txt .bmanim{display:inline-flex;font-size:22px;margin:3px}
+.ema{padding:4px 6px 8px;overflow:auto}.emah{font-size:12px;color:var(--v2sub,#888);margin:8px 4px 2px}.ema .emg button .emr{font-size:24px;pointer-events:none}.ema .emg button.on{background:rgba(47,194,58,.22);border-radius:10px;outline:2px solid #2fc23a}.emnote{font-size:12px;color:var(--v2sub,#888);margin:10px 4px 0}
 </style>
 </head>
 <body>
@@ -704,14 +728,16 @@ let mPosT = 0; const mPosSave = () => { clearTimeout(mPosT); mPosT = setTimeout(
 const isCall = b => typeof b === 'string' && /^cal:(missed|\d+)$/.test(b);
 const callTxt = b => b === 'cal:missed' ? '📞 Llamada perdida' : '📞 Llamada · ' + Math.floor(+b.slice(4) / 60) + ':' + String(+b.slice(4) % 60).padStart(2, '0');
 const callBody = b => `<span class="callmsg${b === 'cal:missed' ? ' miss' : ''}">${callTxt(b)}</span>`;
-// «emoji#mensaje»: el emoji no se ve en el texto; sustituye al boomerang (p. ej. 🐇#hola → un conejo que va dando saltos y, si se para, come zanahoria)
-const emoParse = b => { const m = typeof b === 'string' && b.match(/^((?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\uFE0F|\u200D)+)#\s?([\s\S]+)$/u); return m ? { e: m[1], t: m[2] } : null; };
-// cada emoji especial hace algo de lo suyo: el conejo come zanahoria; el cohete vuela de punta con fuego y, parado, apunta al cielo;
-// la nave alienígena se tambalea al volar y, parada, flota con su rayo; el cometa deja chispas
-const emoKind = e => /🐇|🐰/u.test(e) ? 'carrot' : /🐖|🐷|🐗/u.test(e) ? 'carrot pig' : /🐦|🐤|🐥|🕊|🐧|🦜/u.test(e) ? 'carrot bird' : /🐍|🐛|🪱/u.test(e) ? 'snake'
-  : /🚀/u.test(e) ? 'rocket' : /✈|🛩/u.test(e) ? 'rocket plane' : /🚁/u.test(e) ? 'heli' : /🛸/u.test(e) ? 'ufo' : /☄/u.test(e) ? 'comet'
-  : /⚽|🏀|🏈|🏉|🎾|⚾|🥎|🏐|🎱/u.test(e) ? 'twirl ball' : /🔨|🪓|🔧|🪛|⛏|🪚|🗡|🍳|👟|👞|🥾|👠|🥿|🩴|🥏|🪃|🧦|🍅|🥚|🧨/u.test(e) ? 'twirl' : '';
-const emoFood = k => /pig/.test(k) ? '🍎' : /bird/.test(k) ? '🌾' : '🥕';
+// emojis animados (pestaña «Animados» del selector): el mensaje lleva delante, invisible, ⁣emoji⁣. El emoji sale en vez del
+// boomerang, cruza hasta el otro lado de la pantalla y vuelve; luego aparece el tic y el emoji se queda junto a la hora. Tocarlo lo repite.
+const EMO_ANIM = [['❤️', '🔥'], ['🐶', '🐇 🐕'], ['🚗', '🚀']];   // validados por Luis (02-12-2026), por categorías como el selector
+const EMO_K = { '🐇': 'rab', '🐕': 'dog', '🚀': 'rkt', '🔥': 'fir' };
+const emoParse = b => { const m = typeof b === 'string' && b.match(/^⁣([^⁣]+)⁣([\s\S]*)$/u); return m && EMO_K[m[1]] ? { e: m[1], t: m[2] } : null; };
+const emoKind = e => EMO_K[e] || '';
+const EMO_FIRE = '<svg class="emfire" viewBox="0 0 26 30"><g class="frb"><path d="M13 1c2 6 10 9 10 17a10 10 0 0 1-20 0c0-5 3-7 4-11 1 3 2 4 3 5 0-4 1-7 3-11z" fill="#ff6a1a"/></g><g class="frm"><path d="M13 10c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2.5-6 .7 1.5 1.3 2 2 2.5 0-3 .5-5 1.5-7.5z" fill="#ffb21a"/></g><g class="frc"><path d="M13 18c.6 2 3 3 3 5.5a3 3 0 0 1-6 0c0-2 1.5-3 3-5.5z" fill="#fff3a6"/></g></svg>';
+const EMO_MOON = '<svg viewBox="0 0 40 40"><defs><clipPath id="emoMc"><circle cx="20" cy="20" r="16"/></clipPath></defs><circle cx="20" cy="20" r="16" fill="#26313b"/><g clip-path="url(#emoMc)"><circle cx="20" cy="20" r="16" fill="#f3ecc9"/><circle cx="14" cy="14" r="3.2" fill="#ddd2a6"/><circle cx="25" cy="24" r="4.2" fill="#ddd2a6"/><circle cx="16" cy="27" r="2" fill="#ddd2a6"/><circle cx="27" cy="12" r="1.6" fill="#ddd2a6"/><circle class="msh" cx="20" cy="20" r="16.5" fill="#1a232b"/></g></svg>';
+const emoH = e => e === '🐕' ? '<svg class="dachs e" viewBox="0 0 128 72" aria-hidden="true"><g transform="translate(128 0) scale(-1 1)"><path class="dtl" d="M24 33C14 30 8 22 6 13c-1-3 3-4 4-1 3 8 8 13 16 15z" fill="#7a3f17"/><g class="dlb" fill="#6b3512"><rect x="24" y="44" width="8" height="18" rx="4"/><rect x="36" y="44" width="8" height="16" rx="4"/></g><g class="dlf" fill="#6b3512"><rect x="74" y="44" width="8" height="16" rx="4"/><rect x="86" y="44" width="8" height="18" rx="4"/></g><rect x="18" y="26" width="76" height="24" rx="12" fill="#9a5426"/><path d="M26 44h62a12 12 0 0 1-10 6H34a12 12 0 0 1-8-6z" fill="#c07a44" opacity=".7"/><path d="M84 30c2-10 8-17 17-18 8-1 14 3 17 8l6 5c2 2 1 5-2 5l-12 1c-4 6-12 9-20 9z" fill="#9a5426"/><circle cx="123" cy="25" r="3" fill="#1a0d06"/><circle cx="108" cy="19" r="2.3" fill="#121517"/><path class="dear" d="M95 13c8-2 13 3 13 11 0 13-1 26-5 33-3 4-8 3-9-1-3-11-4-31 1-43z" fill="#5a2a0c"/></g></svg>' : e === '🔥' ? EMO_FIRE : '<span class="e">' + esc(e) + '</span>';
+const emoRest = e => { const k = emoKind(e); return '<b class="emr ' + k + '" data-emr title="Toca para repetir"><span class="fl">' + (k === 'dog' ? '<span class="fd">🦴</span>' : '') + emoH(e) + '</span></b>'; };
 const msgBody = (b, at) => isCall(b) ? callBody(b) : isVideo(b) ? vidBody(b) : isFile(b) ? fileBody(b) : isAudio(b) ? audBody(b) : isLoc(b) ? locBody(b) : isPhoto(b) ? `<a href="${esc(b.slice(4))}" data-photo="${esc(b.slice(4))}" data-at="${esc(at || '')}" class="phw"><img class="mph" src="${esc(b.slice(4))}" loading="lazy" alt="Foto">${photoTag(b)}</a>` : esc(b);
 // visor de fotos: encajada en pantalla, zoom con dos dedos (o doble toque), arrastrar con un dedo cuando hay zoom,
 // barra arriba con origen y hora, abajo Descargar y Compartir; un toque oculta/muestra las barras
@@ -1029,14 +1055,18 @@ function bindCompose(chatId, sendBody) {
       $('#lqy').onclick = async () => { $('#overlay').innerHTML = ''; try { await sendBody(body); } catch (e) { toast('No se ha podido enviar la ubicación.'); } };
     };
   };
+  V2.anim = null;
   $('#emj').onclick = () => {
     const p = attachPanel(cmp, 'emj'); if (!p) return; inp.blur();
-    const show = k => { p.innerHTML = `<div class="emt">${EMOJI.map((c, i) => `<button data-c="${i}" class="${i === k ? 'on' : ''}">${c[0]}</button>`).join('')}<button data-bk title="Borrar">⌫</button></div><div class="emg">${EMOJI[k][1].split(' ').map(e => `<button data-e>${e}</button>`).join('')}</div>`; };
+    const tabs = k => `<div class="emt">${EMOJI.map((c, i) => `<button data-c="${i}" class="${i === k ? 'on' : ''}">${c[0]}</button>`).join('')}<button data-c="-1" class="emta${k === -1 ? ' on' : ''}" title="Animados">✨</button><button data-bk title="Borrar">⌫</button></div>`;
+    // «Animados»: mismas categorías que el selector; al elegir uno, sustituye al boomerang del botón de enviar
+    const show = k => { p.innerHTML = tabs(k) + (k === -1 ? '<div class="ema">' + EMO_ANIM.map(([c, l]) => '<div class="emah">' + c + ' ' + (EMOJI.find(x => x[0] === c) ? ({ '❤️': 'Símbolos', '🐶': 'Animales', '🚗': 'Viajes' })[c] || '' : '') + '</div><div class="emg">' + l.split(' ').map(e => '<button data-a="' + e + '" class="' + (V2.anim === e ? 'on' : '') + '"><span class="emr ' + emoKind(e) + ' rest"><span class="fl">' + emoH(e) + '</span></span></button>').join('') + '</div>').join('') + '<div class="emnote">Elige uno y saldrá corriendo en lugar del boomerang al enviar. Toca el emoji del mensaje para repetirlo.</div></div>' : `<div class="emg">${EMOJI[k][1].split(' ').map(e => `<button data-e>${e}</button>`).join('')}</div>`); };
     show(0);
     p.onpointerdown = e => e.preventDefault();   // no quita la selección del campo de texto
     p.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.c !== undefined) return show(+b.dataset.c);
+      if (b.dataset.a) { V2.anim = V2.anim === b.dataset.a ? null : b.dataset.a; emoBtn(); show(-1); if (V2.anim && !inp.value.trim()) toast('Escribe tu mensaje y envía: saldrá ' + V2.anim); return; }
       const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a;
       if ('bk' in b.dataset) { const pre = [...inp.value.slice(0, a)]; if (a === z) pre.pop(); inp.value = pre.join('') + inp.value.slice(z); const n = pre.join('').length; try { inp.setSelectionRange(n, n); } catch (_) {} }
       else { const em = b.textContent; inp.value = (inp.value.slice(0, a) + em + inp.value.slice(z)).slice(0, 2000); try { inp.setSelectionRange(a + em.length, a + em.length); } catch (_) {} }
@@ -1944,20 +1974,55 @@ function stickInit() {
   cb.addEventListener('scroll', () => { if (Date.now() < (cb._smooth || 0)) return; cb._stick = cb.scrollHeight - cb.scrollTop - cb.clientHeight < 80; }, { passive: true });
   try { new ResizeObserver(() => { if (cb._stick) toEnd(cb); }).observe(ms); } catch (e) {}
 }
-// quien recibe un «emoji#mensaje»: el emoji cruza una vez de su mensaje hacia su lado (de izquierda a derecha) y desaparece (sin tic: no es suyo)
-function emoIncoming() {
-  if (!bmFx()) return; const done = (S.emoDone ||= new Set()), ms = $('#ms'); if (!ms) return;
-  ms.querySelectorAll('.m.them[data-emo]').forEach(m => {
-    const id = m.dataset.id; if (done.has(id)) return; done.add(id); if (Date.now() - new Date(m.dataset.ts) > 60000) return;
-    if (getComputedStyle(m).position === 'static') m.style.position = 'relative';
-    const k = m.dataset.ek || '', x = document.createElement('s'); x.className = 'emoin ' + k; x.innerHTML = '<span>' + esc(m.dataset.emo) + '</span>'; m.appendChild(x);
-    const dist = Math.max(80, ms.getBoundingClientRect().right - m.getBoundingClientRect().left - 40);
-    const a = x.animate([{ transform: 'translateX(0)', opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .85 }, { transform: 'translateX(' + dist + 'px)', opacity: 0 }], { duration: 2200, easing: 'cubic-bezier(.4,.1,.5,1)' });
-    a.onfinish = () => x.remove();
-  });
+// emoji animado: al llegar o enviarse (último minuto) hace su viaje una vez; tocarlo lo repite
+function emoAuto() {
+  const done = (S.emoDone ||= new Set()), ms = $('#ms'); if (!ms) return;
+  ms.querySelectorAll('.m[data-emo]').forEach(m => { const id = m.dataset.id; if (done.has(id)) return; done.add(id);
+    if (!bmFx() || Date.now() - new Date(m.dataset.ts) > 60000) return; const r = m.querySelector('.emr'); if (r) setTimeout(() => emoTrip(r), 120); });
 }
+function emoWrap(t) { const e = V2.anim; if (!e) return t; V2.anim = null; emoBtn(); return '⁣' + e + '⁣' + t; }
+function emoBtn() { const b = $('#os'); if (!b) return; b.querySelector('.bmanim')?.remove(); b.classList.toggle('anim', !!V2.anim);
+  if (V2.anim) b.insertAdjacentHTML('afterbegin', '<i class="bmanim emr ' + emoKind(V2.anim) + ' rest"><span class="fl">' + emoH(V2.anim) + '</span></i>'); }
+const emoW = t => new Promise(r => setTimeout(r, t));
+async function emoTrip(r) {
+  if (r._busy) return; const m = r.closest('.m'), ms = $('#ms'); if (!m || !ms) return; r._busy = 1;
+  const k = ['rab', 'dog', 'rkt', 'fir'].find(c => r.classList.contains(c)) || '', me = m.classList.contains('me');
+  const bm = r.parentElement.querySelector('.bm'), rr = r.getBoundingClientRect(), mr = ms.getBoundingClientRect();
+  const f = document.createElement('div'); f.className = 'emofly emr ' + k + ' go'; f.innerHTML = r.innerHTML; f.querySelector('.fd')?.remove();
+  f.style.cssText = 'left:' + rr.left + 'px;top:' + rr.top + 'px'; document.body.appendChild(f); r.style.visibility = 'hidden'; if (bm) bm.style.opacity = '0';
+  const fl = f.querySelector('.fl'), o = me ? 1 : -1, dirS = k === 'rkt' ? -o : o;   // el conejo y el perro miran a la izquierda; el cohete, a la derecha
+  const fw = f.offsetWidth, tx = me ? mr.left + 6 : mr.right - 6 - fw, E = 'cubic-bezier(.5,.05,.3,1)';
+  const add = (h, x, y, c) => { const e = document.createElement('div'); e.className = 'emofx ' + (c || ''); e.innerHTML = h; e.style.cssText = 'left:' + x + 'px;top:' + y + 'px'; document.body.appendChild(e); return e; };
+  let d = tx - rr.left, food = null, moon = null;
+  try {
+    if (k === 'rkt') {
+      const R = 22, cx = me ? mr.left + 40 : mr.right - 40, X0 = rr.left + fw / 2, Y0 = rr.top + rr.height / 2, cy = Y0 - R;
+      moon = add(EMO_MOON, cx - 16, cy - 16, 'moon'); requestAnimationFrame(() => { moon.classList.add('on'); setTimeout(() => moon.classList.add('full'), 300); });
+      fl.style.setProperty('--s', 1); await emoW(500);
+      const T = (x, y, a) => 'translate(' + (x - X0) + 'px,' + (y - Y0) + 'px) rotate(' + a + 'deg)', sg = me ? 1 : -1, a0 = me ? 180 : 0;
+      await f.animate([{ transform: T(X0, Y0, me ? 0 : 0) }, { transform: T(X0 - 4 * sg, Y0, a0), offset: .12 }, { transform: T(cx, cy + R, a0) }], { duration: 1200, easing: 'ease-in-out', fill: 'forwards' }).finished;
+      const k2 = []; for (let i = 0; i <= 36; i++) { const th = (90 + sg * 540 * i / 36) * Math.PI / 180; k2.push({ transform: T(cx + R * Math.cos(th), cy + R * Math.sin(th), a0 + sg * 540 * i / 36) }); }
+      await f.animate(k2, { duration: 1900, easing: 'linear', fill: 'forwards' }).finished;
+      const k3 = []; for (let i = 0; i <= 20; i++) { const u = i / 20, x = cx + (X0 - cx) * u, y = (cy - R) + (Y0 - (cy - R)) * (1 - Math.cos(Math.min(u * 1.6, 1) * Math.PI)) / 2, a = u < .62 ? Math.sin(u / .62 * Math.PI) * 25 * sg : 0; k3.push({ transform: T(x, y, a0 + sg * 540 + a) }); }
+      await f.animate(k3, { duration: 1300, easing: 'ease-out', fill: 'forwards' }).finished;
+      setTimeout(() => { moon.classList.remove('on'); setTimeout(() => moon.remove(), 600); }, 1800);
+    } else {
+      if (k === 'rab') { food = add('🥕', me ? tx - 2 : tx + fw - 10, rr.top + rr.height - 15, 'fd on'); d += me ? 13 : -13; await emoW(300); }
+      if (k === 'dog') { food = add('🦴', rr.left - 12 * o, rr.top + rr.height - 16, 'fd on'); const fx = (me ? tx - 4 : tx + fw - 6) - (rr.left - 12 * o); d += me ? 9 : -9; await emoW(150);
+        await food.animate([{ transform: 'translateX(0) rotate(0)' }, { transform: 'translateX(' + fx + 'px) rotate(' + (-720 * o) + 'deg)' }], { duration: 700, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' }).finished; }
+      fl.style.setProperty('--s', dirS);
+      await f.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + d + 'px)' }], { duration: 1100, easing: E, fill: 'forwards' }).finished;
+      if (k === 'rab') { f.classList.replace('go', 'eat'); await food.animate([{ transform: 'translateX(0) scale(1)' }, { transform: 'translateX(' + 3 * o + 'px) scale(.75)', offset: .3 }, { transform: 'translateX(' + 5 * o + 'px) scale(.5)', offset: .6 }, { transform: 'translateX(' + 7 * o + 'px) scale(.2)', offset: .9 }, { transform: 'translateX(' + 8 * o + 'px) scale(0)' }], { duration: 1300, easing: 'steps(6,end)', fill: 'forwards' }).finished; food.remove(); food = null; f.classList.replace('eat', 'go'); }
+      if (k === 'dog') { f.classList.remove('go'); await emoW(250); food.remove(); food = null; fl.insertAdjacentHTML('afterbegin', '<span class="fd">🦴</span>'); f.classList.add('go'); }
+      fl.style.setProperty('--s', -dirS); await emoW(200);
+      await f.animate([{ transform: 'translateX(' + d + 'px)' }, { transform: 'translateX(0)' }], { duration: 1100, easing: E, fill: 'forwards' }).finished;
+    }
+  } catch (e) {}
+  food?.remove(); f.remove(); r.style.visibility = ''; if (bm) { bm.style.opacity = ''; bm.animate([{ scale: 0 }, { scale: 1.25, offset: .7 }, { scale: 1 }], { duration: 350, easing: 'ease-out' }); } r._busy = 0;
+}
+document.addEventListener('click', e => { const r = e.target.closest?.('[data-emr]'); if (!r) return; e.stopPropagation(); e.preventDefault(); emoTrip(r); }, true);
 function bmSync() {
-  trKick(); setTimeout(emoIncoming, 60); if (Date.now() - (S.bmJustSent || 0) < 8000 && $('#cb')) $('#cb')._stick = true; setTimeout(stickInit, 0);
+  trKick(); setTimeout(emoAuto, 60); if (Date.now() - (S.bmJustSent || 0) < 8000 && $('#cb')) $('#cb')._stick = true; setTimeout(stickInit, 0);
   hydrateMedia(); setTimeout(v2After, 0);
   const all = [...document.querySelectorAll('.bm[data-bm]')], lastEl = all.at(-1);
   all.forEach(el => {
@@ -3797,11 +3862,11 @@ function v2Msgs(k, list, o) {
     const id = o.id(m);
     if (dl.has(id)) { const mn = o.mine(m); return '<div class="m ' + (mn ? 'me' : 'them') + ' mgone" data-id="' + id + '"' + o.pm(m) + '>' + o.top(m) + '<div class="mbor">🚫 ' + (mn ? 'Has borrado este mensaje' : 'Mensaje borrado') + '</div><div class="tm">' + hm(o.at(m)) + '</div></div>'; }
     const rp = rpParse(m.body), em = emoParse(rp ? rp.b : m.body), body = em ? em.t : rp ? rp.b : m.body, mine = o.mine(m), pin = pins.includes(id);
-    const tk = em ? o.tick(m).replace('class="bm"', 'class="bm emo ' + emoKind(em.e) + '"').replace('<i></i>', '<i></i><s class="emj">' + esc(em.e) + '<u>' + emoFood(emoKind(em.e)) + '</u></s>') : o.tick(m);
+    const tk = o.tick(m);
     const rs = Object.values(rx[id] || {}).filter(Boolean), uniq = [...new Set(rs)];
     const q = rp ? '<div class="quote" data-goto="' + (+rp.i || 0) + '"><b>' + esc(rp.s ? (rp.s === o.side ? 'Tú' : o.other) : (rp.w || '')) + '</b>' + esc(rp.t || '') + '</div>' : '';
-    return '<div class="m ' + (mine ? 'me' : 'them') + (pin ? ' pinned' : '') + '" data-id="' + id + '"' + o.pm(m) + (em && !mine ? ' data-emo="' + esc(em.e) + '" data-ek="' + emoKind(em.e) + '" data-ts="' + esc(o.at(m) || '') + '"' : '') + '>' + o.top(m) + q + (o.flag && o.flag(m) ? '<div class="tap" onclick="event.stopPropagation();this.classList.add(\'show\')"><span class="tapl">🙊 Mensaje tapado por insultos · tocar para ver</span><div class="tapb">' + msgBody(body, o.at(m)) + '</div></div>' : msgBody(body, o.at(m)))
-      + '<div class="tm">' + hm(o.at(m)) + tk + '</div>' + (rs.length ? '<span class="rxs">' + uniq.map(e => { const n = rs.filter(x => x === e).length; return e + (n > 1 ? '<b>' + n + '</b>' : ''); }).join(' ') + '</span>' : '') + (pin ? FRAME() : '') + '</div>';
+    return '<div class="m ' + (mine ? 'me' : 'them') + (pin ? ' pinned' : '') + '" data-id="' + id + '"' + o.pm(m) + (em ? ' data-emo="' + esc(em.e) + '" data-ts="' + esc(o.at(m) || '') + '"' : '') + '>' + o.top(m) + q + (o.flag && o.flag(m) ? '<div class="tap" onclick="event.stopPropagation();this.classList.add(\'show\')"><span class="tapl">🙊 Mensaje tapado por insultos · tocar para ver</span><div class="tapb">' + msgBody(body, o.at(m)) + '</div></div>' : msgBody(body, o.at(m)))
+      + '<div class="tm">' + (em ? emoRest(em.e) : '') + hm(o.at(m)) + tk + '</div>' + (rs.length ? '<span class="rxs">' + uniq.map(e => { const n = rs.filter(x => x === e).length; return e + (n > 1 ? '<b>' + n + '</b>' : ''); }).join(' ') + '</span>' : '') + (pin ? FRAME() : '') + '</div>';
   });
 }
 // chat en el que estoy: dueño (o vinculado) de un código, o quien escaneó el código de otro
@@ -3963,8 +4028,8 @@ function v2SendFly() {
   if (!bmFx()) return;
   const btn = $('#os'), ic = btn?.querySelector('.bmsend'), cb = $('#cb'), ms = $('#ms'); if (!ic || !btn.classList.contains('txt') || !cb || !ms) return;
   const r = ic.getBoundingClientRect(); if (!r.width) return;
-  V2.sentAt = Date.now();
-  const em = emoParse($('#oi')?.value.trim() || ''), f = document.createElement('i'), cs = getComputedStyle(ic); f.className = 'bmfly' + (em ? ' emo ' + emoKind(em.e) : ''); if (em) f.innerHTML = '<span>' + esc(em.e) + '</span>'; f.dataset.k = 's' + Date.now();
+  V2.sentAt = Date.now(); if (V2.anim) return;   // con emoji animado sale el emoji (emoAuto), no el boomerang
+  const em = null, f = document.createElement('i'), cs = getComputedStyle(ic); f.className = 'bmfly' + (em ? ' emo ' + emoKind(em.e) : ''); if (em) f.innerHTML = '<span>' + esc(em.e) + '</span>'; f.dataset.k = 's' + Date.now();
   f.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;-webkit-mask-image:' + cs.webkitMaskImage + ';mask-image:' + (cs.maskImage || cs.webkitMaskImage);
   document.body.appendChild(f);
   // dónde quedará el acuse del mensaje nuevo: al final de la conversación, junto a la hora, y su sitio de espera a la izquierda
@@ -4489,7 +4554,7 @@ function renderChat() {
     if ($('#bl')) $('#bl').onclick = async () => { const v = !ch.blocked; $('#overlay').innerHTML = ''; ch.blocked = v; render(); const { error } = await sb.from('chats').update({ blocked: v }).eq('id', ch.id); if (error) { ch.blocked = !v; render(); toast('No se ha podido cambiar.'); } else toast(v ? 'Contacto bloqueado: ya no puede escribirte' : 'Contacto desbloqueado'); };
     $('#dc').onclick = async () => { if ($('#dc').dataset.sure) { $('#overlay').innerHTML = ''; await sb.from('chats').delete().eq('id', ch.id); S.chats = S.chats.filter(x => x.id !== ch.id); S.view = null; S.tab = 'chats'; toast('Chat borrado'); render(); } else { $('#dc').dataset.sure = 1; $('#dc').textContent = 'Pulsa otra vez para borrar el chat'; } };
   };
-  const send = async () => { const i = $('#oi'), t = i.value.trim(); if (!t) return; if (navigator.onLine) v2SendFly(); i.value = ''; S.bmJustSent = Date.now(); outSend('o', ch.id, v2Wrap(ch.id, t)); $('#oi')?.focus(); };
+  const send = async () => { const i = $('#oi'), t = i.value.trim(); if (!t) return; if (navigator.onLine) v2SendFly(); i.value = ''; S.bmJustSent = Date.now(); outSend('o', ch.id, v2Wrap(ch.id, emoWrap(t))); $('#oi')?.focus(); };
   $('#os').onclick = send; $('#oi').onkeydown = e => { if (e.key === 'Enter') send(); };
   bindCompose(ch.id, async b => { S.bmJustSent = Date.now(); const { data, error } = await sb.from('messages').insert({ chat_id: ch.id, from_visitor: false, sender_id: S.user.id, body: b }).select().single(); if (error) throw error; const l = (S.msgs[ch.id] ||= []); if (!l.find(x => x.id === data.id)) l.push(data); v2Ping(ch.id); render(); });
 }
@@ -4592,7 +4657,7 @@ async function renderVChat() {
     if ($('#ginv')) $('#ginv').onclick = () => groupInvite(v.id, v.token);
     $('#dc').onclick = async () => { if ($('#dc').dataset.sure) { $('#overlay').innerHTML = ''; await sb.rpc('visitor_forget', { p_chat: v.id }); S.vchats = S.vchats.filter(x => x.id !== v.id); S.view = null; S.tab = 'chats'; toast('Chat quitado de tu lista'); render(); } else { $('#dc').dataset.sure = 1; $('#dc').textContent = 'Pulsa otra vez para quitarlo'; } };
   };
-  const send = async () => { const i = $('#oi'), t = i.value.trim(); if (!t) return; if (navigator.onLine) v2SendFly(); i.value = ''; S.bmJustSent = Date.now(); outSend('v', v.id, v2Wrap(v.id, t)); $('#oi')?.focus(); };
+  const send = async () => { const i = $('#oi'), t = i.value.trim(); if (!t) return; if (navigator.onLine) v2SendFly(); i.value = ''; S.bmJustSent = Date.now(); outSend('v', v.id, v2Wrap(v.id, emoWrap(t))); $('#oi')?.focus(); };
   if ($('#os')) { $('#os').onclick = send; $('#oi').onkeydown = e => { if (e.key === 'Enter') send(); }; }
   if ($('#os')) bindCompose(v.id, async b => { S.bmJustSent = Date.now(); const { data } = await sb.rpc('visitor_send', { p_chat: v.id, p_token: v.token, p_body: b }); if (!data?.ok) { if (data?.error === 'muted') toast(mutedMsg(data.until)); else if (data?.error === 'insult' || data?.error === 'banned') vBanned(v, data.error); throw new Error('send'); } await vFetch(v); });
   vFetch(v);   // al abrir el chat siempre se pide ya (y se marca leído): antes, si ya estaba cargado, esperaba a la comprobación de reserva (hasta 15 s) y el boomerang del otro tardaba en volver

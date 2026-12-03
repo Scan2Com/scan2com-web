@@ -643,7 +643,7 @@ if os.path.exists(_fin):
 # Va al final: antes lo pisaba el paso del «icono adaptativo B».
 ESC = os.path.join(HERE, 'icono-minimalista.png')
 if os.path.exists(ESC):
-    art = Image.open(ESC).convert('RGBA'); BG = (0x12, 0x15, 0x17, 255); SCALE = 0.642   # cabe entero en la máscara redonda
+    art = Image.open(ESC).convert('RGBA'); BG = (0x12, 0x15, 0x17, 255); SCALE = 0.56   # cabe entero en la máscara redonda (03-12: con 0.642 el círculo cortaba los codos de los boomerangs)
     # la pantalla de arranque (Android 12+) conserva el icono anterior
     for d in ('mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'):
         old = os.path.join(RES, 'mipmap-' + d, 'ic_launcher_foreground.png')

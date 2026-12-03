@@ -158,7 +158,7 @@ window.S2C_TR = {
   '{n} segundos': ['{n} seconds', '{n} secondes', '{n} Sekunden', '{n} secondi', '{n} segundos'],
   '⏳ Próxima alerta posible dentro de {t}.': ['⏳ You can send another alert in {t}.', '⏳ Prochaine alerte possible dans {t}.', '⏳ Nächster Alarm möglich in {t}.', '⏳ Prossimo avviso possibile tra {t}.', '⏳ Próximo alerta possível dentro de {t}.'],
   '¿Quieres tus propios códigos?': ['Want your own codes?', 'Vous voulez vos propres codes ?', 'Möchtest du eigene Codes?', 'Vuoi i tuoi codici?', 'Queres os teus próprios códigos?'],
-  'Descarga Scan2Com gratis': ['Get Scan2Com for free', 'Téléchargez Scan2Com gratuitement', 'Lade Scan2Com kostenlos herunter', 'Scarica Scan2Com gratis', 'Descarrega o Scan2Com grátis'],
+  'Pide acceso a la beta': ['Request beta access', 'Demandez l’accès à la bêta', 'Beta-Zugang anfragen', 'Richiedi l’accesso alla beta', 'Pede acesso à beta'],
   'Invitación a un grupo': ['Group invitation', 'Invitation à un groupe', 'Einladung in eine Gruppe', 'Invito a un gruppo', 'Convite para um grupo'],
   'Te han invitado a un chat de grupo de Scan2Com. Para entrar, <b>instala la app de Scan2Com</b> y escanea este QR <b>desde la app</b>.': ['You’ve been invited to a Scan2Com group chat. To join, <b>install the Scan2Com app</b> and scan this QR code <b>from the app</b>.', 'Vous êtes invité à un chat de groupe Scan2Com. Pour y entrer, <b>installez l’app Scan2Com</b> et scannez ce QR code <b>depuis l’app</b>.', 'Du wurdest in einen Scan2Com-Gruppenchat eingeladen. Um beizutreten, <b>installiere die Scan2Com-App</b> und scanne diesen QR-Code <b>in der App</b>.', 'Sei stato invitato a una chat di gruppo di Scan2Com. Per entrare, <b>installa l’app Scan2Com</b> e scansiona questo QR <b>dall’app</b>.', 'Foste convidado para um chat de grupo do Scan2Com. Para entrar, <b>instala a app Scan2Com</b> e lê este QR <b>a partir da app</b>.'],
   'Descargar Scan2Com': ['Download Scan2Com', 'Télécharger Scan2Com', 'Scan2Com herunterladen', 'Scarica Scan2Com', 'Descarregar o Scan2Com'],
@@ -563,7 +563,7 @@ const id = (location.pathname.match(/\/s\/([A-Za-z0-9]+)/i) || [])[1] || new URL
 let code = null, status = '', statusErr = false, busy = false, view = 'home', sentOk = false;
 // enlace para instalar la app tras enviar algo. Cuando estén publicadas, cambiar a la Play Store y a la App Store
 const STORE = { android: '/descargar/', ios: '/descargar/' };
-const dlCard = () => window.Capacitor?.isNativePlatform?.() ? '' : `<a class="dlc" href="${/iPhone|iPad|iPod/i.test(navigator.userAgent) ? STORE.ios : STORE.android}"><img src="/app/logo.png" alt=""><span><b>${t('¿Quieres tus propios códigos?')}</b>${t('Descarga Scan2Com gratis')}</span><i>${t('Descargar')}</i></a>`;
+const dlCard = () => window.Capacitor?.isNativePlatform?.() ? '' : `<a class="dlc" href="${/iPhone|iPad|iPod/i.test(navigator.userAgent) ? STORE.ios : STORE.android}"><img src="/app/logo.png" alt=""><span><b>${t('¿Quieres tus propios códigos?')}</b>${t('Pide acceso a la beta')}</span><i>${t('Descargar')}</i></a>`;
 const chatKey = () => 'scan2com_chat_' + id;
 let chat = null; try { chat = JSON.parse(localStorage.getItem(chatKey())); } catch (e) {}
 let lastMsg = 0, msgs = [], poll = null, alive = true, chatCalls = null, grp = null, gMe = null, pending = null, readPoll = null, readKind = '';

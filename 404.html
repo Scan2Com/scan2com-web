@@ -101,22 +101,68 @@ body{background:#121517;color:#e8eaed}
 .card.info{border-radius:12px}
 .card.info>.bfr{inset:-2px}.card.info>.bfr i{width:34px;height:34px}
 .card.info>.bfr::before,.card.info>.bfr::after{content:'';position:absolute;opacity:.9;pointer-events:none}
-.card.info>.bfr::before{left:31px;right:31px;top:-.5px;bottom:-.5px;background:radial-gradient(circle,#e8b923 1.25px,transparent 1.7px) 0 0/5px 4px repeat-x,radial-gradient(circle,#e8b923 1.25px,transparent 1.7px) 0 100%/5px 4px repeat-x}
-.card.info>.bfr::after{top:31px;bottom:31px;left:-.5px;right:-.5px;background:radial-gradient(circle,#e8b923 1.25px,transparent 1.7px) 0 0/4px 5px repeat-y,radial-gradient(circle,#e8b923 1.25px,transparent 1.7px) 100% 0/4px 5px repeat-y}
+.card.info>.bfr::before{left:34.5px;right:34.5px;top:1.5px;bottom:1.5px;background:radial-gradient(circle,#e8b923 1.25px,transparent 1.7px) 0 0/5px 4px space no-repeat,radial-gradient(circle,#e8b923 1.25px,transparent 1.7px) 0 100%/5px 4px space no-repeat}
+.card.info>.bfr::after{top:34px;bottom:34px;left:1.5px;right:1.5px;background:radial-gradient(circle,#e8b923 1.25px,transparent 1.7px) 0 0/4px 5px no-repeat space,radial-gradient(circle,#e8b923 1.25px,transparent 1.7px) 100% 0/4px 5px no-repeat space}
 /* los botones que haya se reparten todo el ancho: uno ocupa todo, dos la mitad cada uno… */
 .acts{display:flex!important}.acts .act{flex:1 1 0;min-width:0}.acts .act.hidden{display:none}
 /* barra de escribir como la de la app cuando el código tiene chat: el botón del boomerang envía e inicia el chat */
-.ws.comp{padding:5px 5px 5px 18px}.ws.comp input{font-style:normal}
+/* portada con chat: campo gris más corto y, a su derecha, un botón verde «Enviar» con el boomerang blanco */
+.ws.comp{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;display:flex;align-items:stretch;gap:8px}
+.ws.comp input{flex:1;min-width:0;font-style:normal;background:#1b1d20;border:1px solid #2c2f33;border-radius:24px;padding:14px 16px;color:#e8eaed}
 .sendbm{width:46px;height:46px;flex:none;border-radius:50%;border:0;background:#2fc23a;color:#fff;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sendbm svg{width:26px;height:26px;display:block}.sendbm:disabled{opacity:.6}
 .bmout{position:fixed;left:0;top:0;z-index:60;pointer-events:none;color:#2fc23a;will-change:transform}
 .brand .pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 7px;border:1px solid #3a3f44;border-radius:22px;background:#1b1e21}.brand .pill .ar{color:#9aa0a6;font-size:19px;line-height:1;margin-left:1px}
+/* 03-12-2026 · enviar y acuses como en la app: botón = el boomerang verde de la app; en mis mensajes, hora + boomerang
+   (sale volando del botón, espera al otro lado en azul —en el servidor— o verde —ya en su móvil— y vuelve como ✓ cuando lo lee) */
+.bmsend,.wbfly{display:block;width:16px;height:16px;line-height:0}.bmsend svg,.wbfly svg{width:100%;height:100%;display:block;fill:currentColor}
+.bmsend{width:24px;height:24px;margin:3px;color:#2fc23a;transform:rotate(225deg)}
+.send.txt{background:#2fc23a!important;color:#fff!important;border-radius:22px!important;padding:4px 6px 4px 14px!important;margin-right:2px}.send.txt .sbt,.send.txt .bmsend{color:#fff}.send.txt{flex:none;display:flex;align-items:center}.ws input{min-width:0}.send.txt .bmsend{width:20px;height:20px;margin:2px 0 2px 2px}.send .st{line-height:0}
+.sendbm{background:#2fc23a!important;width:auto!important;height:auto!important;border-radius:24px!important;padding:0 10px 0 16px!important;display:flex!important;align-items:center;gap:4px;color:#fff!important;box-shadow:0 2px 8px #2fc23a40}.sendbm .sbt{color:#fff}.sendbm .bmsend{color:#fff}
+.sbt{color:#2fc23a;font-weight:700;font-size:15px;line-height:1}.send .st{display:flex;align-items:center;gap:2px}.send:not(.txt) .st{display:none}
+.mtm{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:3px;font-size:11px;opacity:.75;line-height:1}
+.m.them .mtm{justify-content:flex-start}
+/* acuse de mis mensajes: las mismas reglas que en la app (copiadas tal cual) */
+.bm{display:inline-block;width:16px;height:16px;color:#2fc23a;transition:transform 1.1s cubic-bezier(.5,.05,.3,1),color 1.1s cubic-bezier(.5,.05,.3,1)}
+.bm.left{transform:translateX(var(--fly,0));color:#1f86e0;transition:transform 1.1s cubic-bezier(.5,.05,.3,1),color .2s}
+.bm.left[data-dl="1"]{color:#2fc23a}
+.bm{--t:0}
+.bm.left{--t:1}
+.bm i{transform:rotate(calc(225deg - var(--t) * 1800deg));transition:transform 1.1s cubic-bezier(.5,.05,.3,1)}
+.bm.left:not(.fly) i{animation:bmwait 1.6s linear infinite}
+.bm.flash i{animation:bmflash .45s ease-out}
+.bm.left:not(.fly).flash i{animation:bmwait 1.6s linear infinite,bmflash .45s ease-out}
+html.nobm .bm i{animation:none!important}
+.bm{position:relative}
+.bm b{display:none}
+.bm.home:not(.fly) i{display:none}
+.bm.home:not(.fly) b{display:block;line-height:0}
+.bm.now,.bm.now i,html.nobm .bm,html.nobm .bm i{transition:none!important}
+html.nobm .bm.arr b{animation:none}
+.bm .emj{display:none}
+.bm .emj u{display:none;position:absolute;right:100%;top:7px;font-size:11px;text-decoration:none}
+.bm.arr b{animation:tickin .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bmwait{to{rotate:-360deg}}
+@keyframes bmflash{0%{scale:1.8;filter:brightness(1.9)}100%{scale:1;filter:none}}
+@keyframes tickin{from{transform:rotate(-120deg) scale(.4);opacity:.3}to{transform:none;opacity:1}}
+.bm i{display:block;width:16px;height:16px;line-height:0}.bm i svg{width:100%;height:100%;display:block;fill:currentColor}
+.wbfly{position:fixed;left:0;top:0;width:24px;height:24px;z-index:70;pointer-events:none;will-change:transform}
+.tanon{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.tanon span{font-size:12px;color:#777}.tapp{background:#2fc23a;color:#fff;font-weight:600;font-size:13px;padding:5px 11px;border-radius:14px;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.getapp{display:flex;align-items:center;gap:10px;margin:18px 4px 6px;padding:10px 12px;border:1px solid #2c3136;border-radius:16px;color:#e8eaed;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.getapp .blogo{flex:none}.getapp span{flex:1;min-width:0;font-size:14px;line-height:1.3}.getapp small{display:block;color:#2fc23a;font-weight:600;font-size:13px}.getapp i{font-style:normal;color:#9aa0a6;font-size:22px}
+/* chat en la web igual que en la app (03-12-2026): bocadillos y colores de la app en oscuro y fondo «Carta» (el patrón de QR) */
+.full .msgs .m{border-radius:18px;font-size:16.5px;padding:9px 13px 6px;max-width:78%;color:#e7eaec;box-shadow:none}
+.full .msgs .m.me{background:#25332e!important;color:#e7eaec;border-bottom-right-radius:6px}
+.full .msgs .m.them{background:#1e2326!important;color:#e7eaec;border-bottom-left-radius:6px}
+.full .msgs .mtm{color:#7a8487;opacity:1}
+
+.full .msgs .m.me .quote{background:#ffffff14;border-left-color:#2fc23a}
 a.brand{text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* botones de envío pegados al cuadro de escribir (antes quedaban abajo del todo) y rellenos de su color */
 .dlc{display:flex;align-items:center;gap:12px;margin:12px 0 4px;padding:12px 14px;border-radius:16px;background:#f1f8ff;border:1px solid #cfe3f7;color:#1d1f22;text-decoration:none}.dlc img{width:40px;height:40px;border-radius:10px;flex:none}.dlc span{flex:1;font-size:14px;line-height:1.35;color:#555}.dlc b{display:block;color:#1d1f22;font-size:15px}.dlc i{font-style:normal;font-weight:700;background:#1f86e0;color:#fff;border-radius:20px;padding:8px 14px;font-size:14px}
 .acts{margin-top:14px!important}.status:empty{min-height:0}.act .bfr svg{color:inherit}.act{font-size:16px!important}
 .mail{--ac:#1f86e0}.alert{--ac:#e8352b}.chat,.call{--ac:#2fc23a}
-.act.call{height:56px;flex-direction:row;font-size:16px;background:#2fc23a!important}
+.act.call{background:#2fc23a!important;text-decoration:none;text-align:center}.csub{display:block;font-size:11px;font-weight:500;opacity:.85;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .inst{background:#1b2023!important;color:#e8eaed!important;border:1.5px solid color-mix(in srgb,#2fc23a 45%,transparent);box-shadow:none!important}.inst small{color:#9aa0a6}
 .hint,.note{color:#9aa0a6}
 .blogo{position:relative;width:26px;height:26px;display:inline-block;margin-right:2px}.blogo .bfr{inset:0}.blogo .bfr i{width:11px;height:11px}.blogo .bl-l{position:absolute;left:3px;right:3px;top:12px;height:2px;border-radius:1px;background:#e8352b}
@@ -199,6 +245,10 @@ window.S2C_TR = {
   'Escribe y envía': ['Type and send', 'Écrivez et envoyez', 'Schreiben und senden', 'Scrivi e invia', 'Escreve e envia'],
   'Esperando a que el dueño lo lea': ['Waiting for the owner to read it', 'En attente de lecture par le propriétaire', 'Warte, bis der Besitzer es liest', 'In attesa che il proprietario lo legga', 'À espera que o dono leia'],
   '✅ Ya está solucionado · detener la alerta': ['✅ It’s sorted · stop the alert', '✅ C’est réglé · arrêter l’alerte', '✅ Hat sich erledigt · Alarm stoppen', '✅ Tutto risolto · ferma l’avviso', '✅ Já está resolvido · parar o alerta'],
+  'Abrir o descargar Scan2Com': ['Open or download Scan2Com', 'Ouvrir ou télécharger Scan2Com', 'Scan2Com öffnen oder laden', 'Apri o scarica Scan2Com', 'Abrir ou descarregar o Scan2Com'],
+  'por internet': ['via internet', 'par internet', 'übers Internet', 'via internet', 'pela internet'],
+  'Llamar': ['Call', 'Appeler', 'Anrufen', 'Chiama', 'Ligar'],
+  'Llamada por internet: no hace falta la app ni ver el número': ['Internet call: no app needed and no number shown', 'Appel par internet : pas besoin de l’app ni du numéro', 'Anruf über das Internet: keine App und keine Nummer nötig', 'Chiamata via internet: niente app né numero', 'Chamada pela internet: sem app nem número'],
   'Llamar por la app': ['Call through the app', 'Appeler via l’app', 'Über die App anrufen', 'Chiama tramite l’app', 'Ligar pela app'],
   'Enviar alerta': ['Send alert', 'Envoyer une alerte', 'Alarm senden', 'Invia avviso', 'Enviar alerta'],
   'Enviar mail': ['Send email', 'Envoyer un e-mail', 'E-Mail senden', 'Invia e-mail', 'Enviar e-mail'],
@@ -243,8 +293,8 @@ window.S2C_TR = {
   'Subiendo fotos y audios… {n}': ['Uploading photos and voice messages… {n}', 'Envoi des photos et messages vocaux… {n}', 'Fotos und Sprachnachrichten werden hochgeladen… {n}', 'Caricamento di foto e vocali… {n}', 'A carregar fotos e áudios… {n}'],
   'Denuncia enviada. Gracias.': ['Report sent. Thank you.', 'Signalement envoyé. Merci.', 'Meldung gesendet. Danke.', 'Segnalazione inviata. Grazie.', 'Denúncia enviada. Obrigado.'],
   'Denunciar': ['Report', 'Signaler', 'Melden', 'Segnala', 'Denunciar'],
-  'Llamar': ['Call', 'Appeler', 'Anrufen', 'Chiama', 'Ligar'],
   'Mis chats': ['My chats', 'Mes chats', 'Meine Chats', 'Le mie chat', 'Os meus chats'],
+  'Instalar app': ['Get the app', 'Installer l’app', 'App installieren', 'Installa l’app', 'Instalar a app'],
   'chat anónimo': ['anonymous chat', 'chat anonyme', 'anonymer Chat', 'chat anonima', 'chat anónimo'],
   'eres': ['you are', 'vous êtes', 'du bist', 'sei', 'és'],
   'Volver a ocultarme': ['Hide my name again', 'Me masquer à nouveau', 'Wieder verbergen', 'Nascondimi di nuovo', 'Voltar a esconder-me'],
@@ -308,6 +358,7 @@ window.S2C_TR = {
   'Contestada en otro aparato': ['Answered on another device', 'Répondu sur un autre appareil', 'Auf einem anderen Gerät angenommen', 'Risposto su un altro dispositivo', 'Atendida noutro aparelho']
 };
 </script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="/app/call.js?v=a4e9ec45"></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -591,8 +642,23 @@ const brandHref = () => { if (window.Capacitor?.isNativePlatform?.()) return '';
   if (/Android/i.test(navigator.userAgent)) { const path = location.pathname + location.search;
     return 'intent://scan2com.com' + path + '#Intent;scheme=https;package=com.scan2com.app;S.browser_fallback_url=' + encodeURIComponent(SITE_DL()) + ';end'; }
   return '/descargar/'; };
+const BMI = `<svg viewBox="0 0 100 100"><path transform="translate(0 100) scale(1 -1)" d="${BMP2}"/></svg>`;
+const CARTA = "A MI PADRE, JOSE ARNEDO PEREZ En primer lugar Quería agradecer la ayuda recibida por todos durante la enfermedad de mi padre, y en especial a mi tía Puri, mi tia Lola y mi tío Vidal, Carlos Altuna que no ha podido estar con nosotros, pero te mando mi agradecimiento igualmente, a mi hermano Pedro y sobre todo a mi madre Asún.\n En segundo lugar Me gustaría dar gracias a Dios por todos estos años que hemos podido disfrutar de ti papa, porque cuando mi hermano y yo teníamos uno y dos años tuviste aquel accidente en el que un camión arrollo tu coche y sobreviviste casi sin consecuencias, solo una cicatriz en el rostro, quizás para no olvidar lo que realmente importa, Dios tenía un plan.\n Somos la suma de nuestras experiencias y gracias a estos 35 años juntos que dios nos dio, tú has sido la mejor experiencia de mi vida. Generoso, sencillo, trabajador, bondadoso…. Nunca me hiciste un reproche, aunque te di mil oportunidades. Ni siquiera cuando me borre de la cofradía, siempre me diste la libertad de elegir mi camino. Parecía que vivías para los demás, no te importaba perder para que los demás ganasen. Siempre has sabido estar por encima de todo eso a lo que otros, llaman problemas. Sabias diferenciar lo que realmente importa. Te dijeron que te quedaban 4 meses de vida y ni en las peores condiciones le regalaste una lagrima a la muerte, te morías y solo te preocupábamos nosotros. Valiente por naturaleza.\n No me extraña que fueses así, porque como he dicho, somos la suma de nuestras experiencias y tus padres, mis abuelos eran dos de esas personas que todo el mundo quiere tener cerca, y tú y tus hermanos sois su reflejo, igual que todos mis primos, cuando os veo, sonrío, porque sé que estas palabras son ciertas. Y quiero creer que con la ayuda de Dios yo también seré tu reflejo un día.\n En tercer y ultimo lugar Te quiero dar las gracias a ti papa, por todo lo que me has enseñado con tu ejemplo. Porque yéndote siendo yo un adulto he podido comprender la más importante lección, como SER EL MEJOR PADRE DEL MUNDO.\n EL AMOR ES LA ENERGIA CON LA QUE DIOS MUEVE EL UNIVERSO TE QUIERO PADRE\n Luis";
+const cartaBg = (() => { const c = {}; return dk => { if (c[dk]) return c[dk]; try {
+  const sb = qrcode.stringToBytes; qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']; const q = qrcode(0, 'L'); q.addData(CARTA, 'Byte'); q.make(); qrcode.stringToBytes = sb;
+  const n = q.getModuleCount(), M = 12, cv = document.createElement('canvas'); cv.width = cv.height = n * M; const x = cv.getContext('2d');
+  const fin = (r, k) => (r < 8 && k < 8) || (r < 8 && k >= n - 8) || (r >= n - 8 && k < 8), rnd = (r, k) => ((Math.sin(r * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1 < .45;   // donde iban los cuadros de las esquinas, puntos al azar para que no quede hueco
+  const on = (r, k) => r >= 0 && k >= 0 && r < n && k < n && (fin(r, k) ? rnd(r, k) : q.isDark(r, k));
+  x.fillStyle = dk ? 'rgba(255,255,255,.045)' : 'rgba(0,0,0,.05)'; const R = M * .38;
+  x.beginPath(); for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (on(r, k)) { const cx = k * M + M / 2, cy = r * M + M / 2; x.moveTo(cx + R, cy); x.arc(cx, cy, R, 0, 7);
+    if (on(r, k + 1)) x.rect(cx, cy - R, M, R * 2); if (on(r + 1, k)) x.rect(cx - R, cy, R * 2, M); } x.fill('nonzero');
+  c[dk] = { u: cv.toDataURL(), s: n * M / 2 }; } catch (e) { c[dk] = { u: '', s: 300 }; } return c[dk]; }; })();
+function chatBgOn() { const a = $('#app') || document.body, b = cartaBg(true); if (!b.u) return; a.style.background = view === 'chat' ? `#121517 url("${b.u}") 0 0/${b.s}px` : ''; }
+const bmOn = () => { try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
 const SITE_DL = () => location.origin + '/descargar/';
-const BRAND = () => { const h = brandHref(); return h ? `<a class="brand" href="${h}"><span class="pill">${BLOGO} Scan2Com <span class="ar">›</span></span></a>` : `${BRAND()}`; };
+// arriba, el logo solo como marca; abajo del todo, discreto, el enlace para tener la app (03-12-2026)
+const BRAND = () => `<div class="brand">${BLOGO} Scan2Com</div>`;
+const GETAPP = () => { const h = brandHref(); return h ? `<a class="getapp" href="${h}">${BLOGO}<span><b>${t('¿Quieres tus propios códigos?')}</b><small>${/Android/i.test(navigator.userAgent) ? t('Abrir o descargar Scan2Com') : t('Descargar Scan2Com')}</small></span><i>›</i></a>` : ''; };
 const dlCard = () => window.Capacitor?.isNativePlatform?.() ? '' : `<a class="dlc" href="${/iPhone|iPad|iPod/i.test(navigator.userAgent) ? STORE.ios : STORE.android}"><img src="/app/logo.png" alt=""><span><b>${t('¿Quieres tus propios códigos?')}</b>${t('Pide acceso a la beta')}</span><i>${t('Descargar')}</i></a>`;
 const chatKey = () => 'scan2com_chat_' + id;
 let chat = null; try { chat = JSON.parse(localStorage.getItem(chatKey())); } catch (e) {}
@@ -633,7 +699,7 @@ async function load() {
 }
 
 function render() {
-  if (view !== 'chat') app.classList.remove('full');
+  if (view !== 'chat') { app.classList.remove('full'); app.style.background = ''; }
   if (view === 'read') return renderRead();
   if (view === 'chat') return renderChat();
   if (view === 'mail') return renderMail();
@@ -650,24 +716,26 @@ function render() {
     return;
   }
   const any = (!off && (ch.mail || ch.alert || ch.chat)) || !!AUTH;
-  const COMP = !off && ch.chat && !chat;   // con chat y sin chat abierto todavía: la barra de escribir de la app en vez del botón «Chat»
+  const COMP = !off && ch.chat;   // con chat: siempre la barra para escribir y enviar; si ya hay chat, el mensaje va a ese chat y además sale «Abrir chat»
   app.innerHTML = `
     ${BRAND()}
     ${off ? `<div class="offbox"><div class="offic"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></div><div class="offt">${code.schedule ? t('Fuera de horario') : t('Código desactivado temporalmente')}</div><div class="offs">${code.schedule ? schedTxt(code.schedule) : t('El dueño lo ha apagado: ahora no se le puede escribir.')}</div></div>` : ''}
     <div class="card info">${FRAMEW(Array(4).fill('#e8b923'))}${carPic(code.car, code.car_stk)}${code.photo && !off ? `<img src="${esc(code.photo)}" alt="" style="width:72px;height:72px;border-radius:12%;object-fit:cover;display:block;margin:0 auto 8px">` : ''}<h1>${esc(code.public_name || 'Scan2Com')}</h1>${off ? '' : `<p>${esc(code.public_desc || '')}</p>`}</div>
-    ${COMP ? `<div class="ws comp"><input id="ws" placeholder="${t('Escribe al dueño…')}" maxlength="1000"><button class="sendbm" id="bSend" aria-label="${t('Enviar y abrir el chat')}"><svg viewBox="-64 -64 128 128"><path d="${BMP2}" fill="currentColor" transform="rotate(225) translate(-27 -27)"/></svg></button></div>`
+    ${COMP ? `<div class="ws comp"><input id="ws" placeholder="${t('Escribe al dueño…')}" maxlength="1000"><button class="sendbm" id="bSend" aria-label="${t('Enviar y abrir el chat')}"><span class="sbt">${t('Enviar')}</span><i class="bmsend">${BMI}</i></button></div>`
       : any ? `<div class="ws"><input id="ws" placeholder="${t('Escribe y envía')}" maxlength="1000"></div>` : ''}
     <div id="cool" style="text-align:center;color:#b07800;font-size:15px;min-height:0"></div>
     <div class="status ${statusErr ? 'err' : ''}">${esc(status)}${pending && !statusErr ? '<div style="font-size:14px;margin-top:4px">' + t('Esperando a que el dueño lo lea') + '<span class="wait"></span></div>' + (readKind === 'alert' ? '<button id="evx" style="margin-top:10px;font:inherit;font-size:15px;font-style:normal;font-weight:600;border:0;border-radius:22px;padding:9px 16px;background:#e8f6e7;color:#1a9c16;cursor:pointer">' + t('✅ Ya está solucionado · detener la alerta') + '</button>' : '') : ''}</div>
     ${sentOk && !statusErr ? dlCard() : ''}
-    ${!off && ch.call && code.call_app ? `<button class="act call appcall" id="bCall">${FRAMEW(Array(4).fill('#2fc23a'))}${I.call}${t('Llamar por la app')}</button>` : !off && ch.call && code.phone ? `<div class="callrow"><a class="act call" href="tel:${esc(code.phone)}">${I.call}${esc(code.phone)}</a></div>` : ''}
     <div class="acts">
       <button class="act mail ${off || !ch.mail ? 'hidden' : ''}" id="bMail">${FRAMEW(Array(4).fill('#1f86e0'))}${I.mail}${t('Enviar mail')}</button>
       <button class="act alert ${off || !ch.alert ? 'hidden' : ''} ${busy ? 'busy' : ''}" id="bAlert">${FRAMEW(Array(4).fill('#e8352b'))}${busy ? I.spin : I.alert}${t('Enviar alerta')}</button>
-      <button class="act chat ${(off && !chat) || !ch.chat || COMP ? 'hidden' : ''}" id="bChat">${FRAMEW(Array(4).fill('#2fc23a'))}${I.chat}${chat ? t('Abrir chat') : t('Iniciar chat')}</button>
+      ${!off && ch.call && code.call_app ? `<button class="act call" id="bCall" title="${t('Llamada por internet: no hace falta la app ni ver el número')}">${FRAMEW(Array(4).fill('#2fc23a'))}${I.call}<span>${t('Llamar')}<small class="csub">${t('por internet')}</small></span></button>`
+        : !off && ch.call && code.phone ? `<a class="act call" href="tel:${esc(code.phone)}" title="${esc(code.phone)}">${I.call}<span>${t('Llamar')}<small class="csub">${esc(code.phone)}</small></span></a>` : ''}
+      <button class="act chat ${(off && !chat) || !ch.chat || (COMP && !chat) ? 'hidden' : ''}" id="bChat">${FRAMEW(Array(4).fill('#2fc23a'))}${I.chat}${chat ? t('Abrir chat') : t('Iniciar chat')}</button>
     </div>
     ${AUTH ? `<button class="act" id="bPol" style="background:#0b2a6b;color:#fff;width:100%;height:64px;margin-top:10px;flex-direction:row;gap:10px;justify-content:center"><img src="/app/img2014/police.png" width="26" height="30" alt="">Aviso de autoridad</button><div style="font-size:12px;color:#777;text-align:center;margin-top:4px">${esc(AUTH.body)} · agente ${esc(AUTH.badge)}. Suena aunque el código esté apagado.</div>` : ''}
     <div class="foot">${t('Ni el dueño ni tú veis el teléfono o el email del otro.')}</div>
+    ${sentOk ? '' : GETAPP()}
     ${INSTALL && !sentOk ? `<a class="inst" href="${INSTALL}" rel="noopener">${LOGO}<span><b>${t('Instala la app Scan2Com')}</b><br><small>${t('Crea tus propios códigos y recibe los avisos al momento')}</small></span></a>` : ''}`;
   $('#bAlert').onclick = () => { const n = coolLeft(); if (n) { status = t('⏳ Podrás enviar otra alerta dentro de {t}.', { t: coolTxt(n) }); statusErr = true; return render(); } sendEvent('alert'); };
   coolTick();
@@ -675,12 +743,7 @@ function render() {
   $('#bMail').onclick = () => { view = 'mail'; render(); };
   $('#bChat').onclick = openChat;
   if ($('#bSend')) {   // enviar desde la barra: el boomerang sale volando (verde → gris, como en la app) y se abre el chat con el mensaje
-    const go = async () => { const b = $('#bSend'); if (b.disabled) return; if (!wsText()) { $('#ws').focus(); return; } b.disabled = true;
-      try { const r = b.getBoundingClientRect(), f = document.createElement('div'); f.className = 'bmout'; f.innerHTML = b.innerHTML; f.firstElementChild.style.cssText = 'width:26px;height:26px;display:block'; document.body.appendChild(f);
-        const x0 = r.left + 10, y0 = r.top + 10;
-        f.animate([{ transform: `translate(${x0}px,${y0}px) rotate(0deg) scale(1.3)`, color: '#2fc23a' }, { transform: `translate(${x0 - 120}px,${y0 - 60}px) rotate(-360deg)`, color: '#9aa0a6', offset: .45 }, { transform: `translate(${-40}px,${y0 - 90}px) rotate(-900deg)`, color: '#1f86e0' }], { duration: 650, easing: 'ease-in', fill: 'forwards' }).finished.then(() => f.remove(), () => f.remove());
-        await new Promise(z => setTimeout(z, 450)); } catch (e) {}
-      await openChat(); };
+    const go = async () => { const b = $('#bSend'); if (b.disabled) return; if (!wsText()) { $('#ws').focus(); return; } b.disabled = true; if (bmOn()) wFlyStart(b.querySelector('.bmsend')); await openChat(); };
     $('#bSend').onclick = go; $('#ws').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
   }
   if ($('#bCall')) $('#bCall').onclick = callOwner;
@@ -813,18 +876,18 @@ function reportChat() {
 const wTeam = () => { try { return chat && JSON.parse(localStorage.getItem('scan2com_team_' + chat.id) || 'null'); } catch (e) { return null; } };
 function renderChat() {
   app.innerHTML = `
-    <div class="top"><button class="back" id="bk">‹ ${t('Volver')}</button>${(wTeam()?.p || code.photo) ? `<img src="${esc(wTeam()?.p || code.photo)}" alt="" style="width:30px;height:30px;border-radius:12%;object-fit:cover;flex:none">` : ''}<div style="flex:1;font-weight:700">${esc(wTeam()?.n || code.public_name)}</div>${msgs.length ? '<button class="trep" id="trep" title="' + t('Denunciar') + '">🚩</button>' : ''}${(chatCalls ?? code.call_app) && alive ? `<button class="tcall" id="tcall" title="${t('Llamar')}">${I.call}</button>` : ''}${sbA ? `<a href="/app/?vchat=${chat.id}" style="font-size:13px;color:#0a8f8f;font-weight:600;text-decoration:none">${t('Mis chats')} ›</a>` : '<span style="font-size:12px;color:#777">' + t('chat anónimo') + '</span>'}</div>
+    <div class="top"><button class="back" id="bk">‹ ${t('Volver')}</button>${(wTeam()?.p || code.photo) ? `<img src="${esc(wTeam()?.p || code.photo)}" alt="" style="width:30px;height:30px;border-radius:12%;object-fit:cover;flex:none">` : ''}<div style="flex:1;font-weight:700">${esc(wTeam()?.n || code.public_name)}</div>${msgs.length ? '<button class="trep" id="trep" title="' + t('Denunciar') + '">🚩</button>' : ''}${(chatCalls ?? code.call_app) && alive ? `<button class="tcall" id="tcall" title="${t('Llamar')}">${I.call}</button>` : ''}${sbA ? `<a href="/app/?vchat=${chat.id}" style="font-size:13px;color:#0a8f8f;font-weight:600;text-decoration:none">${t('Mis chats')} ›</a>` : `<div class="tanon">${brandHref() ? `<a class="tapp" href="${brandHref()}">${t('Instalar app')}</a>` : ''}<span>${t('chat anónimo')}</span></div>`}</div>
     ${gMe ? `<div class="gbar">👥 ${t('Chat de grupo')} · ${t('eres')} <b style="color:${GCOLW[gMe.color] || '#888'}">${esc(gMe.alias)}</b>${gMe.revealed ? ' (' + esc(gMe.name || '') + ')' : ''}<button id="grev">${gMe.revealed ? t('Volver a ocultarme') : t('Revelar mi nombre')}</button></div>` : ''}
     <div class="msgs scrollme" id="ms">${msgs.length ? wMsgs() : '<div class="m sys">' + t('Escribe tu mensaje. Ninguno de los dos verá el teléfono ni el email del otro.') + '</div>'}${alive ? '' : `<div class="m sys">${gMe ? t('El dueño te ha bloqueado en este grupo.') : t('El dueño ha cerrado este chat.')}</div>`}</div>
-    ${alive ? `<div class="ws"><button class="camb" id="cph" title="${t('Enviar foto, ubicación o archivo')}"><i></i></button><input id="ci" placeholder="${t('Escribe y envía')}" maxlength="2000"><button class="send" id="cs"><span class="st">${t('Enviar')}</span><span class="sm"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="stopi"></span></span></button></div>` : ''}`;
+    ${alive ? `<div class="ws"><button class="camb" id="cph" title="${t('Enviar foto, ubicación o archivo')}"><i></i></button><input id="ci" placeholder="${t('Escribe y envía')}" maxlength="2000"><button class="send" id="cs" title="${t('Enviar')}"><span class="st"><span class="sbt">${t('Enviar')}</span><i class="bmsend">${BMI}</i></span><span class="sm"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="stopi"></span></span></button></div>` : ''}`;
   $('#bk').onclick = () => { view = 'home'; clearInterval(poll); render(); };
   if ($('#grev')) $('#grev').onclick = async () => { const n = gMe.revealed ? '' : prompt(t('Escribe el nombre que verán los demás.\n\n⚠️ Si escribes tu nombre real, estás revelando tu identidad a todo el grupo. Los demás verán un aviso de que no pueden saber si es tu nombre de verdad.')); if (!gMe.revealed && !n?.trim()) return; await rpc('member_reveal', { p_chat: chat.id, p_token: chat.token, p_name: n || '' }); fetchMsgs(); };
   if ($('#tcall')) $('#tcall').onclick = callOwner;
   if ($('#trep')) $('#trep').onclick = reportChat;
-  app.classList.add('full'); const ms = $('#ms'); ms.scrollTop = ms.scrollHeight; wAfter();
+  app.classList.add('full'); chatBgOn(); const ms = $('#ms'); ms.scrollTop = ms.scrollHeight; wAfter(); requestAnimationFrame(wBm);
   if ($('#ci')) $('#ci').onfocus = () => setTimeout(fitVV, 300);
   if (alive) {
-    const send = async () => { const t = $('#ci').value.trim(); if (!t) return; $('#ci').value = ''; const r = await rpc('visitor_send', { p_chat: chat.id, p_token: chat.token, p_body: wWrap(t) }); if (!r.ok && (r.error === 'insult' || r.error === 'banned')) return banOut(r.error); if (!r.ok && r.error === 'closed') alive = false; fetchMsgs(); };
+    const send = async () => { const t = $('#ci').value.trim(); if (!t) return; if (bmOn()) wFlyStart($('#cs .bmsend')); $('#ci').value = ''; $('#cs').classList.remove('txt'); const r = await rpc('visitor_send', { p_chat: chat.id, p_token: chat.token, p_body: wWrap(t) }); if (!r.ok && (r.error === 'insult' || r.error === 'banned')) return banOut(r.error); if (!r.ok && r.error === 'closed') alive = false; fetchMsgs(); };
     $('#cs').onclick = send; $('#ci').onkeydown = e => { if (e.key === 'Enter') send(); };
     bindMic(async b => { const r = await rpc('visitor_send', { p_chat: chat.id, p_token: chat.token, p_body: b }); if (!r.ok && r.error === 'closed') alive = false; fetchMsgs(); });
     $('#cph').onclick = async () => {
@@ -878,6 +941,82 @@ const wRx = b => { const m = typeof b === 'string' && b.match(/^rx:(\d+):([\s\S]
 const wRp = b => { if (typeof b !== 'string' || !b.startsWith('rp:{')) return null; try { const j = JSON.parse(b.slice(3)); return j && typeof j.b === 'string' ? j : null; } catch (e) { return null; } };
 let wRxMap = {}, wReply = null, wDl = new Set();
 const wDlP = b => { const m = typeof b === 'string' && b.match(/^dl:(\d+)$/); return m ? +m[1] : 0; };
+const wHM = at => { try { const d = new Date(at); return isNaN(d) ? '' : d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); } catch (e) { return ''; } };
+let wRead = 0, wDeliv = 0; const WS = { bmTrip: {}, bmPos: {}, bmBusy: {}, bmCol: {}, fly: {} };
+const wTm = m => { const h = wHM(m.at); if (!m.mine) return h ? `<div class="mtm">${h}</div>` : '';
+  const read = m.id <= wRead, dl = read || m.id <= wDeliv, fly = !WS.bmPos[m.id] && wFly?.pending && m.id === msgs.filter(x => x.mine).at(-1)?.id;
+  return `<div class="mtm">${h}<span class="bm ${WS.bmPos[m.id] || (fly ? 'left' : read ? 'home' : 'left')}" data-bm="${m.id}" data-read="${read ? 1 : 0}" data-dl="${dl ? 1 : 0}" style="${WS.fly[m.id] ? '--fly:' + WS.fly[m.id] + ';' : ''}${fly ? 'visibility:hidden' : ''}"><i>${BMI}</i><b><svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#2fc23a" stroke-width="2"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#2fc23a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span></div>`; };
+// boomerang de la app, copiado tal cual (bmFlash, bmPlace, bmFly)
+function bmFlash(el) { if (!el || !bmOn()) return; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); clearTimeout(el._fl); el._fl = setTimeout(() => el.classList.remove('flash'), 500); }
+function bmPlace(el, p) { el.classList.remove('home', 'left', 'fly', 'part'); el.classList.add('now', p); void el.offsetWidth; el.classList.remove('now'); }
+// cada boomerang hace su viaje por su cuenta; si la conversación se redibuja a medio viaje, el nuevo sigue desde el mismo punto (retraso negativo), sin saltos
+function bmFly(el, from, to, id, off = 0) {
+  if (id) { (WS.bmTrip ||= {})[id] = { from, to, t0: Date.now() - off }; el._trip = WS.bmTrip[id]; }
+  const i = el.querySelector('i'), T = q => ({ home: 0, left: 1 })[q] ?? 1 - (+el.dataset.pct || 0) / 100; el.style.setProperty('--dir', T(to) >= T(from) ? 1 : -1);   // el emoji mira hacia donde va
+  const spun = from === 'left' && i ? parseFloat(getComputedStyle(i).rotate) || 0 : 0;
+  bmPlace(el, from); if (spun) i.style.rotate = spun + 'deg'; el.classList.add('fly', 'now'); void el.offsetWidth; el.classList.remove('now');   // desde casa el boomerang estaba oculto (tic): se muestra antes de salir para que gire todo el camino if (spun) { void i.offsetWidth; i.style.transition = 'transform 1.1s cubic-bezier(.5,.05,.3,1), rotate 1.1s cubic-bezier(.5,.05,.3,1)'; i.style.rotate = (-360 * Math.ceil(-spun / 360 + .01)) + 'deg'; }
+  if (off > 0) { el.style.transitionDelay = i.style.transitionDelay = -off + 'ms'; }
+  el.classList.remove(from); el.classList.add(to);
+  setTimeout(() => { el.classList.remove('fly'); el.style.transitionDelay = i.style.transitionDelay = ''; if (to === 'home' && off < 1000) { el.classList.add('arr'); setTimeout(() => el.classList.remove('arr'), 600); } if (to === 'left' && off < 1000) bmFlash(el); if (i) { i.style.rotate = ''; i.style.transition = ''; } }, Math.max(0, 1150 - off));
+}
+
+// lo mismo que bmSync() de la app, para los mensajes de la web
+function wBm() {
+  const ms = $('#ms'); if (!ms) return; trKick(); const box = ms.getBoundingClientRect();
+  ms.querySelectorAll('.bm[data-bm]').forEach(el => {
+    const id = el.dataset.bm, want = el.dataset.read === '1' ? 'home' : 'left', col = el.dataset.dl === '0' ? 'b' : 'g', pcol = WS.bmCol[id], cur = WS.bmPos[id];
+    el.style.setProperty('--fly', WS.fly[id] = -Math.max(0, el.parentElement.getBoundingClientRect().right - 18 - box.left - 6) + 'px');   // se recuerda: al redibujar el chat sigue en su sitio
+    if (el.style.visibility === 'hidden') return;   // aún sale volando del botón
+    WS.bmCol[id] = col;
+    if (pcol && pcol !== col && cur === 'left' && want === 'left') bmFlash(el);   // azul → verde esperando al otro lado: destello
+    const wait = (WS.bmBusy[id] || 0) - Date.now();
+    if (wait > 0) { const t = WS.bmTrip[id]; if (t && el._trip !== t && Date.now() - t.t0 < 1150) bmFly(el, t.from, t.to, id, Date.now() - t.t0); else if (el._trip !== t || !t) bmPlace(el, cur); clearTimeout(el._sync); el._sync = setTimeout(wBm, wait + 40); return; }
+    if (!cur || cur === want) { WS.bmPos[id] = want; return bmPlace(el, want); }
+    WS.bmPos[id] = want; WS.bmBusy[id] = Date.now() + 1300; bmFly(el, cur, want, id); trKick(1700);
+  });
+  wFlyGo();
+}
+// al enviar: el boomerang sale del botón, salta en arco hasta la hora del mensaje y va al otro lado (gris), como en la app
+let wFly = null;
+// estelas de aire del boomerang, como en la app: cada punta deja un trazo que sigue su giro y se desvanece
+const TR = { cv: null, x: null, tr: {}, last: {}, raf: 0, until: 0 }, TIPS = [[-.469, -.484], [.469, .453]];
+function trKick(ms = 1600) { if (!bmOn()) return; TR.until = Math.max(TR.until, performance.now() + ms); if (!TR.raf) TR.raf = requestAnimationFrame(trTick); }
+function trTick() {
+  TR.raf = 0; const now = performance.now(), dpr = devicePixelRatio || 1;
+  if (!TR.cv || !document.body.contains(TR.cv)) { const c = document.createElement('canvas'); c.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:69'; document.body.appendChild(c); TR.cv = c; TR.x = c.getContext('2d'); }
+  const cv = TR.cv, W = innerWidth, H = innerHeight; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const seen = new Set();
+  [...document.querySelectorAll('#ms .bm i, .wbfly')].forEach(i => {
+    const bmEl = i.closest('.bm'); if (bmEl && (bmEl.style.visibility === 'hidden' || !bmEl.classList.contains('fly'))) return; const key = bmEl ? bmEl.dataset.bm : 'send'; const r = i.getBoundingClientRect(); if (!r.width) return;
+    const tf = getComputedStyle(i).transform, m = new DOMMatrix(tf === 'none' ? undefined : tf), ang = Math.atan2(m.b, m.a), sc = Math.hypot(m.a, m.b) || 1, half = i.offsetWidth * sc;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2, col = getComputedStyle(i).color;
+    const tips = TIPS.map(([tx, ty]) => ({ x: cx + (tx * Math.cos(ang) - ty * Math.sin(ang)) * half, y: cy + (tx * Math.sin(ang) + ty * Math.cos(ang)) * half, t: now, c: col }));
+    const L = TR.last[key]; seen.add(key); TR.last[key] = { cx, cy, ang }; if (!L) return;
+    const d = Math.hypot(cx - L.cx, cy - L.cy), da = Math.abs(Math.atan2(Math.sin(ang - L.ang), Math.cos(ang - L.ang)));
+    if (d > 60) { delete TR.tr[key]; return; } if (d < .25 && da < .02) return;
+    const t = TR.tr[key] ||= [[], []]; tips.forEach((p, k) => t[k].push(p)); });
+  Object.keys(TR.last).forEach(k => { if (!seen.has(k)) delete TR.last[k]; });
+  const x = TR.x, LIFE = 520; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H); let alive = false;
+  Object.keys(TR.tr).forEach(k => { TR.tr[k].forEach(pts => { while (pts.length && now - pts[0].t > LIFE) pts.shift();
+    for (let j = 1; j < pts.length; j++) { const a = pts[j - 1], b = pts[j], f = 1 - (now - b.t) / LIFE; if (f <= 0) continue; alive = true;
+      x.strokeStyle = b.c; x.globalAlpha = .55 * f ** 1.6; x.lineWidth = .3 + 1.5 * f; x.lineCap = 'round'; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); } });
+    if (!TR.tr[k][0].length) delete TR.tr[k]; });
+  x.globalAlpha = 1; if (alive || now < TR.until) TR.raf = requestAnimationFrame(trTick);
+}
+function wFlyStart(btn) { const r = btn?.getBoundingClientRect(); if (r?.width) wFly = { x: r.left + r.width / 2 - 12, y: r.top + r.height / 2 - 12, pending: true, t: Date.now() }; }
+function wFlyGo() {
+  if (!wFly?.pending) return; if (Date.now() - wFly.t > 8000) { wFly = null; return; }
+  const el = [...document.querySelectorAll('#ms .bm[data-bm]')].at(-1); if (!el || el.style.visibility !== 'hidden') return;
+  const F = wFly; wFly = null; const ms = $('#ms'); ms.scrollTop = ms.scrollHeight;
+  const b = el.getBoundingClientRect(), hx = b.left + b.width / 2 - 12, hy = b.top + b.height / 2 - 12, lx = hx + parseFloat(getComputedStyle(el).getPropertyValue('--fly') || 0);
+  const f = document.createElement('i'); f.className = 'wbfly'; f.innerHTML = BMI; document.body.appendChild(f); trKick(3200);
+  const T = (x, y, a, sc) => `translate(${x}px,${y}px) rotate(${a}deg) scale(${sc})`, mx = (F.x + hx) / 2, my = Math.min(F.y, hy) - 46;
+  f.animate([{ transform: T(F.x, F.y, 225, 1), color: '#2fc23a', easing: 'cubic-bezier(.3,.5,.6,1)' },
+    { transform: T(mx, my, -135, .83), color: '#9aa0a6', offset: .18, easing: 'cubic-bezier(.4,0,.7,.6)' },
+    { transform: T(hx, hy, -495, .67), color: '#9aa0a6', offset: .36, easing: 'linear' },
+    { transform: T(lx, hy, -2295, .67), color: '#1f86e0', easing: 'cubic-bezier(.3,0,.25,1)' }], { duration: 1400, fill: 'forwards' })
+    .finished.then(() => { f.remove(); WS.bmPos[el.dataset.bm] = 'left'; WS.bmCol[el.dataset.bm] = el.dataset.dl === '0' ? 'b' : 'g'; bmPlace(el, 'left'); el.style.visibility = ''; bmFlash(el); setTimeout(wBm, 50); }, () => { f.remove(); el.style.visibility = ''; });
+}
 function wMsgs() {
   const wk = m => m.mid ? 'm' + m.mid : m.mine ? 'v' : 'o', byId = new Map(msgs.map(m => [m.id, m])); wDl = new Set();
   for (const m of msgs) { const t = wDlP(m.body); if (t && byId.has(t) && wk(byId.get(t)) === wk(m)) wDl.add(t); }   // «borrar para todos»: solo quien lo envió
@@ -885,7 +1024,7 @@ function wMsgs() {
   return shown.map(m => { if (wDl.has(m.id)) return `<div class="m ${m.mine ? 'me' : 'them'} mgone" data-id="${m.id}"><div style="font-style:italic;color:#888">🚫 ${m.mine ? t('Has borrado este mensaje') : t('Mensaje borrado')}</div></div>`;
     const rp = wRp(m.body), b = rp ? rp.b : m.body, rs = Object.values(rx[m.id] || {}).filter(Boolean);
     const who = grp && !m.mine ? (m.owner ? `<div class="gwho">${esc(code?.public_name || t('Dueño del código'))}</div>` : (x => `<div class="gwho" style="color:${GCOLW[x?.color] || '#888'}">${esc(x ? (x.name ? x.name + ' (' + x.alias + ')' : x.alias) : t('Participante'))}</div>`)(grp[m.mid])) : !grp && !m.mine && m.by ? `<div class="gwho" style="color:#1aa3d9">${esc(m.by)}</div>` : '';
-    return `<div class="m ${m.mine ? 'me' : 'them'}" data-id="${m.id}"${!m.mine && /^(aud|vid):/.test(b) ? ` data-pm="${m.id}" data-secs="${+(b.match(/#(\d+)$/) || [])[1] || 0}"` : ''}>${who}${rp ? `<div class="quote"><b>${esc(rp.w && !rp.s ? (gMe && rp.w === gMe.alias ? t('Tú') : rp.w) : rp.s === 'v' ? t('Tú') : (code?.public_name || t('Dueño')))}</b>${esc(rp.t || '')}</div>` : ''}${msgBody(b, m.at)}${rs.length ? `<span class="rxs">${[...new Set(rs)].map(e => { const n = rs.filter(x => x === e).length; return e + (n > 1 ? '<b>' + n + '</b>' : ''); }).join(' ')}</span>` : ''}</div>`; }).join('');
+    return `<div class="m ${m.mine ? 'me' : 'them'}" data-id="${m.id}"${!m.mine && /^(aud|vid):/.test(b) ? ` data-pm="${m.id}" data-secs="${+(b.match(/#(\d+)$/) || [])[1] || 0}"` : ''}>${who}${rp ? `<div class="quote"><b>${esc(rp.w && !rp.s ? (gMe && rp.w === gMe.alias ? t('Tú') : rp.w) : rp.s === 'v' ? t('Tú') : (code?.public_name || t('Dueño')))}</b>${esc(rp.t || '')}</div>` : ''}${msgBody(b, m.at)}${wTm(m)}${rs.length ? `<span class="rxs">${[...new Set(rs)].map(e => { const n = rs.filter(x => x === e).length; return e + (n > 1 ? '<b>' + n + '</b>' : ''); }).join(' ')}</span>` : ''}</div>`; }).join('');
 }
 const GCOLW = { azul: '#1f86e0', verde: '#2fc23a', rojo: '#e8352b', morado: '#8e5cf0', naranja: '#f28c00', amarillo: '#d4a514', rosa: '#e0249a', gris: '#8d979b' };
 // V2 en la web: mantener pulsado un mensaje → reaccionar o responder; «escribiendo…» por tiempo real
@@ -922,9 +1061,9 @@ function wMenu(el) {
 async function fetchMsgs() {
   const r = await rpc('visitor_messages', { p_chat: chat.id, p_token: chat.token, p_after: lastMsg, p_seen: !document.hidden });
   if (!r.ok) { if (r.error === 'blocked') { if (alive) { alive = false; if (view === 'chat') renderChat(); } return; } if (r.error === 'forbidden') { localStorage.removeItem(chatKey()); chat = null; view = 'home'; clearInterval(poll); render(); } return; }
-  const changed = r.messages.length || r.alive !== alive;
+  const changed = r.messages.length || r.alive !== alive || +r.read_upto > wRead || +r.deliv_upto > wDeliv;
   if (r.team_label !== undefined) { const tm = r.team_label ? { n: r.team_label, p: r.team_photo || null } : null; if (JSON.stringify(tm) !== JSON.stringify(wTeam())) { try { localStorage.setItem('scan2com_team_' + chat.id, JSON.stringify(tm)); } catch (e) {} if (view === 'chat') renderChat(); } }
-  alive = r.alive; if (r.calls != null) chatCalls = r.calls; if (r.group) { const ch2 = JSON.stringify([r.members, r.me]) !== JSON.stringify([grp, gMe]); grp = r.members || {}; gMe = r.me; if (ch2 && view === 'chat' && !r.messages.length) { const v = $('#ci')?.value; renderChat(); if (v && $('#ci')) $('#ci').value = v; } } r.messages.forEach(m => { if (!msgs.find(x => x.id === m.id)) msgs.push(m); }); if (r.messages.length) lastMsg = r.messages.at(-1).id;
+  alive = r.alive; if (r.calls != null) chatCalls = r.calls; if (r.group) { const ch2 = JSON.stringify([r.members, r.me]) !== JSON.stringify([grp, gMe]); grp = r.members || {}; gMe = r.me; if (ch2 && view === 'chat' && !r.messages.length) { const v = $('#ci')?.value; renderChat(); if (v && $('#ci')) $('#ci').value = v; } } const rd = [wRead, wDeliv]; wRead = Math.max(wRead, +r.read_upto || 0); wDeliv = Math.max(wDeliv, +r.deliv_upto || 0, wRead); r.messages.forEach(m => { if (!msgs.find(x => x.id === m.id)) msgs.push(m); }); if (r.messages.length) lastMsg = r.messages.at(-1).id;
   if (r.messages.length) { try { localStorage.setItem('scan2com_msgs_' + chat.id, JSON.stringify(msgs.slice(-2000))); } catch (e) {} keepCopy(); }
   if (changed && view === 'chat') { const v = $('#ci')?.value; renderChat(); if (v && $('#ci')) $('#ci').value = v; }
   hydrate();

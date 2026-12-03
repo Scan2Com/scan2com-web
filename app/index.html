@@ -349,7 +349,7 @@ html.dark .zhead{background:#18191b;border-bottom-color:#2a2c2f}html.dark .zhead
 .busy{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;font-size:16px}
 .busy i{display:block;width:42px;height:42px;margin:0 auto 12px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.camwrap.found .laser{animation-play-state:paused;opacity:.35}
+.camwrap.found .laser{animation-play-state:paused;opacity:.35}.camwrap.burn .laser{opacity:0}
 .camwrap canvas.pts{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .section{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.06em;margin:18px 0 4px}
 .grp{display:flex;align-items:center;gap:8px;padding:12px 16px 6px;font-size:15px;font-weight:600;color:#3a3a3a;border-top:1px solid #e6e6e6}
@@ -1163,7 +1163,7 @@ function bindCompose(chatId, sendBody) {
 }
 
 // icono del escáner: los 4 boomerangs verdes del logo y la línea roja del láser, sin el QR
-const SCANI = (s = 32) => `<svg class="keepc" width="${s}" height="${s}" viewBox="0 0 100 100" style="display:block">${[[90, 16, 16], [180, 84, 16], [0, 16, 84], [270, 84, 84]].map(([a, x, y]) => `<g transform="translate(${x} ${y}) rotate(${a}) translate(-17 -17) scale(.215)"><polygon points="${BMP}" fill="#3ccf3c"/></g>`).join('')}<rect x="6" y="47" width="88" height="6" rx="3" fill="#ff2a1a"/><rect x="6" y="44" width="88" height="12" rx="6" fill="#ff2a1a" opacity=".25"/></svg>`;
+const SCANI = (s = 32) => `<svg class="keepc" width="${s}" height="${s}" viewBox="0 0 100 100" style="display:block">${[0, 90, 180, 270].map(a => `<g transform="rotate(${a} 50 50) translate(5 5) scale(.41)"><path d="${BMP2}" fill="#3ccf3c"/></g>`).join('')}<rect x="8" y="44.5" width="84" height="11" rx="5.5" fill="#ff2a1a" opacity=".25"/><rect x="10" y="47.5" width="80" height="5" rx="2.5" fill="#ff2a1a"/></svg>`;   // boomerangs alargados (los del icono), 03-12-2026
 const LOGO = (s = 40) => `<img src="/app/logo.png" width="${s}" height="${s}" alt="Scan2Com" style="display:block">`;
 
 const SV = (p, s = 24, extra = '') => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${p}</svg>`;
@@ -5093,6 +5093,65 @@ function camHelp(err) {
   $('#zre').onclick = () => { $('#overlay').innerHTML = ''; startScan(); };
   if ($('#zgo')) $('#zgo').onclick = () => { $('#overlay').innerHTML = ''; A.openAppSettings(); };
 }
+// efecto «láser que quema» al leer un QR (como el vídeo de bienvenida), 03-12-2026: solo si el código se ve de cerca y nítido.
+// Un láser recorre el código de arriba abajo y, a su paso, los bordes de los módulos negros se encienden como metal fundido
+// (blanco-amarillo → naranja → rojo → se apaga), con un parpadeo de llama. Si el código está lejos o borroso, se usa el efecto de siempre.
+function burnFX(v, L, k) {
+  const Q = [L.topLeftCorner, L.topRightCorner, L.bottomRightCorner, L.bottomLeftCorner]; if (Q.some(q => !q)) return null;
+  const side = (Math.hypot(Q[1].x - Q[0].x, Q[1].y - Q[0].y) + Math.hypot(Q[3].x - Q[0].x, Q[3].y - Q[0].y)) / 2;
+  if (side * k < 130 || side < 110) return null;   // lejos o con poca resolución: no merece la pena
+  const pad = side * .04, x0 = Math.max(0, Math.min(...Q.map(q => q.x)) - pad), y0 = Math.max(0, Math.min(...Q.map(q => q.y)) - pad),
+    x1 = Math.min(v.videoWidth, Math.max(...Q.map(q => q.x)) + pad), y1 = Math.min(v.videoHeight, Math.max(...Q.map(q => q.y)) + pad);
+  const z = Math.min(1, 320 / Math.max(x1 - x0, y1 - y0)), w = Math.max(8, Math.round((x1 - x0) * z)), h = Math.max(8, Math.round((y1 - y0) * z));
+  const oc = document.createElement('canvas'); oc.width = w; oc.height = h; const ox = oc.getContext('2d', { willReadFrequently: true });
+  ox.drawImage(v, x0, y0, x1 - x0, y1 - y0, 0, 0, w, h); const im = ox.getImageData(0, 0, w, h).data;
+  // máscara del código (solo dentro de sus 4 esquinas)
+  ox.clearRect(0, 0, w, h); ox.fillStyle = '#fff'; ox.beginPath(); Q.forEach((q, i) => ox[i ? 'lineTo' : 'moveTo']((q.x - x0) * z, (q.y - y0) * z)); ox.closePath(); ox.fill();
+  const mk = ox.getImageData(0, 0, w, h).data, N = w * h, Y = new Uint8Array(N), hist = new Uint32Array(256); let cnt = 0;
+  for (let i = 0; i < N; i++) { const l = (im[i * 4] * 77 + im[i * 4 + 1] * 150 + im[i * 4 + 2] * 29) >> 8; Y[i] = l; if (mk[i * 4 + 3] > 128) { hist[l]++; cnt++; } }
+  // umbral de Otsu dentro del código
+  let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sB = 0, wB = 0, best = 0, th = 128; for (let i = 0; i < 256; i++) { wB += hist[i]; if (!wB) continue; const wF = cnt - wB; if (!wF) break; sB += i * hist[i]; const mB = sB / wB, mF = (sum - sB) / wF, b = wB * wF * (mB - mF) ** 2; if (b > best) { best = b; th = i; } }
+  if (best / (cnt * cnt) < 300) return null;   // poco contraste (borroso o mal iluminado)
+  const dark = i => Y[i] < th, ins = i => mk[i * 4 + 3] > 128;
+  // eje del barrido: del centro del borde de arriba al de abajo
+  const tm = { x: ((Q[0].x + Q[1].x) / 2 - x0) * z, y: ((Q[0].y + Q[1].y) / 2 - y0) * z }, bm = { x: ((Q[3].x + Q[2].x) / 2 - x0) * z, y: ((Q[3].y + Q[2].y) / 2 - y0) * z };
+  const dx = bm.x - tm.x, dy = bm.y - tm.y, dd = dx * dx + dy * dy || 1, E = [];
+  const rr = Math.max(1, Math.round(side * z / 29 * .22)), OF = [];   // grosor del borde encendido: ~1/5 de módulo
+  for (let a = -rr; a <= rr; a++) for (let b = -rr; b <= rr; b++) if ((a || b) && a * a + b * b <= rr * rr) OF.push(b * w + a);
+  for (let yy = rr; yy < h - rr; yy++) for (let xx = rr; xx < w - rr; xx++) { const i = yy * w + xx;
+    if (!ins(i) || !dark(i)) continue; if (OF.every(o => dark(i + o))) continue;
+    E.push(i, Math.max(0, Math.min(1, ((xx - tm.x) * dx + (yy - tm.y) * dy) / dd))); }
+  if (E.length < 200) return null;
+  const bc = document.createElement('canvas'); bc.width = w; bc.height = h; const bx = bc.getContext('2d'), out = bx.createImageData(w, h), D = out.data;
+  const RAMP = [[0, 255, 255, 235], [.07, 255, 236, 120], [.18, 255, 170, 30], [.34, 255, 90, 10], [.55, 200, 25, 8], [.8, 120, 10, 5]];
+  const col = a => { let j = 0; while (j < RAMP.length - 2 && a > RAMP[j + 1][0]) j++; const A = RAMP[j], B = RAMP[j + 1], t = Math.max(0, Math.min(1, (a - A[0]) / (B[0] - A[0]))); return [A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t, A[3] + (B[3] - A[3]) * t]; };
+  const SW = .5, LIFE = .75;   // segundos que tarda el láser en bajar y que dura el brillo de cada borde
+  const lp = (a, b, t) => ({ x: (a.x + (b.x - a.x) * t) * k, y: (a.y + (b.y - a.y) * t) * k });
+  return { dur: (SW + LIFE) * 1000, draw(g, el) {
+    const t = el / 1000, s = Math.min(1, t / SW); D.fill(0);
+    for (let n = 0; n < E.length; n += 2) { const a = t - E[n + 1] * SW; if (a < 0 || a > LIFE) continue; const [r, gg, b] = col(a), i = E[n] * 4;
+      D[i] = r; D[i + 1] = gg; D[i + 2] = b; D[i + 3] = 255 * (1 - (a / LIFE) ** 2) * (.75 + Math.random() * .25); }
+    bx.putImageData(out, 0, 0);
+    const X = x0 * k, Yy = y0 * k, W2 = (x1 - x0) * k, H2 = (y1 - y0) * k;
+    // se pinta encima (no «sumando luz»): sobre el papel blanco el brillo también se ve
+    g.save(); g.imageSmoothingEnabled = true;
+    g.filter = 'blur(6px)'; g.globalAlpha = .85; g.drawImage(bc, X, Yy - 3, W2, H2);   // resplandor, un poco hacia arriba como una llama
+    g.filter = 'blur(2px)'; g.globalAlpha = .9; g.drawImage(bc, X, Yy - 1, W2, H2);
+    g.filter = 'none'; g.globalAlpha = 1; g.drawImage(bc, X, Yy, W2, H2);
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = .6; g.drawImage(bc, X, Yy, W2, H2);   // núcleo incandescente
+    g.restore();
+    if (s < 1) {   // el láser
+      const A = lp(Q[0], Q[3], s), B = lp(Q[1], Q[2], s), ex = (B.x - A.x) * .06, ey = (B.y - A.y) * .06;
+      g.save(); g.lineCap = 'round'; g.shadowColor = '#ff2a1a'; g.shadowBlur = 18; g.strokeStyle = 'rgba(255,42,26,.55)'; g.lineWidth = 9;
+      g.beginPath(); g.moveTo(A.x - ex, A.y - ey); g.lineTo(B.x + ex, B.y + ey); g.stroke();
+      g.shadowBlur = 6; g.strokeStyle = '#ffd9c8'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(A.x - ex, A.y - ey); g.lineTo(B.x + ex, B.y + ey); g.stroke(); g.restore();
+    } else {   // punto final del láser, como en el vídeo
+      const P = lp(Q[1], Q[2], 1), f = Math.max(0, 1 - (t - SW) / LIFE);
+      g.save(); g.globalAlpha = f; g.shadowColor = '#ff8a1a'; g.shadowBlur = 22; g.fillStyle = '#fff3d6'; g.beginPath(); g.arc(P.x, P.y, 4.5, 0, 7); g.fill(); g.restore();
+    }
+  } };
+}
 async function startScan() {
   try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] } }); }
   catch (e) { try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); } catch (e2) {
@@ -5120,20 +5179,24 @@ async function startScan() {
       if (fr) { const xs = Q.map(q => q.x * k + ox), ys = Q.map(q => q.y * k + oy), m = 10, x0 = Math.min(...xs) - m, y0 = Math.min(...ys) - m, x1 = Math.max(...xs) + m, y1 = Math.max(...ys) + m;
         fr.style.transition = 'inset .35s cubic-bezier(.3,1.3,.5,1)'; fr.style.inset = `${y0}px ${cw.width - x1}px ${cw.height - y1}px ${x0}px`; } } catch (e) {}
     const L = r.location, P = [L.topLeftFinderPattern, L.topRightFinderPattern, L.bottomLeftFinderPattern, L.bottomRightAlignmentPattern].filter(Boolean);
-    const t0 = performance.now(); let done = false;
-    // pase lo que pase con el dibujo, a los 0,8 s se abre el código
+    const t0 = performance.now(); let done = false, FX = null;
+    try { FX = burnFX(v, r.location, k); } catch (e) { FX = null; }
+    if (FX) $('#cw').classList.add('burn');
+    const TOT = FX ? FX.dur + 150 : 800;
+    // pase lo que pase con el dibujo, a los 0,8 s (1,4 s con el láser que quema) se abre el código
     const go = () => {
-      if (done) return; done = true; stopCam(); $('#cw')?.classList.remove('found'); busy(true);
+      if (done) return; done = true; stopCam(); $('#cw')?.classList.remove('found', 'burn'); busy(true);
       // si algo falla al abrir el código, no se queda la cámara congelada: aviso y vuelta a la lista
       const fail = e => { console.error(e); busy(false); toast('No se ha podido abrir el código' + (e?.message ? ': ' + e.message : '.')); if (S.view?.t === 'pack') { S.view = null; render(); } };
       const wd = setTimeout(() => fail(new Error('tiempo agotado')), 15000);
       Promise.resolve().then(() => handleScan(r.data)).then(() => { clearTimeout(wd); busy(false); }, e => { clearTimeout(wd); fail(e); });
     };
-    setTimeout(go, 800);
+    setTimeout(go, TOT);
     const draw = now => { try { draw2(now); } catch (e) { go(); } };
     const draw2 = now => {
       // el reloj del primer fotograma puede ir por detrás de t0: un radio negativo daba error y congelaba la pantalla
       const f = Math.max(0, Math.min(1, (now - t0) / 350)); g.clearRect(-c.width, -c.height, c.width * 3, c.height * 3);
+      if (FX) { FX.draw(g, Math.max(0, now - t0)); if (done) return; if (now - t0 < FX.dur) requestAnimationFrame(draw); else go(); return; }
       g.strokeStyle = 'rgba(255,40,40,.55)'; g.lineWidth = 2; g.beginPath();
       [L.topLeftCorner, L.topRightCorner, L.bottomRightCorner, L.bottomLeftCorner].forEach((q, i) => i ? g.lineTo(q.x * k, q.y * k) : g.moveTo(q.x * k, q.y * k)); g.closePath(); g.stroke();
       P.forEach((q, i) => { const rad = (i === 3 ? 5 : 8) * f; g.fillStyle = 'rgba(255,214,0,.35)'; g.beginPath(); g.arc(q.x * k, q.y * k, rad * 2.2, 0, 7); g.fill(); g.fillStyle = '#ffd600'; g.shadowColor = '#ffea00'; g.shadowBlur = 12; g.beginPath(); g.arc(q.x * k, q.y * k, rad, 0, 7); g.fill(); g.shadowBlur = 0; });

@@ -670,4 +670,17 @@ if os.path.exists(ESC):
     if os.path.exists(os.path.join(RES, 'drawable-xxxhdpi', 'ic_splash.png')):
         x = x.replace('<item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>', '<item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>'); open(st, 'w', encoding='utf-8').write(x)
 
+# icono pequeño de las notificaciones (barra de estado), 03-12-2026: silueta del icono minimalista (marco de 4 boomerangs + tic),
+# blanca sobre transparente. Sustituye a la «S» de ScanAnd que venía del APK de 2014. Un poco engrosada para que se lea a 24 dp.
+if os.path.exists(ESC):
+    from PIL import ImageFilter
+    _s = Image.open(ESC).convert('RGBA').getchannel('A').point(lambda v: 255 if v > 200 else 0)
+    _s = _s.crop(_s.getbbox()).resize((480, 480), Image.LANCZOS).filter(ImageFilter.MaxFilter(9))
+    for f in glob.glob(os.path.join(RES, 'drawable*', 'ic_notif.png')): os.remove(f)
+    for d, sz in {'mdpi': 24, 'hdpi': 36, 'xhdpi': 48, 'xxhdpi': 72, 'xxxhdpi': 96}.items():
+        p = os.path.join(RES, 'drawable-' + d); os.makedirs(p, exist_ok=True); side = int(sz * 0.92)
+        ic = Image.new('RGBA', (sz, sz), (0, 0, 0, 0)); w = Image.new('RGBA', (side, side), (255, 255, 255, 255)); w.putalpha(_s.resize((side, side), Image.LANCZOS))
+        ic.alpha_composite(w, ((sz - side) // 2,) * 2); ic.save(os.path.join(p, 'ic_notif.png'))
+    print('icono de notificación (minimalista): ok')
+
 print('setup ok')

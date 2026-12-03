@@ -461,7 +461,7 @@ html.dark .page .ev.new{background:var(--v2card)}
 /* chat */
 #app.full{background:var(--v2bg)}
 #cb{background:var(--v2bg)}
-.qst{font-size:13px;color:var(--v2sub,#888);text-align:center;margin-top:12px}
+.qst{font-size:13px;color:var(--v2sub,#888);text-align:center;margin-top:12px}.qrtitle{text-align:center;margin:14px 16px 0}.qrtn{font-size:21px;font-weight:700;line-height:1.25;word-break:break-word}.qrts{font-size:13px;color:var(--v2sub,#888);margin-top:3px;line-height:1.4}.qrts svg{display:inline-block!important;vertical-align:-1px;margin:0 2px 0 0}#cpl{cursor:pointer}.pblink{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;padding:6px;background:none;border:0;color:#2b8fd1;font:inherit;font-size:14px;font-weight:600;cursor:pointer}html.dark .pblink{color:#4aa8e0}.qrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding:12px 16px;border-radius:14px;background:var(--v2card,#f0f1f3)}html.dark .qrow{background:#24272b}.qrow .qst{margin:0;text-align:left;color:inherit}.qrow #gc{display:flex;align-items:center;gap:6px;background:none;border:0;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:0}
 .dayr{display:flex;gap:6px}.dayr label{cursor:pointer}.dayr input{display:none}.dayr span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(128,128,128,.45);font-weight:700;font-size:13px}.dayr input:checked+span{background:#2fc23a;border-color:#2fc23a;color:#fff}
 .srbar{position:absolute;left:0;right:0;top:100%;z-index:8;display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--v2card,#1b2023);border-bottom:1px solid rgba(128,128,128,.25)}.srbar input{flex:1;min-width:0;font-size:15px;padding:8px 10px;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit}.srbar button{background:none;border:0;color:inherit;font-size:15px;padding:6px}.srbar span{font-size:12px;opacity:.7;min-width:30px;text-align:center}#ms .m.hit{outline:2px solid rgba(232,185,35,.55);outline-offset:2px}#ms .m.hitc{outline:3px solid #e8b923}
 .mdel{display:block;margin:18px auto 6px;background:none;border:0;color:#e8352b;font-size:13.5px;text-decoration:underline;cursor:pointer}
@@ -1549,8 +1549,8 @@ async function loadBonded() {
 async function refreshAutoPerm() {
   const A = AUTO(), el = $('#btperm'); if (!A || !el) return;
   const st = await A.status(), ok = st.bt && st.loc && st.bg && st.battery;
-  const tick = (v, t) => `${v ? '✓' : '✗'} ${t}`;
-  el.innerHTML = ok ? '<span style="color:#1a9c16">✓ Permisos listos</span>' : `Permisos: ${tick(st.bt, 'Bluetooth')} · ${tick(st.loc && st.bg, 'Ubicación siempre')} · ${tick(st.battery, 'Sin ahorro de batería')} <button class="btn sm teal" id="btgo" style="margin-left:6px">Conceder</button>`;
+  const tick = (v, t) => `<div><span style="color:${v ? '#1a9c16' : '#e8352b'};font-weight:700">${v ? '✓' : '✗'}</span> ${t}</div>`;
+  el.innerHTML = ok ? '<span style="color:#1a9c16">✓ Permisos listos</span>' : `<div style="display:flex;align-items:center;gap:12px"><button class="btn sm teal" id="btgo" style="flex:none">Conceder permisos</button><div style="line-height:1.5">${tick(st.bt, 'Bluetooth')}${tick(st.loc && st.bg, 'Ubicación siempre')}${tick(st.battery, 'Sin ahorro de batería')}</div></div>`;
   if ($('#btgo')) $('#btgo').onclick = () => autoPermStep(true);
   if (st.bt && !(S.btList || []).length) loadBonded();
 }
@@ -1654,7 +1654,7 @@ const ZONE_PRO = `<div style="font-size:13px;color:#555;line-height:1.45;backgro
 const ZONE_INFO = `<ul style="font-size:13px;color:#555;line-height:1.45;padding-left:18px;margin:10px 0">
       <li>Son avisos <b>locales o de tu comarca</b>, enviados directamente por la policía local, el ayuntamiento o los servicios de emergencia de la zona (incendios, inundaciones, avisos de seguridad, calles o carreteras cortadas, retirada de coches y otras emergencias). Las emergencias de toda España o de tu comunidad llegan por <b>ES-Alert</b>, el sistema oficial de Protección Civil.</li>
       <li>Guardamos solo tu <b>última ubicación</b>, cuando abres la app, y dónde quedó tu vehículo al bajarte (si tienes su pegatina vinculada al Bluetooth).</li>
-      <li><b>Solo pueden enviarlos servicios públicos autorizados</b> (policía, ayuntamiento, emergencias) que han firmado un acuerdo con Scan2Com. Ni empresas ni particulares pueden enviar estos avisos.</li>
+      <li><b style="text-decoration:underline;text-decoration-color:#e8b923;text-decoration-thickness:3px;text-underline-offset:4px">Solo pueden enviarlos servicios públicos autorizados</b> (policía, ayuntamiento, emergencias) que han firmado un acuerdo con Scan2Com. Ni empresas ni particulares pueden enviar estos avisos.</li>
       <li>Nadie ve tu ubicación: solo se usa para saber si estás dentro de la zona de un aviso.</li>
       <li>Puedes desactivarlo cuando quieras en ⋮ y <b>se borran tus ubicaciones</b> al momento.</li></ul>
     `;
@@ -1752,7 +1752,7 @@ function zoneSheet() {
 // ayuda: la pegatina no tiene Bluetooth; el que cuenta es el del vehículo donde está pegada
 function btHelp() {
   $('#overlay').innerHTML = zoneSheetBox(`<div style="text-align:center;font-size:34px;line-height:1.2">🚗 <span style="color:#1f86e0">ᛒ</span> 📱</div>
-    <div style="font-weight:700;font-size:18px;margin:8px 0 6px;text-align:center">Activación automática por Bluetooth</div>
+    <div style="font-weight:700;font-size:18px;margin:8px 0 6px;text-align:center">Activar por Bluetooth</div>
     <div style="font-size:14px;color:#555;line-height:1.55">La pegatina <b>no lleva Bluetooth</b>. El que cuenta es el <b>Bluetooth de tu vehículo</b>, el que se conecta a tu móvil cuando lo arrancas (radio, manos libres…).<br><br>
     🚗📱 <b>Te subes y tu móvil se conecta</b> → el código se <b>apaga</b>: nadie puede hacer sonar la alerta mientras conduces.<br>
     🚶 <b>Te bajas y el móvil se desconecta</b> → a los 30 segundos el código se <b>enciende solo</b>: si tu vehículo molesta, te pueden avisar.<br>🏠 En tus <b>lugares seguros</b> (casa, tu garaje…) no se enciende.<br><br>
@@ -1761,7 +1761,7 @@ function btHelp() {
   $('#zs').onclick = $('#zx').onclick = () => { $('#overlay').innerHTML = ''; };
 }
 // lugares seguros: también se añaden desde «Activación automática por Bluetooth» en el código
-const placesHint = () => { const l = S.places || []; return l.length ? `No se activa en tus lugares seguros: <b>${l.map(p => esc(p.name)).join(', ')}</b>.` : 'Aún no tienes lugares seguros (casa, tu parking…): ahí el código no se activa.'; };
+const placesHint = () => { const l = S.places || []; return l.length ? `Tus lugares seguros: <b>${l.map(p => esc(p.name)).join(', ')}</b>.` : ''; };
 function placesSheet() {
   const list = S.places || [];
   $('#overlay').innerHTML = `<div class="sheet keep" id="pls"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
@@ -2529,7 +2529,7 @@ function renderAuth() {
   if (S.screen === 'welcome') {
     const wi = S.wsl || 0;
     app.innerHTML = `<div class="welcome"><div style="margin-top:20px;display:flex;flex-direction:column;align-items:center;width:100%">${demoLogo(190)}</div>
-      <div class="feat feat5">${[['Alert', '#e8352b', IC.alert(26)], ['Chat y<br>llamadas', '#2fc23a', '<span class="fi2">' + IC.chat(26) + IC.phone(26) + '</span>'], ['Info', '#e8b923', IC.info(26)], ['Mail', '#1f86e0', IC.mail(26)], ['Enlaces web<br>dinámicos', '#e0249a', IC.globe(26)]].map(([l, c, i]) => `<span><div class="fi" style="color:${c}">${i}</div><i style="color:${c}">${l}</i></span>`).join('')}</div>
+      <div class="feat feat5">${[['Alert', '#e8352b', IC.alert(26)], ['Chat y<br>llamadas', '#2fc23a', '<span class="fi2">' + IC.chat(26) + IC.phone(26) + '</span>'], ['Info', '#e8b923', IC.info(26)], ['Mail', '#1f86e0', IC.mail(26)], ['Enlaces<br>dinámicos', '#e0249a', IC.globe(26)]].map(([l, c, i]) => `<span><div class="fi" style="color:${c}">${i}</div><i style="color:${c}">${l}</i></span>`).join('')}</div>
       <div class="lz${S.lzDone ? ' done' : ''}" id="lz" aria-label="Nueva tecnología, nuevas propiedades, nuevos usos. GRATIS.">${['Nueva tecnología', 'Nuevas propiedades', 'Nuevos usos', 'GRATIS'].map((t, i) => `<div class="lzl${i === 3 ? ' lzg' : ''}" style="--i:${i}"><span>${t}</span><i></i></div>`).join('')}</div>
       <div class="wsl lzp${S.lzDone ? ' done' : ''}" id="wsl">
         <div class="wsc" id="wsc">${WSL.map(([e, t, d, how], k) => `<div class="wss${k === wi ? ' on' : ''}"><b>${e} ${t}</b><div>${d}</div>${how === 3 ? wsDemo() : ''}${how ? `<a href="#" class="wsmore" data-m="${how}">${how === 6 ? 'Ver simulación ›' : 'Ver más ›'}</a>` : ''}</div>`).join('')}<span class="wstk" id="wstk">${IC.check(18)}</span></div>
@@ -3466,14 +3466,13 @@ async function renderEdit() {
     <div id="carbox" style="display:${isCarCode(c) ? 'block' : 'none'};margin:2px 0 6px 76px;padding-left:12px;border-left:2px solid rgba(128,128,128,.35)">
       <div style="font-size:13px;color:#666;margin:4px 0 6px">¿De qué color es tu vehículo?</div><div style="display:flex;flex-wrap:wrap;gap:8px">${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-cpaint="${k}" title="${t}" aria-label="${t}" style="width:30px;height:30px;border-radius:50%;background:${h};border:0;box-shadow:0 0 0 1px rgba(128,128,128,.5);cursor:pointer"${carPaint(c)[0] === k ? ' class="swon"' : ''}></button>`).join('')}</div>
     <div id="btbox" style="margin-top:4px">
-      <label class="chk" style="margin-left:0"><input type="checkbox" id="c8" ${c.bt_auto ? 'checked' : ''} ${NATIVE ? '' : 'disabled'}> <span style="color:#1f86e0;line-height:0"><svg width="16" height="18" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5l7.5 6.5L6 14V2l3.5 3L2 11.5"/></svg></span> Activación automática por Bluetooth <button type="button" class="ib" id="bthelp" title="¿Cómo funciona?" style="width:26px;height:26px;margin-left:2px;font-size:15px;color:#1f86e0" onclick="event.preventDefault();event.stopPropagation()">ⓘ</button></label>
-      <div class="chd" style="margin:-2px 0 4px 30px">La pegatina no lleva Bluetooth: usa el de tu vehículo.</div>
+      <label class="chk" style="margin-left:0"><input type="checkbox" id="c8" ${c.bt_auto ? 'checked' : ''} ${NATIVE ? '' : 'disabled'}> <span style="color:#1f86e0;line-height:0"><svg width="16" height="18" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5l7.5 6.5L6 14V2l3.5 3L2 11.5"/></svg></span> Activar por Bluetooth <button type="button" class="ib" id="bthelp" title="¿Cómo funciona?" style="width:26px;height:26px;margin-left:2px;font-size:15px;color:#1f86e0" onclick="event.preventDefault();event.stopPropagation()">ⓘ</button></label>
       ${NATIVE ? `<div id="btcfg" style="display:${c.bt_auto ? 'block' : 'none'};margin-left:30px">
-        <label class="req">Bluetooth del vehículo</label><select id="f8">${btOptions(c.bt_addr, c.bt_name)}</select>
-        <div class="hint">Se desactiva al conectar el móvil al Bluetooth del vehículo (así nunca suena mientras conduces) y se activa a los 30 segundos de bajarte.</div>
+        <label class="req">Seleccionar Bluetooth del vehículo</label><select id="f8">${btOptions(c.bt_addr, c.bt_name)}</select>
+        <div class="hint">Se activa a los 30 segundos de desconectarse, salvo en tus lugares seguros (casa, parking…).</div>
         <div class="hint" id="btperm">Comprobando permisos…</div>
         <div class="hint" id="plh">${placesHint()}</div>
-        <button type="button" class="btn sm light" id="pladd" style="margin-top:6px">${IC.lock(16)} Añadir un lugar seguro</button></div>`
+        <button type="button" class="btn sm teal" id="pladd" style="margin-top:6px">${IC.lock(16)} Añadir un lugar seguro</button></div>`
       : ''}
     </div>
     </div>
@@ -3966,19 +3965,18 @@ function renderQR() {
   const chans = [c.ch_info && MCOL.info + IC.info(14) + ' Info', c.ch_mail && MCOL.mail + IC.mail(14) + ' Mail', c.ch_alert && MCOL.alert + (IC.alert(14) + ' Alert' + (c.bt_auto ? ' (siempre activo)' : '') + (c.auto_alert ? ' (al abrir)' : '')), (c.ch_chat || c.ch_call) && MCOL.chat + IC.chat(14) + (c.ch_call ? ' Chat y ' + IC.phone(14) + ' llamadas' : ' Chat'), c.ch_redirect && c.redirect_url && MCOL.web + IC.globe(14) + ' Redirige a ' + esc(c.redirect_url.replace(/^https?:\/\//, ''))].filter(Boolean).map(x => x.split('|'));
   const nChats = S.chats.filter(x => x.code_id === c.id).length;
   app.innerHTML = `<div class="bar" style="justify-content:space-around"><button class="ib qrbar-ib" id="sh" title="Compartir">${IC.shareL(24)}</button><button class="ib qrbar-ib" id="dl" title="Guardar imagen">${IC.saveL(24)}</button>${own ? `<button class="ib qrbar-ib" id="ed" title="Ajustes del código">${IC.sliders(24)}</button>` : ''}<button class="ib pdfb" id="pdf" title="PDF para imprimir (4 pegatinas, tamaño real)">${IC.pdf(22)}PDF</button></div>
-    <div class="namebar"><div style="font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#9aa0a6;margin-bottom:6px">INFORMACIÓN PRIVADA <span style="font-weight:500;letter-spacing:0">(solo lo ves tú)</span>${c.vip ? ' <b class="vipt" style="letter-spacing:0">VIP</b>' : ''}</div><div style="font-size:14px;font-weight:400;line-height:1.6;white-space:normal"><div><span style="color:var(--v2sub,#888)">Nombre:</span> <b>${esc(c.name || '—')}</b></div><div><span style="color:var(--v2sub,#888)">Descripción:</span> ${esc(c.private_info || '—')}</div></div></div>
+    <div class="qrtitle"><div class="qrtn">${esc(c.name || '—')}${c.vip ? ' <b class="vipt">VIP</b>' : ''}</div><div class="qrts">${c.private_info ? esc(c.private_info) + ' · ' : ''}${IC.lock(12)} solo lo ves tú</div></div>
 
-    <div class="body"><div class="qrbox"><div class="qrfr" id="qrfr">${FRAME(codeCols(c))}<canvas id="cv"></canvas>${c.is_on ? '<span class="qlas"></span>' : ''}</div><div class="link">${c.vip ? `${SITE}/s/<b class="vipt">VIP</b>${esc(c.style?.vip_id || c.id)}` : url}</div>
+    <div class="body"><div class="qrbox"><div class="qrfr" id="qrfr">${FRAME(codeCols(c))}<canvas id="cv"></canvas>${c.is_on ? '<span class="qlas"></span>' : ''}</div><div class="link" id="cpl" title="Copiar">${c.vip ? `${SITE}/s/<b class="vipt">VIP</b>${esc(c.style?.vip_id || c.id)}` : url.replace(/^https?:\/\//, '')} <span style="opacity:.7">⧉</span></div>
       ${c.is_on ? '' : '<div style="margin-top:6px;font-size:14px;font-weight:600;color:#e8352b">Código apagado: nadie nuevo puede entrar</div>'}</div>
       <div class="pad" style="padding-top:4px">
         ${own && c.bt_auto && !c.bt_addr ? `<button class="btn" id="btset" style="margin-bottom:10px;background:#e8352b">${IC.lock(20)}${NATIVE ? 'Elige el Bluetooth de tu vehículo' : 'La activación automática por Bluetooth necesita la app Android (beta privada): pide acceso'}</button>` : ''}
         <div class="pubcard yl"><span class="pbfr">${['tl', 'tr', 'bl', 'br'].map(k => `<i class="${k}">${BMSVG}</i>`).join('')}</span><div style="text-align:center;margin-bottom:8px;color:#c9a227"><div style="font-size:10.5px;font-weight:700;letter-spacing:.08em">INFORMACIÓN PÚBLICA</div><div style="font-size:11.5px;font-weight:500">${pubNote(c)}</div></div>
         <div style="display:flex;gap:12px;align-items:flex-start">${c.ch_info && codePic(c) ? `<img src="${esc(codePic(c))}" alt="" style="width:52px;height:52px;border-radius:12%;object-fit:cover;flex:none;margin-top:2px">` : ''}<div style="flex:1;min-width:0">${c.ch_info && (c.public_name || c.public_desc) ? `<div style="font-size:14px;line-height:1.6"><div><span style="color:var(--v2sub,#888)">Nombre:</span> <b>${esc(c.public_name || '—')}</b></div><div style="white-space:pre-line"><span style="color:var(--v2sub,#888)">Descripción:</span> ${esc(c.public_desc || '—')}</div></div>` : (c.public_name ? `<div style="font-size:14px;line-height:1.6"><span style="color:var(--v2sub,#888)">Nombre:</span> <b>${esc(c.public_name)}</b></div>` : '<div style="font-size:13px;color:#888">No has escrito nombre público.</div>')}</div></div>
         <div style="margin-top:8px">${chans.map(([col, x]) => { const fz = c.ch_redirect && c.redirect_url && !/Redirige/.test(x); return `<span class="pill mpill" style="--mc:${fz ? '#8d979b' : col}${fz ? ';opacity:.6' : ''}">${x}</span>`; }).join('') || '<span class="pill">Sin medios activos</span>'}</div>
-        ${c.ch_redirect && c.redirect_url ? '<div style="font-size:11.5px;color:#e0249a;margin-top:4px">La redirección congela los demás medios: quien escanea va directo a la web.</div>' : ''}</div>
-        ${own ? '<div id="qst" class="qst"></div>' : ''}
-        ${nChats ? `<button class="btn light" style="margin-top:14px" id="gc">${IC.chat(20)}${nChats} chat${nChats > 1 ? 's' : ''} de este código</button>` : ''}
-        <button class="btn teal" id="op" style="margin-top:14px">${IC.eye(20)}Ver lo que ve quien escanea</button>
+        ${c.ch_redirect && c.redirect_url ? '<div style="font-size:11.5px;color:#e0249a;margin-top:4px">La redirección congela los demás medios: quien escanea va directo a la web.</div>' : ''}
+        <button class="pblink" id="op">${IC.eye(18)} Ver lo que ve quien escanea ›</button></div>
+        ${own || nChats ? `<div class="qrow">${own ? '<span id="qst" class="qst"></span>' : '<span></span>'}${nChats ? `<button id="gc">${IC.chat(18)} ${nChats} chat${nChats > 1 ? 's' : ''} ›</button>` : ''}</div>` : ''}
         <div style="margin:10px -16px 0">${screenTour('qr')}</div>
       </div></div>`;
   drawDesign($('#cv'), c, url);
@@ -3988,6 +3986,7 @@ function renderQR() {
   if ($('#ed')) $('#ed').onclick = () => { S.view = { t: 'edit', id: c.id }; render(); };
   if ($('#pw')) $('#pw').onclick = () => togglePower(c.id);
   if ($('#btset')) $('#btset').onclick = () => { if (NATIVE) { S.view = { t: 'edit', id: c.id }; render(); } else location.href = 'mailto:info@scan2com.com?subject=Quiero%20probar%20la%20beta%20de%20Scan2Com'; };
+  if ($('#cpl')) $('#cpl').onclick = () => { try { navigator.clipboard.writeText(url).then(() => toast('Enlace copiado'), () => {}); } catch (e) {} };
   $('#op').onclick = () => { if (NATIVE) location.href = url + '?web=1'; else window.open(url, '_blank'); };   // en la app Android window.open no abre nada
   $('#sh').onclick = () => shareCode(c, url);
   if ($('#pdf')) $('#pdf').onclick = () => carSheetAsk(c, url);
@@ -4002,7 +4001,7 @@ function renderQR() {
   };
   // estadísticas de escaneos (solo el dueño)
   if ($('#qst')) sb.rpc('code_stats', { p_code: c.id }).then(({ data: q }) => { const el = $('#qst'); if (!el || !q?.ok) return;
-    el.innerHTML = q.total ? `👁 Escaneado <b>${q.total}</b> ${q.total === 1 ? 'vez' : 'veces'} · <b>${q.week}</b> esta semana · hoy <b>${q.today}</b>${q.last ? ` · último ${ago(q.last)}` : ''}` : '👁 Aún nadie ha escaneado este código.'; });
+    el.innerHTML = q.total ? `👁 <b>${q.total}</b> ${q.total === 1 ? 'escaneo' : 'escaneos'} · hoy <b>${q.today}</b>` : '👁 Aún sin escaneos'; el.title = q.total ? `${q.week} esta semana${q.last ? ' · último ' + ago(q.last) : ''}` : ''; });
   if ($('#gc')) $('#gc').onclick = () => { const code = S.view.id; S.csel = { code, ids: new Set(S.chats.filter(x => x.code_id === code).map(x => x.id)) }; S.view = null; S.tab = 'chats'; render(); };
   bindScreenTour('qr');
 }

@@ -442,6 +442,7 @@ html.dark .page .ev.new{background:var(--v2card)}
 /* tarjeta de código: QR en miniatura con los 4 boomerangs del color de cada medio */
 .qrt{position:relative;width:58px;height:58px;flex:none;padding:8px;cursor:pointer}
 .qrt .q{width:100%;height:100%;border-radius:4px;overflow:hidden;background:#fff}
+.qrt .qpic{width:100%;height:100%;object-fit:cover;display:block}
 .item.off .qrt .q{opacity:.45}
 .cselbar{display:flex;align-items:center;gap:10px;padding:10px 12px;position:sticky;top:0;z-index:3;background:var(--v2card,#fff)}.cselact{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}.cselact .btn{width:auto;flex:1 1 40%;margin:0}.csck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #9aa0a6;display:grid;place-items:center;font-weight:700;color:#fff;font-size:14px}.csck.on{background:#2fc23a;border-color:#2fc23a}.item.off .mcp{background:#8d979b}
 .qrt .bfr{inset:0}.qrt .bfr i{width:16px;height:16px}
@@ -2590,7 +2591,7 @@ function renderHome() {
     // solo iconos con el color de su medio (mantener pulsado o pasar el ratón = nombre)
     const medios = c => [(c.ch_alert || c.auto_alert) && ['Alert', '#e8352b', IC.alert(16)], (c.ch_chat || c.ch_call) && [c.ch_call ? 'Chat y llamadas' : 'Chat', '#2fc23a', IC.chat(16) + (c.ch_call ? '<em class="mcp">' + IC.phone(10) + '</em>' : '')], c.ch_mail && ['Mail', '#1f86e0', IC.mail(16)], c.ch_info && ['Info', '#e8b923', IC.info(16)], c.ch_redirect && ['Web', '#e0249a', IC.globe(16)]].filter(Boolean);
     body = (S.corder ? `<div class="cordbar"><span>↕️ Arrastra <b>≡</b> para colocar cada código donde quieras</span><button class="btn" id="cordok">✓ Guardar orden</button></div>` : '') + (codes.length ? codes.map(c => `<div class="item ${S.corder ? 'reord ' : ''}${c.is_on ? '' : 'off'}${S.starterIn?.[c.id] != null && Date.now() - S.starterAt < 8000 ? ' cin" style="animation-delay:' + (S.starterIn[c.id] * .55 - (Date.now() - S.starterAt) / 1000).toFixed(2) + 's' : ''}" data-code="${c.id}">
-        <div class="qrt" data-qr="${c.id}" title="Ver código">${FRAME(codeCols(c))}<div class="q">${qrMini(c)}</div>${c.vip ? '<b class="vipt vipq">VIP</b>' : ''}</div>
+        <div class="qrt" data-qr="${c.id}" title="Ver código">${FRAME(codeCols(c))}<div class="q">${codePic(c) ? `<img class="qpic" src="${esc(codePic(c))}" alt="">` : qrMini(c)}</div>${c.vip ? '<b class="vipt vipq">VIP</b>' : ''}</div>
         <div class="grow" style="min-width:0"><div class="t">${carBadge(c)}${esc(c.name || c.public_name || 'Sin nombre')}</div>${c.private_info || c.owner_id !== S.user.id ? `<div class="s">${esc(c.private_info || '')}${c.owner_id !== S.user.id ? ' · compartido contigo' : ''}</div>` : ''}${c.ch_redirect && c.redirect_url ? `<div class="chips mic rdx"><span class="mi${c.is_on ? '' : ' moff'}" style="--mc:#e0249a" title="Redirección web">${IC.globe(16)}</span><span class="rdt"><b>Redirección web</b>congela los demás medios</span></div>` : `<div class="chips mic">${medios(c).map(([x, col, ic]) => `<span class="mi${c.is_on ? '' : ' moff'}" style="--mc:${col}" title="${x}" data-mt="${x}">${ic}</span>`).join('') || '<span>Sin medios</span>'}</div>`}</div>
         ${S.corder ? '<span class="cdrag" aria-label="Arrastrar">≡</span>' : `${c.owner_id === S.user.id ? `<button class="ib set2" data-edit="${c.id}" title="Ajustes">${IC.sliders(22)}</button>` : ''}<button class="sw2 ${c.is_on ? '' : 'off'}${c.schedule ? ' sch' : ''}" data-pw="${c.id}" title="${c.schedule ? 'Controlado por horario' : 'Encender / apagar'}"></button>`}</div>`).join('')
       : `<div class="empty">Aún no tienes códigos.<br>Pulsa <b>+</b> para crear uno o para vincular un pack de pegatinas.</div>`);
@@ -2812,7 +2813,7 @@ function chatSearch() {
   $('#srx').onclick = () => { $('#srbar')?.remove(); document.querySelectorAll('#ms .m.hit,#ms .m.hitc').forEach(e => e.classList.remove('hit', 'hitc')); };
   setTimeout(() => $('#srq').focus(), 50);
 }
-// ---------- compartir la app: siempre nuestro enlace (scan2com.com/descargar), que lleva a la tienda o al APK ----------
+// ---------- compartir la app: siempre nuestro enlace (scan2com.com/descargar), que lleva a la tienda o a pedir la beta ----------
 async function shareApp() {
   const url = SITE + '/descargar', text = 'Te paso Scan2Com: con un QR te pueden escribir, llamar o avisar sin ver tu teléfono ni tu email.';
   try { if (navigator.share) return await navigator.share({ title: 'Scan2Com', text, url }); } catch (e) { return; }
@@ -3311,7 +3312,7 @@ function accountMenu() {
     </div><div class="fsfoot">
     ${NATIVE || /android/i.test(navigator.userAgent) ? '<div class="msec">APLICACIÓN</div>' : ''}
     ${NATIVE ? (S.ver?.old ? `<a class="btn red" href="${APK_URL}" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px">${IC.refresh(20)}Actualizar en Google Play<div style="font-size:12px;font-weight:400;opacity:.85">${fmtD(S.ver.apk?.date)}</div></a>` : `<button class="btn light" id="ver" style="margin-bottom:8px">${IC.refresh(20)}${S.ver?.ok ? 'Última versión instalada' : 'Comprobar actualización'}${S.ver?.last ? `<div style="font-size:12px;font-weight:400;color:#777">${fmtD(S.ver.last)}</div>` : ''}</button>`) : ''}
-    ${/android/i.test(navigator.userAgent) && !NATIVE ? `<a class="btn red" href="/app/scan2com.apk" download style="display:block;text-align:center;text-decoration:none;margin-bottom:8px">${IC.alert(20)}Descargar app Android (sirena a pantalla completa)</a>` : ''}
+    ${/android/i.test(navigator.userAgent) && !NATIVE ? `<a class="btn light" href="mailto:info@scan2com.com?subject=Quiero%20probar%20la%20beta%20de%20Scan2Com" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px">${IC.alert(20)}App Android en beta privada: pide acceso<div style="font-size:12px;font-weight:400;color:#777">Con la app, sirena a pantalla completa</div></a>` : ''}
     <button class="btn light" id="lo" style="color:var(--red);margin-top:6px">Cerrar sesión</button></div></div></div>`;
   $('#am').onclick = () => { $('#overlay').innerHTML = ''; };
   $('#sp').onclick = placesSheet;
@@ -3933,7 +3934,7 @@ function renderQR() {
     <div class="body"><div class="qrbox"><div class="qrfr" id="qrfr">${FRAME(codeCols(c))}<canvas id="cv"></canvas>${c.is_on ? '<span class="qlas"></span>' : ''}</div><div class="link">${c.vip ? `${SITE}/s/<b class="vipt">VIP</b>${esc(c.style?.vip_id || c.id)}` : url}</div>
       ${c.is_on ? '' : '<div style="margin-top:6px;font-size:14px;font-weight:600;color:#e8352b">Código apagado: nadie nuevo puede entrar</div>'}</div>
       <div class="pad" style="padding-top:4px">
-        ${own && c.bt_auto && !c.bt_addr ? `<button class="btn" id="btset" style="margin-bottom:10px;background:#e8352b">${IC.lock(20)}${NATIVE ? 'Elige el Bluetooth de tu vehículo' : 'Instala la app Android para la activación automática por Bluetooth'}</button>` : ''}
+        ${own && c.bt_auto && !c.bt_addr ? `<button class="btn" id="btset" style="margin-bottom:10px;background:#e8352b">${IC.lock(20)}${NATIVE ? 'Elige el Bluetooth de tu vehículo' : 'La activación automática por Bluetooth necesita la app Android (beta privada): pide acceso'}</button>` : ''}
         <div class="pubcard yl"><span class="pbfr">${['tl', 'tr', 'bl', 'br'].map(k => `<i class="${k}">${BMSVG}</i>`).join('')}</span><div style="font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#c9a227;margin-bottom:6px">INFORMACIÓN PÚBLICA <span style="font-weight:500;letter-spacing:0">(lo ve quien escanea)</span></div>
         ${c.ch_info && (c.public_name || c.public_desc) ? `<div style="font-size:14px;line-height:1.6"><div><span style="color:var(--v2sub,#888)">Nombre:</span> <b>${esc(c.public_name || '—')}</b>${c.ch_chat || c.ch_call ? ' <span style="font-size:12px;color:var(--v2sub,#888)">· será el nombre de su chat</span>' : ''}</div><div style="white-space:pre-line"><span style="color:var(--v2sub,#888)">Descripción:</span> ${esc(c.public_desc || '—')}${c.ch_chat || c.ch_call ? ' <span style="font-size:12px;color:var(--v2sub,#888)">· será la descripción de su chat</span>' : ''}</div></div>` : '<div style="font-size:13px;color:#888">No has escrito nombre ni descripción públicos.</div>'}
         <div style="margin-top:8px">${chans.map(([col, x]) => { const fz = c.ch_redirect && c.redirect_url && !/Redirige/.test(x); return `<span class="pill mpill" style="--mc:${fz ? '#8d979b' : col}${fz ? ';opacity:.6' : ''}">${x}</span>`; }).join('') || '<span class="pill">Sin medios activos</span>'}</div>
@@ -3949,7 +3950,7 @@ function renderQR() {
   if ($('#bk')) $('#bk').onclick = () => { S.view = null; render(); };
   if ($('#ed')) $('#ed').onclick = () => { S.view = { t: 'edit', id: c.id }; render(); };
   if ($('#pw')) $('#pw').onclick = () => togglePower(c.id);
-  if ($('#btset')) $('#btset').onclick = () => { if (NATIVE) { S.view = { t: 'edit', id: c.id }; render(); } else location.href = '/app/scan2com.apk'; };
+  if ($('#btset')) $('#btset').onclick = () => { if (NATIVE) { S.view = { t: 'edit', id: c.id }; render(); } else location.href = 'mailto:info@scan2com.com?subject=Quiero%20probar%20la%20beta%20de%20Scan2Com'; };
   $('#op').onclick = () => { if (NATIVE) location.href = url + '?web=1'; else window.open(url, '_blank'); };   // en la app Android window.open no abre nada
   $('#sh').onclick = () => shareCode(c, url);
   if ($('#pdf')) $('#pdf').onclick = () => carSheetAsk(c, url);
@@ -4379,6 +4380,8 @@ function v2AvPick(k) {
 }
 // miniatura del QR de un código (para las tarjetas de la lista)
 const QRMINI = {};
+// imagen pública del código (o la del equipo): sustituye al QR en la lista de códigos (decisión de Luis, 03-12)
+const codePic = c => { const p = c.style?.photo || c.style?.team_photo || ''; return /^(data:image\/|https:\/\/)/.test(p) ? p : ''; };
 function qrMini(c) { const url = SITE + '/s/' + c.id; if (QRMINI[url]) return QRMINI[url];
   try { const q = qrcode(0, 'M'); qrAdd(q, url); q.make(); const n = q.getModuleCount(); let r = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) r += 'M' + x + ' ' + y + 'h1v1h-1z';
     return QRMINI[url] = '<svg viewBox="-1 -1 ' + (n + 2) + ' ' + (n + 2) + '" width="100%" height="100%" shape-rendering="crispEdges"><rect x="-1" y="-1" width="' + (n + 2) + '" height="' + (n + 2) + '" fill="#fff"/><path d="' + r + '" fill="#111"/></svg>'; } catch (e) { return ''; } }

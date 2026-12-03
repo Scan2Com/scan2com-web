@@ -557,7 +557,8 @@ const app = $('#app');
 // botón "Instala la app" para quien abre el código en el navegador (Android, fuera de la app).
 // Cuando la app esté en Google Play, poner su enlace en PLAY_URL y se usará en lugar del APK.
 const PLAY_URL = '';
-const INSTALL = /Android/i.test(navigator.userAgent) && !window.Capacitor?.isNativePlatform?.() ? (PLAY_URL || '/app/scan2com.apk') : '';
+// beta privada (03-12): sin APK público; vuelve a ofrecerse cuando haya enlace de Google Play
+const INSTALL = /Android/i.test(navigator.userAgent) && !window.Capacitor?.isNativePlatform?.() && PLAY_URL ? PLAY_URL : '';
 const id = (location.pathname.match(/\/s\/([A-Za-z0-9]+)/i) || [])[1] || new URLSearchParams(location.search).get('c') || location.hash.slice(1);
 let code = null, status = '', statusErr = false, busy = false, view = 'home', sentOk = false;
 // enlace para instalar la app tras enviar algo. Cuando estén publicadas, cambiar a la Play Store y a la App Store
@@ -615,7 +616,7 @@ function render() {
       <div class="card" style="text-align:center"><div style="font-size:40px">👥</div><h2 style="margin:6px 0">${t('Esto es un chat de grupo')}</h2>
         <p>${t('Para entrar, <b>instala la app de Scan2Com</b> y escanea este código <b>desde la app</b>. Así recibirás los mensajes del grupo en tu móvil.')}</p>
         <p style="font-size:14px;opacity:.8">${t('Entrarás con un alias al azar (por ejemplo «Zorro azul»): nadie verá tu teléfono ni tu email.')}</p>
-        ${ios ? '<p style="font-size:14px"><b>iPhone:</b> ' + t('la app estará muy pronto en la App Store.') + '</p>' : '<a class="act chat" style="display:flex;justify-content:center;text-decoration:none;margin-top:10px" href="/app/scan2com.apk">' + FRAMEW(Array(4).fill('#2fc23a')) + t('⬇️ Descargar la app (Android)') + '</a>'}</div>`;
+        ${INSTALL ? '<a class="act chat" style="display:flex;justify-content:center;text-decoration:none;margin-top:10px" href="' + INSTALL + '">' + FRAMEW(Array(4).fill('#2fc23a')) + t('⬇️ Descargar la app (Android)') + '</a>' : '<p style="font-size:14px">' + t('La app está ahora en <b>beta privada</b>. Si quieres probarla, escríbenos a <a href="mailto:info@scan2com.com">info@scan2com.com</a>.') + '</p>'}</div>`;
     return;
   }
   const any = (!off && (ch.mail || ch.alert || ch.chat)) || !!AUTH;

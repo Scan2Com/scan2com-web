@@ -4823,7 +4823,7 @@ function renderChat() {
   $('#nm').onclick = () => chatNameSheet({ name: ch.name, note: ch.note || '', notePh: code?.name ? 'Si la dejas vacía, se ve «' + code.name + '»' : 'Ej. cliente de la tienda, vecino…',
     hint: 'Nadie ve el teléfono de nadie: este chat llegó por tu código QR. Ponle un nombre para reconocerlo y, si quieres, una descripción.',
     save: async (n, d) => { const o = [ch.name, ch.note]; ch.name = n; ch.note = d || null; app.dataset.cv = ''; render();
-      const { error } = await sb.from('chats').update({ name: n, note: d || null }).eq('id', ch.id);
+      const { error } = await save2(() => sb.from('chats').update({ name: n, note: d || null }).eq('id', ch.id), 'chat_rename');
       if (error) { [ch.name, ch.note] = o; app.dataset.cv = ''; render(); toast('No se ha podido guardar.'); } else toast('Guardado'); } });
   $('#cm').onclick = () => {
     $('#overlay').innerHTML = `<div class="sheet keep" id="cms"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
@@ -4896,8 +4896,24 @@ async function startVChat(id) {
   busy(true);
   try { await startVChat2(id); } finally { busy(false); }
 }
+// guardar con un reintento (03-12-2026): al volver de la cámara o de segundo plano, la sesión puede estar caducada o la red aún despertando,
+// y el primer intento fallaba («No se ha podido guardar») mientras el segundo funcionaba. Si falla, renueva la sesión y lo intenta otra vez.
+async function save2(fn, what) {
+  let r; try { r = await fn(); } catch (e) { r = { error: e }; }
+  const bad = x => !!x?.error || (x?.data && typeof x.data === 'object' && 'ok' in x.data && !x.data.ok);
+  if (!bad(r)) return r;
+  try { await sb.auth.refreshSession(); } catch (e) {}
+  await new Promise(z => setTimeout(z, 400));
+  let r2; try { r2 = await fn(); } catch (e) { r2 = { error: e }; }
+  if (bad(r2)) errLog('save', what + ': ' + (r2?.error?.message || r2?.data?.error || '?'), 'primer intento: ' + (r?.error?.message || r?.data?.error || '?'));
+  return r2;
+}
 // chats de códigos ajenos: normales + grupos en los que estoy (desde la app)
-async function vcList() { const [a, b] = await Promise.all([sb.rpc('my_visitor_chats'), sb.rpc('my_group_chats').then(x => x, () => ({}))]); return a.data ? { data: [...(b.data || []), ...a.data] } : a; }
+async function vcList() { const [a, b] = await Promise.all([sb.rpc('my_visitor_chats'), sb.rpc('my_group_chats').then(x => x, () => ({}))]);
+  if (!a.data) return a; const l = [...(b.data || []), ...a.data];
+  // nombre y descripción recién cambiados: durante 30 s mandan los míos, por si la lista llega del servidor antes de que se guarden
+  const P = S.vPend || {}, now = Date.now(); for (const v of l) { const p = P[v.id]; if (p && now - p.t < 30000) { v.name = p.name; v.note = p.note; } }
+  return { data: l }; }
 function busy(on, txt = 'Abriendo…') { let el = $('#busy'); if (!on) return el && el.remove(); if (el) return; el = document.createElement('div'); el.id = 'busy'; el.className = 'busy'; el.innerHTML = `<div style="text-align:center"><i></i>${txt}</div>`; document.body.appendChild(el); }
 async function startVChat2(id) {
   const { data: r } = await sb.rpc('start_chat', { p_id: id, p_first: null });
@@ -4932,9 +4948,12 @@ async function renderVChat() {
   if ($('#ren')) $('#ren').onclick = () => $('#nm').onclick();
   $('#nm').onclick = () => v.locked ? lockMsg() : chatNameSheet({ name: v.name || v.public_name || '', note: v.note ?? v.public_desc ?? '', notePh: 'Ej. mi vecino, el taller…',
     hint: 'Este chat no nace de un número de teléfono, sino del código QR que escaneaste: ninguno ve el teléfono del otro. Si es un amigo o un conocido, ponle su nombre. Si es un comercio o un servicio, normalmente ya trae su descripción: puedes dejarla así.',
-    save: async (n, d) => { const o = [v.name, v.note]; v.name = n; v.note = d; app.dataset.cv = ''; render();
-      const [a, b] = await Promise.all([sb.rpc('visitor_rename', { p_chat: v.id, p_name: n }), sb.rpc('visitor_note', { p_chat: v.id, p_note: d })]);
-      if (!a.data?.ok || !b.data?.ok) { [v.name, v.note] = o; app.dataset.cv = ''; render(); toast('No se ha podido guardar.'); } else toast('Guardado'); } });
+    // la lista de chats se recarga cada 20 s y cambia los objetos: se cambia el chat que hay AHORA en la lista, no el de cuando se abrió
+    // (antes, si la lista se había recargado, el nombre se guardaba pero en pantalla seguía el anterior, sin ningún aviso)
+    save: async (n, d) => { const cur = () => (S.vchats || []).find(x => x.id === v.id) || v; (S.vPend ||= {})[v.id] = { name: n, note: d, t: Date.now() };
+      const o = [cur().name, cur().note]; cur().name = n; cur().note = d; app.dataset.cv = ''; render();
+      const [a, b] = await Promise.all([save2(() => sb.rpc('visitor_rename', { p_chat: v.id, p_name: n }), 'visitor_rename'), save2(() => sb.rpc('visitor_note', { p_chat: v.id, p_note: d }), 'visitor_note')]);
+      if (!a.data?.ok || !b.data?.ok) { delete S.vPend[v.id]; [cur().name, cur().note] = o; app.dataset.cv = ''; render(); toast('No se ha podido guardar.'); } else toast('Guardado'); } });
   $('#cm').onclick = () => {
     $('#overlay').innerHTML = `<div class="sheet keep" id="cms"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))" onclick="event.stopPropagation()">
       ${v.group && v.fixed ? `<button class="btn" id="ginv" style="margin-bottom:8px;background:#1aa3d9">📲 Invitar a este grupo (QR)</button>` : ''}

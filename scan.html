@@ -95,6 +95,23 @@ body{background:#121517;color:#e8eaed}
 .status{color:#9aa0a6}
 .act{position:relative;background:var(--ac)!important;border:0;color:#fff!important;box-shadow:none!important;overflow:visible}.act .bfr{inset:-5px}.act .bfr i{width:18px;height:18px}.acts{gap:14px;padding:0 6px}
 .act svg{color:#fff;fill:currentColor}
+/* 03-12-2026 · página más limpia: un solo marco (el de la tarjeta), con los boomerangs ENCIMA del borde del fondo amarillo y unidos
+   por una línea de circulitos muy juntos, como la estela del icono; los botones van sin esquinas */
+.act .bfr{display:none}
+.card.info{border-radius:12px}
+.card.info>.bfr{inset:-2px}.card.info>.bfr i{width:34px;height:34px}
+.card.info>.bfr::before,.card.info>.bfr::after{content:'';position:absolute;opacity:.9;pointer-events:none}
+.card.info>.bfr::before{left:31px;right:31px;top:-.5px;bottom:-.5px;background:radial-gradient(circle,#e8b923 1.25px,transparent 1.7px) 0 0/5px 4px repeat-x,radial-gradient(circle,#e8b923 1.25px,transparent 1.7px) 0 100%/5px 4px repeat-x}
+.card.info>.bfr::after{top:31px;bottom:31px;left:-.5px;right:-.5px;background:radial-gradient(circle,#e8b923 1.25px,transparent 1.7px) 0 0/4px 5px repeat-y,radial-gradient(circle,#e8b923 1.25px,transparent 1.7px) 100% 0/4px 5px repeat-y}
+/* los botones que haya se reparten todo el ancho: uno ocupa todo, dos la mitad cada uno… */
+.acts{display:flex!important}.acts .act{flex:1 1 0;min-width:0}.acts .act.hidden{display:none}
+/* barra de escribir como la de la app cuando el código tiene chat: el botón del boomerang envía e inicia el chat */
+.ws.comp{padding:5px 5px 5px 18px}.ws.comp input{font-style:normal}
+.sendbm{width:46px;height:46px;flex:none;border-radius:50%;border:0;background:#2fc23a;color:#fff;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sendbm svg{width:26px;height:26px;display:block}.sendbm:disabled{opacity:.6}
+.bmout{position:fixed;left:0;top:0;z-index:60;pointer-events:none;color:#2fc23a;will-change:transform}
+.brand .pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 7px;border:1px solid #3a3f44;border-radius:22px;background:#1b1e21}.brand .pill .ar{color:#9aa0a6;font-size:19px;line-height:1;margin-left:1px}
+a.brand{text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* botones de envío pegados al cuadro de escribir (antes quedaban abajo del todo) y rellenos de su color */
 .dlc{display:flex;align-items:center;gap:12px;margin:12px 0 4px;padding:12px 14px;border-radius:16px;background:#f1f8ff;border:1px solid #cfe3f7;color:#1d1f22;text-decoration:none}.dlc img{width:40px;height:40px;border-radius:10px;flex:none}.dlc span{flex:1;font-size:14px;line-height:1.35;color:#555}.dlc b{display:block;color:#1d1f22;font-size:15px}.dlc i{font-style:normal;font-weight:700;background:#1f86e0;color:#fff;border-radius:20px;padding:8px 14px;font-size:14px}
 .acts{margin-top:14px!important}.status:empty{min-height:0}.act .bfr svg{color:inherit}.act{font-size:16px!important}
@@ -184,6 +201,11 @@ window.S2C_TR = {
   '✅ Ya está solucionado · detener la alerta': ['✅ It’s sorted · stop the alert', '✅ C’est réglé · arrêter l’alerte', '✅ Hat sich erledigt · Alarm stoppen', '✅ Tutto risolto · ferma l’avviso', '✅ Já está resolvido · parar o alerta'],
   'Llamar por la app': ['Call through the app', 'Appeler via l’app', 'Über die App anrufen', 'Chiama tramite l’app', 'Ligar pela app'],
   'Enviar alerta': ['Send alert', 'Envoyer une alerte', 'Alarm senden', 'Invia avviso', 'Enviar alerta'],
+  'Enviar mail': ['Send email', 'Envoyer un e-mail', 'E-Mail senden', 'Invia e-mail', 'Enviar e-mail'],
+  'Iniciar chat': ['Start chat', 'Démarrer le chat', 'Chat starten', 'Inizia chat', 'Iniciar chat'],
+  'Abrir chat': ['Open chat', 'Ouvrir le chat', 'Chat öffnen', 'Apri chat', 'Abrir chat'],
+  'Escribe al dueño…': ['Write to the owner…', 'Écrivez au propriétaire…', 'Schreib dem Besitzer…', 'Scrivi al proprietario…', 'Escreve ao dono…'],
+  'Enviar y abrir el chat': ['Send and open the chat', 'Envoyer et ouvrir le chat', 'Senden und Chat öffnen', 'Invia e apri la chat', 'Enviar e abrir o chat'],
   'Ni el dueño ni tú veis el teléfono o el email del otro.': ['Neither you nor the owner can see each other’s phone number or email.', 'Ni vous ni le propriétaire ne voyez le numéro ou l’e-mail de l’autre.', 'Weder du noch der Besitzer seht die Nummer oder E-Mail des anderen.', 'Né tu né il proprietario vedete il numero o l’email dell’altro.', 'Nem tu nem o dono veem o número ou o email do outro.'],
   'Instala la app Scan2Com': ['Install the Scan2Com app', 'Installez l’app Scan2Com', 'Installiere die Scan2Com-App', 'Installa l’app Scan2Com', 'Instala a app Scan2Com'],
   'Crea tus propios códigos y recibe los avisos al momento': ['Create your own codes and get alerts instantly', 'Créez vos propres codes et recevez les alertes aussitôt', 'Erstelle eigene Codes und erhalte Benachrichtigungen sofort', 'Crea i tuoi codici e ricevi gli avvisi all’istante', 'Cria os teus próprios códigos e recebe os avisos na hora'],
@@ -533,7 +555,7 @@ const LOGO = `<img src="/app/logo.png" width="28" height="28" alt="Scan2Com">`;
 const I = {
   mail: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v14H3z" opacity=".25"/><path d="M3 5h18v2l-9 6-9-6zM3 9l9 6 9-6v10H3z"/></svg>',
   alert: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9z"/><path d="M15 8.5a4 4 0 0 1 0 7M17.5 6a7.5 7.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
-  chat: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v11H8l-4 4z"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4h14v9h-3v3l-3-3H7z"/><path d="M3 9h3v6h7v3H8l-3 3v-3H3z"/><path d="M10 7.5h8M10 10h6" fill="none" style="stroke:var(--ac,#2fc23a)" stroke-width="1.5" stroke-linecap="round"/></svg>',   // el icono de chat de la app (dos bocadillos)
   call: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>',
   spin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 3a9 9 0 1 0 9 9" stroke-linecap="round"/></svg>'
 };
@@ -563,6 +585,14 @@ const id = (location.pathname.match(/\/s\/([A-Za-z0-9]+)/i) || [])[1] || new URL
 let code = null, status = '', statusErr = false, busy = false, view = 'home', sentOk = false;
 // enlace para instalar la app tras enviar algo. Cuando estén publicadas, cambiar a la Play Store y a la App Store
 const STORE = { android: '/descargar/', ios: '/descargar/' };
+// «Scan2Com» de arriba (03-12-2026): en Android abre la app (en este mismo código) si está instalada y, si no, la página de descarga;
+// en iPhone y ordenadores, la página de descarga. Dentro de la app no hace nada.
+const brandHref = () => { if (window.Capacitor?.isNativePlatform?.()) return '';
+  if (/Android/i.test(navigator.userAgent)) { const path = location.pathname + location.search;
+    return 'intent://scan2com.com' + path + '#Intent;scheme=https;package=com.scan2com.app;S.browser_fallback_url=' + encodeURIComponent(SITE_DL()) + ';end'; }
+  return '/descargar/'; };
+const SITE_DL = () => location.origin + '/descargar/';
+const BRAND = () => { const h = brandHref(); return h ? `<a class="brand" href="${h}"><span class="pill">${BLOGO} Scan2Com <span class="ar">›</span></span></a>` : `${BRAND()}`; };
 const dlCard = () => window.Capacitor?.isNativePlatform?.() ? '' : `<a class="dlc" href="${/iPhone|iPad|iPod/i.test(navigator.userAgent) ? STORE.ios : STORE.android}"><img src="/app/logo.png" alt=""><span><b>${t('¿Quieres tus propios códigos?')}</b>${t('Pide acceso a la beta')}</span><i>${t('Descargar')}</i></a>`;
 const chatKey = () => 'scan2com_chat_' + id;
 let chat = null; try { chat = JSON.parse(localStorage.getItem(chatKey())); } catch (e) {}
@@ -611,7 +641,7 @@ function render() {
   // chat de grupo: solo con la app (así todos reciben los avisos de los mensajes nuevos)
   if (code.group && !off) {
     const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-    app.innerHTML = `<div class="brand">${BLOGO} Scan2Com</div>
+    app.innerHTML = `${BRAND()}
       <div class="card info">${FRAMEW(Array(4).fill('#e8b923'))}<h1>${esc(code.public_name || t('Chat de grupo'))}</h1>${code.public_desc ? `<p>${esc(code.public_desc)}</p>` : ''}</div>
       <div class="card" style="text-align:center"><div style="font-size:40px">👥</div><h2 style="margin:6px 0">${t('Esto es un chat de grupo')}</h2>
         <p>${t('Para entrar, <b>instala la app de Scan2Com</b> y escanea este código <b>desde la app</b>. Así recibirás los mensajes del grupo en tu móvil.')}</p>
@@ -620,19 +650,21 @@ function render() {
     return;
   }
   const any = (!off && (ch.mail || ch.alert || ch.chat)) || !!AUTH;
+  const COMP = !off && ch.chat && !chat;   // con chat y sin chat abierto todavía: la barra de escribir de la app en vez del botón «Chat»
   app.innerHTML = `
-    <div class="brand">${BLOGO} Scan2Com</div>
+    ${BRAND()}
     ${off ? `<div class="offbox"><div class="offic"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></div><div class="offt">${code.schedule ? t('Fuera de horario') : t('Código desactivado temporalmente')}</div><div class="offs">${code.schedule ? schedTxt(code.schedule) : t('El dueño lo ha apagado: ahora no se le puede escribir.')}</div></div>` : ''}
     <div class="card info">${FRAMEW(Array(4).fill('#e8b923'))}${carPic(code.car, code.car_stk)}${code.photo && !off ? `<img src="${esc(code.photo)}" alt="" style="width:72px;height:72px;border-radius:12%;object-fit:cover;display:block;margin:0 auto 8px">` : ''}<h1>${esc(code.public_name || 'Scan2Com')}</h1>${off ? '' : `<p>${esc(code.public_desc || '')}</p>`}</div>
-    ${any ? `<div class="ws"><input id="ws" placeholder="${t('Escribe y envía')}" maxlength="1000"></div>` : ''}
+    ${COMP ? `<div class="ws comp"><input id="ws" placeholder="${t('Escribe al dueño…')}" maxlength="1000"><button class="sendbm" id="bSend" aria-label="${t('Enviar y abrir el chat')}"><svg viewBox="-64 -64 128 128"><path d="${BMP2}" fill="currentColor" transform="rotate(225) translate(-27 -27)"/></svg></button></div>`
+      : any ? `<div class="ws"><input id="ws" placeholder="${t('Escribe y envía')}" maxlength="1000"></div>` : ''}
     <div id="cool" style="text-align:center;color:#b07800;font-size:15px;min-height:0"></div>
     <div class="status ${statusErr ? 'err' : ''}">${esc(status)}${pending && !statusErr ? '<div style="font-size:14px;margin-top:4px">' + t('Esperando a que el dueño lo lea') + '<span class="wait"></span></div>' + (readKind === 'alert' ? '<button id="evx" style="margin-top:10px;font:inherit;font-size:15px;font-style:normal;font-weight:600;border:0;border-radius:22px;padding:9px 16px;background:#e8f6e7;color:#1a9c16;cursor:pointer">' + t('✅ Ya está solucionado · detener la alerta') + '</button>' : '') : ''}</div>
     ${sentOk && !statusErr ? dlCard() : ''}
     ${!off && ch.call && code.call_app ? `<button class="act call appcall" id="bCall">${FRAMEW(Array(4).fill('#2fc23a'))}${I.call}${t('Llamar por la app')}</button>` : !off && ch.call && code.phone ? `<div class="callrow"><a class="act call" href="tel:${esc(code.phone)}">${I.call}${esc(code.phone)}</a></div>` : ''}
     <div class="acts">
-      <button class="act mail ${off || !ch.mail ? 'hidden' : ''}" id="bMail">${FRAMEW(Array(4).fill('#1f86e0'))}${I.mail}Mail</button>
+      <button class="act mail ${off || !ch.mail ? 'hidden' : ''}" id="bMail">${FRAMEW(Array(4).fill('#1f86e0'))}${I.mail}${t('Enviar mail')}</button>
       <button class="act alert ${off || !ch.alert ? 'hidden' : ''} ${busy ? 'busy' : ''}" id="bAlert">${FRAMEW(Array(4).fill('#e8352b'))}${busy ? I.spin : I.alert}${t('Enviar alerta')}</button>
-      <button class="act chat ${(off && !chat) || !ch.chat ? 'hidden' : ''}" id="bChat">${FRAMEW(Array(4).fill('#2fc23a'))}${I.chat}Chat${chat ? ' ·' : ''}</button>
+      <button class="act chat ${(off && !chat) || !ch.chat || COMP ? 'hidden' : ''}" id="bChat">${FRAMEW(Array(4).fill('#2fc23a'))}${I.chat}${chat ? t('Abrir chat') : t('Iniciar chat')}</button>
     </div>
     ${AUTH ? `<button class="act" id="bPol" style="background:#0b2a6b;color:#fff;width:100%;height:64px;margin-top:10px;flex-direction:row;gap:10px;justify-content:center"><img src="/app/img2014/police.png" width="26" height="30" alt="">Aviso de autoridad</button><div style="font-size:12px;color:#777;text-align:center;margin-top:4px">${esc(AUTH.body)} · agente ${esc(AUTH.badge)}. Suena aunque el código esté apagado.</div>` : ''}
     <div class="foot">${t('Ni el dueño ni tú veis el teléfono o el email del otro.')}</div>
@@ -642,6 +674,15 @@ function render() {
   if ($('#bPol')) $('#bPol').onclick = policeAlert;
   $('#bMail').onclick = () => { view = 'mail'; render(); };
   $('#bChat').onclick = openChat;
+  if ($('#bSend')) {   // enviar desde la barra: el boomerang sale volando (verde → gris, como en la app) y se abre el chat con el mensaje
+    const go = async () => { const b = $('#bSend'); if (b.disabled) return; if (!wsText()) { $('#ws').focus(); return; } b.disabled = true;
+      try { const r = b.getBoundingClientRect(), f = document.createElement('div'); f.className = 'bmout'; f.innerHTML = b.innerHTML; f.firstElementChild.style.cssText = 'width:26px;height:26px;display:block'; document.body.appendChild(f);
+        const x0 = r.left + 10, y0 = r.top + 10;
+        f.animate([{ transform: `translate(${x0}px,${y0}px) rotate(0deg) scale(1.3)`, color: '#2fc23a' }, { transform: `translate(${x0 - 120}px,${y0 - 60}px) rotate(-360deg)`, color: '#9aa0a6', offset: .45 }, { transform: `translate(${-40}px,${y0 - 90}px) rotate(-900deg)`, color: '#1f86e0' }], { duration: 650, easing: 'ease-in', fill: 'forwards' }).finished.then(() => f.remove(), () => f.remove());
+        await new Promise(z => setTimeout(z, 450)); } catch (e) {}
+      await openChat(); };
+    $('#bSend').onclick = go; $('#ws').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+  }
   if ($('#bCall')) $('#bCall').onclick = callOwner;
 }
 
@@ -679,7 +720,7 @@ function watchRead(eventId, token, kind) {
   }, 4000);
 }
 function renderRead() {
-  app.innerHTML = `<div class="brand">${BLOGO} Scan2Com</div>
+  app.innerHTML = `${BRAND()}
     <div class="tick"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#2fc23a"/><path d="M34 62l17 17 36-38" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <h2>${readKind === 'alert' ? t('Alerta recibida') : t('Mensaje leído')}</h2>
       <p style="margin:0;color:#555">${t('El dueño de “{n}” ya lo ha visto. ¡Gracias por avisar!', { n: esc(code.public_name) })}</p></div>

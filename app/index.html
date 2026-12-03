@@ -1951,7 +1951,7 @@ async function loadAll() {
     S.zone = !!g.data?.optin; S.zoneAt = g.data?.optin_at || null; S.zrole = ad.data || null; S.admin = !!(ad.data && (ad.data.admin || (ad.data.groups || []).length)); sb.rpc('can_see_feedback').then(r => { S.fbView = r.data === true; }, () => {}); S.zalerts = Array.isArray(z.data) ? z.data : []; } catch (e) { S.zalerts = S.zalerts || []; }
   // pestaña ENVÍOS: solo para las cuentas que pueden enviar avisos por zona; ven el historial de todos los avisos enviados
   if (S.admin) { if (!TABS.includes('sent')) TABS.push('sent'); try { const h = await sb.rpc('zone_history'); S.zhist = h.data?.items || []; } catch (e) { S.zhist = S.zhist || []; } } else if (S.tab === 'sent') S.tab = 'codes';
-  S.codes = c.data || []; S.chats = ch.data || []; loadGMembers(); S.favs = new Set((f.data || []).map(x => x.chat_id)); S.events = ev.data || []; S.places = pl.data || [];
+  S.codes = c.data || []; S.chats = ch.data || []; loadGMembers(); S.favs = new Set((f.data || []).map(x => x.chat_id)); S.events = await evMerge(ev.data || []); S.places = pl.data || [];
   const local = (await IDB.get(histKey())) || {};
   const srv = {}, ids = S.chats.map(x => x.id);
   if (ids.length) {
@@ -2246,12 +2246,12 @@ function subscribe() {
       if (S.view?.t === 'chat' && S.view.id === r.chat_id) render(true);
     })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'events' }, ({ new: e }) => {
-      const i = S.events.findIndex(x => x.id === e.id); if (i >= 0) S.events[i] = { ...S.events[i], ...e };
+      const i = S.events.findIndex(x => x.id === e.id); if (i >= 0) S.events[i] = { ...S.events[i], ...e }; evSave();
       if (e.cancelled_at && S.alarm?.id === e.id) { sirenOff(); S.alarm = null; toast('✅ Alerta resuelta: quien te avisó dice que ya está solucionado.'); }
       render(true);
     })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'events' }, ({ new: e }) => {
-      S.events.unshift(e); const code = codeOf(e.code_id);
+      S.events.unshift(e); evSave(); const code = codeOf(e.code_id);
       if (e.kind === 'alert' || e.kind === 'call' || e.kind === 'police') {
         // con la app en pantalla suena aquí mismo; en la app Android se espera un momento por si ya salió la sirena nativa a pantalla completa
         const ring = () => { if (S.alarm?.id === e.id || e.read_at) return; S.alarm = e; sirenOn(); render(true); };
@@ -5594,7 +5594,7 @@ function appBack() {
 history.pushState({ sa: 1 }, '');
 addEventListener('popstate', () => { if (appBack()) history.pushState({ sa: 1 }, ''); });
 if (NATIVE && window.Capacitor.Plugins.App) window.Capacitor.Plugins.App.addListener('backButton', () => { if (!appBack()) window.Capacitor.Plugins.App.minimizeApp(); });
-const TERMS_V = '2026-12-02a';
+const TERMS_V = '2026-12-03';
 async function checkTerms() {
   if (S.terms === TERMS_V) return;
   if (ls.get('sa_terms_ok_' + (S.user.email || '').toLowerCase(), '') === TERMS_V) { await sb.rpc('accept_terms', { p_version: TERMS_V }); S.terms = TERMS_V; return; }
@@ -5638,7 +5638,14 @@ function sirenOff() { if (!siren) return; clearInterval(siren.iv); clearInterval
 // si el navegador bloqueó el sonido, el primer toque en la pantalla de alarma lo arranca
 document.addEventListener('pointerdown', () => { if (siren && siren.a.state === 'suspended') siren.a.resume().catch(() => {}); }, true);
 document.addEventListener('click', e => { if (e.target.id === 'aok') { sirenOff(); const id = S.alarm?.id; S.alarm = null; S.tab = 'alerts'; S.view = null; render(); if (id) markRead([id]); } });
-async function markRead(ids) { ids = ids.filter(Boolean); if (!ids.length) return; const now = new Date().toISOString(); S.events.forEach(e => { if (ids.includes(e.id)) e.read_at = e.read_at || now; }); await sb.rpc('mark_events_read', { p_ids: ids }); }
+/* AVISOS guardados en el móvil (03-12-2026): el servidor borra los mensajes de Mail al leerse y las alertas a los 30 días,
+   así que la app guarda su propia copia y junta lo del servidor con lo que ya tenía */
+const evKey = () => 'ev_' + (S.user?.id || '');
+async function evMerge(srv) { let loc = []; try { loc = (await IDB.get(evKey())) || []; } catch (e) {}
+  const m = new Map(); loc.forEach(e => m.set(e.id, e)); srv.forEach(e => m.set(e.id, { ...(m.get(e.id) || {}), ...e }));
+  const all = [...m.values()].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')).slice(0, 300); evSave(all); return all; }
+let evT; function evSave(list) { clearTimeout(evT); evT = setTimeout(() => { try { IDB.set(evKey(), (list || S.events || []).slice(0, 300)); } catch (e) {} }, 400); }
+async function markRead(ids) { ids = ids.filter(Boolean); if (!ids.length) return; const now = new Date().toISOString(); S.events.forEach(e => { if (ids.includes(e.id)) e.read_at = e.read_at || now; }); evSave(); await sb.rpc('mark_events_read', { p_ids: ids }); }
 
 /* ---------- versión: ¿está instalada la última? ---------- */
 // la app se actualiza siempre desde Google Play (la instalada desde Play no acepta el APK de la web: otra firma)

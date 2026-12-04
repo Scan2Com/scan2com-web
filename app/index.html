@@ -2293,6 +2293,12 @@ const WSL = [
   ['💬', 'Más que mensajería', 'Y cosas que no has visto: sabes cuánto han escuchado tu audio y si la foto es de la cámara o de la galería.', 3],
   ['🪃', 'El boomerang', 'Va y vuelve: sabes si llegó, si lo leyó y cuánto escuchó.', 6],
   ['🔗', 'Conecta lo físico con lo virtual', 'Esta nueva tecnología une cualquier objeto con tu móvil. Toca los boomerangs de colores de arriba y lo verás.', 5],
+  // cada medio, conectado con su simulación del logo de arriba
+  ['🚨', 'Avisos al instante', 'Alguien ve tu coche con las luces puestas y te avisa al momento, sin saber tu número.', 'd:alert'],
+  ['💬', 'Chats y llamadas', 'Quien escanea te escribe o te llama desde su móvil, sin saber tu número.', 'd:chat'],
+  ['ℹ️', 'Tu información', 'Quien escanea ve solo lo que tú decidas: un nombre, una foto, una descripción.', 'd:info'],
+  ['✉️', 'Mensajes a tu buzón', 'Te dejan un mensaje en la app aunque no la tengan instalada.', 'd:mail'],
+  ['🌐', 'Enlaces dinámicos', 'El código abre la web que tú elijas, y la cambias sin reimprimir la pegatina.', 'd:web'],
   ['💡', 'Nueva tecnología, nuevos usos', 'Usos que nunca has conocido. Explóralos: hay un montón.', 2]];
 // «Ver más» de cada pestaña del carrusel
 function wsMore(ic, title, items) {
@@ -2533,12 +2539,12 @@ function renderAuth() {
       <div class="feat feat5">${[['Alert', '#e8352b', IC.alert(26)], ['Chat y<br>llamadas', '#2fc23a', '<span class="fi2">' + IC.chat(26) + IC.phone(26) + '</span>'], ['Info', '#e8b923', IC.info(26)], ['Mail', '#1f86e0', IC.mail(26)], ['Enlaces<br>dinámicos', '#e0249a', IC.globe(26)]].map(([l, c, i]) => `<span><div class="fi" style="color:${c}">${i}</div><i style="color:${c}">${l}</i></span>`).join('')}</div>
       <div class="lz${S.lzDone ? ' done' : ''}" id="lz" aria-label="Nueva tecnología, nuevas propiedades, nuevos usos. GRATIS.">${['Nueva tecnología', 'Nuevas propiedades', 'Nuevos usos', 'GRATIS'].map((t, i) => `<div class="lzl${i === 3 ? ' lzg' : ''}" style="--i:${i}"><span>${t}</span><i></i></div>`).join('')}</div>
       <div class="wsl lzp${S.lzDone ? ' done' : ''}" id="wsl">
-        <div class="wsc" id="wsc">${WSL.map(([e, t, d, how], k) => `<div class="wss${k === wi ? ' on' : ''}"><b>${e} ${t}</b><div>${d}</div>${how === 3 ? wsDemo() : ''}${how ? `<a href="#" class="wsmore" data-m="${how}">${how === 6 ? 'Ver simulación ›' : 'Ver más ›'}</a>` : ''}</div>`).join('')}<span class="wstk" id="wstk">${IC.check(18)}</span></div>
+        <div class="wsc" id="wsc">${WSL.map(([e, t, d, how], k) => `<div class="wss${k === wi ? ' on' : ''}"><b>${e} ${t}</b><div>${d}</div>${how === 3 ? wsDemo() : ''}${how ? `<a href="#" class="wsmore" data-m="${how}">${String(how).startsWith('d:') ? '👆 Toca el boomerang ' + ({ alert: 'rojo', chat: 'verde', info: 'amarillo', mail: 'azul', web: 'del centro' })[how.slice(2)] + ' de arriba ›' : how === 6 ? 'Ver simulación ›' : 'Ver más ›'}</a>` : ''}</div>`).join('')}<span class="wstk" id="wstk">${IC.check(18)}</span></div>
         <div class="wsn"><button class="wsa" id="wsP" aria-label="Anterior">${BMA(-45, 28)}</button><div class="wsd" id="wsd">${WSL.map((x, k) => `<i${k === wi ? ' class="on"' : ''}></i>`).join('')}</div><button class="wsa" id="wsN" aria-label="Siguiente">${BMA(135, 28)}</button></div>
       </div>
       ${S.pres && S.user ? '<div class="row2" style="margin-top:auto"><button class="btn" id="gX">Volver a la app</button></div></div>' : '<div class="row2" style="margin-top:auto"><button class="btn light" id="gL">Entrar</button><button class="btn" id="gR">Crear cuenta</button></div></div>'}`;
     app.querySelectorAll('[data-dm]').forEach(b => b.onclick = () => demoShow(b.dataset.dm));
-    app.querySelectorAll('.wsmore').forEach(x => x.onclick = e => { e.preventDefault(); ({ 1: privHow, 2: usosHow, 3: moreHow, 4: anonHow, 5: portalHow, 6: bmHelp, 7: dataHow })[x.dataset.m](); });
+    app.querySelectorAll('.wsmore').forEach(x => x.onclick = e => { e.preventDefault(); if (x.dataset.m.startsWith('d:')) { app.querySelector('.welcome')?.scrollTo?.({ top: 0, behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); return demoShow(x.dataset.m.slice(2)); } ({ 1: privHow, 2: usosHow, 3: moreHow, 4: anonHow, 5: portalHow, 6: bmHelp, 7: dataHow })[x.dataset.m](); });
     // carrusel de la entrada: se pasa con los dos boomerangs o deslizando; no se mueve solo
     const wsGo = d => { S.wsl = ((S.wsl || 0) + d + WSL.length) % WSL.length; app.querySelectorAll('#wsc .wss').forEach((x, k) => x.classList.toggle('on', k === S.wsl)); app.querySelectorAll('#wsd i').forEach((x, k) => x.classList.toggle('on', k === S.wsl)); };
     $('#wsP').onclick = () => { wsGo(-1); wsFly(-1); }; $('#wsN').onclick = () => { wsGo(1); wsFly(1); };

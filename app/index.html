@@ -2530,8 +2530,8 @@ function demoRename(box) {
 }
 function demoClose() { demoStop(); const box = $('#demo'); if (box) box.innerHTML = ''; app.querySelector('.welcome')?.classList.remove('demoing'); }
 // zonas táctiles sobre el icono: arriba izq. azul (Mail), arriba der. verde (Chat), abajo izq. rojo (Alert), abajo der. amarillo (Info), centro (web)
-const demoLogo = s => `<div class="dlogo" style="width:${s}px;height:${s}px">${LOGO(s)}${[['alert', 0, 1]].map(([k, x, y]) => `<button class="dlz" data-dm="${k}" style="${x ? 'right' : 'left'}:0;${y ? 'bottom' : 'top'}:0" aria-label="${DEMO_TXT[k][1]}"></button>`).join('')}</div>
-  <div class="dhint" id="dhint">👆 Toca el boomerang rojo para ver cómo funciona una alerta</div><div id="demo"></div>`;
+const demoLogo = s => `<div class="dlogo" style="width:${s}px;height:${s}px">${LOGO(s)}${[['mail', 0, 0], ['chat', 1, 0], ['alert', 0, 1], ['info', 1, 1]].map(([k, x, y]) => `<button class="dlz" data-dm="${k}" style="${x ? 'right' : 'left'}:0;${y ? 'bottom' : 'top'}:0" aria-label="${DEMO_TXT[k][1]}"></button>`).join('')}<button class="dlz dlc" data-dm="web" aria-label="${DEMO_TXT.web[1]}"></button></div>
+  <div class="dhint" id="dhint">👆 Toca un boomerang de color (o el centro) para ver cómo funciona</div><div id="demo"></div>`;
 function renderAuth() {
   if (S.screen === 'welcome') {
     const wi = S.wsl || 0;

@@ -3471,7 +3471,7 @@ async function renderEdit() {
       ${NATIVE ? `<div id="btcfg" style="display:${c.bt_auto ? 'block' : 'none'};margin-left:30px">
         <div class="hint" id="btperm" style="margin:2px 0 10px">Comprobando permisos…</div>
         <label class="req">Seleccionar Bluetooth del vehículo</label><select id="f8">${btOptions(c.bt_addr, c.bt_name)}</select>
-        <div class="hint">Se activa a los 30 segundos de desconectarse, salvo en tus lugares seguros (casa, parking…).</div>
+        <div class="hint">El QR se activa a los 30 segundos de desconectarse, salvo en tus lugares seguros (casa, parking…).</div>
         <div class="hint" id="plh">${placesHint()}</div>
         <button type="button" class="btn sm teal" id="pladd" style="margin-top:6px">${IC.lock(16)} Añadir un lugar seguro</button></div>`
       : ''}

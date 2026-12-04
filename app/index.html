@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#1e1e1e">
+<meta name="theme-color" content="#171b1d">
 <script>try { if ((localStorage.getItem('sa_theme') || 'dark') === 'dark') document.documentElement.classList.add('dark'); } catch (e) { document.documentElement.classList.add('dark'); }</script>
 <title>Scan2Com — Mis códigos</title>
 <link rel="manifest" href="/app/manifest.json">
@@ -1556,6 +1556,10 @@ async function fbList() {
 
 /* ---------------- coche: Bluetooth + lugares seguros (app Android) ---------------- */
 const AUTO = () => NATIVE && window.Capacitor.Plugins.ScanAuto;
+// barra de arriba del móvil (hora, batería) del mismo color que la barra de la app, en modo claro y oscuro
+function sysBar() { const d = document.documentElement.classList.contains('dark'), c = d ? '#171b1d' : '#ffffff';
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', c); try { AUTO()?.statusBar?.({ color: c, light: !d }); } catch (e) {} }
+setTimeout(sysBar, 300);
 function btOptions(cur, curName) {
   const list = S.btList || []; const has = list.some(d => d.addr === cur);
   return `<option value="">${S.btList ? 'Elige el Bluetooth de tu vehículo…' : 'Cargando dispositivos…'}</option>` + (cur && !has ? `<option value="${esc(cur)}" data-name="${esc(curName || '')}" selected>${esc(curName || cur)}</option>` : '') +
@@ -3468,7 +3472,7 @@ function accountMenu() {
   $('#am').onclick = () => { $('#overlay').innerHTML = ''; };
   $('#sp').onclick = placesSheet;
   $('#zn').onclick = () => S.zone && S.av && (S.av.loc === false || S.av.locOn === false) ? zoneHelp() : zoneSheet();
-  $('#thm').onclick = () => { const d = !document.documentElement.classList.contains('dark'); document.documentElement.classList.toggle('dark', d); try { localStorage.setItem('sa_theme', d ? 'dark' : 'light'); } catch (e) {} accountMenu(); };
+  $('#thm').onclick = () => { const d = !document.documentElement.classList.contains('dark'); document.documentElement.classList.toggle('dark', d); sysBar(); try { localStorage.setItem('sa_theme', d ? 'dark' : 'light'); } catch (e) {} accountMenu(); };
   if ($('#ver')) $('#ver').onclick = async () => { $('#overlay').innerHTML = ''; await checkVersion(true); };
   $('#rh').onclick = helpsMenu;
   if ($('#fbl0')) $('#fbl0').onclick = fbList;

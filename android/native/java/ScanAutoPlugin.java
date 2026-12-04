@@ -141,6 +141,27 @@ public class ScanAutoPlugin extends Plugin {
         r.put("step", "done"); call.resolve(r);
     }
 
+    /** Color de la barra de arriba del móvil (hora, batería) igual que la barra de la app; iconos oscuros si el fondo es claro (Luis 05-12) */
+    @PluginMethod
+    public void statusBar(PluginCall call) {
+        final String col = call.getString("color", "#171b1d"); final boolean light = Boolean.TRUE.equals(call.getBoolean("light", false));
+        getActivity().runOnUiThread(() -> {
+            try {
+                android.view.Window w = getActivity().getWindow();
+                w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+                w.setStatusBarColor(android.graphics.Color.parseColor(col));
+                if (Build.VERSION.SDK_INT >= 30 && w.getInsetsController() != null) {
+                    int f = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
+                    w.getInsetsController().setSystemBarsAppearance(light ? f : 0, f);
+                } else if (Build.VERSION.SDK_INT >= 23) {
+                    android.view.View d = w.getDecorView(); int v = d.getSystemUiVisibility();
+                    d.setSystemUiVisibility(light ? (v | android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) : (v & ~android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR));
+                }
+            } catch (Exception ignored) {}
+        });
+        call.resolve();
+    }
+
     /** ¿Está encendido el Bluetooth del móvil? (sin él no salen los dispositivos emparejados) */
     private boolean btOn() {
         try { BluetoothManager bm = (BluetoothManager) getContext().getSystemService(Context.BLUETOOTH_SERVICE); BluetoothAdapter ad = bm != null ? bm.getAdapter() : null; return ad != null && ad.isEnabled(); }

@@ -1164,8 +1164,10 @@ function bindCompose(chatId, sendBody) {
     const p = attachPanel(cmp, 'emj'); if (!p) return; inp.blur();
     const tabs = k => `<div class="emt">${EMOJI.map((c, i) => `<button data-c="${i}" class="${i === k ? 'on' : ''}">${c[0]}</button>`).join('')}<button data-c="-1" class="emta${k === -1 ? ' on' : ''}" title="Animados"><i></i><i></i><i></i><b class="emtr"><span class="e">🚀</span></b></button><button data-bk title="Borrar">⌫</button></div>`;
     // «Animados»: mismas categorías que el selector; al elegir uno, sustituye al boomerang del botón de enviar
-    let asub = 0; const show = (k, sb) => { if (sb !== undefined) asub = sb; p.innerHTML = tabs(k) + (k === -1 ? '<div class="emt ems">' + EMO_ANIM.map(([c], i) => '<button data-as="' + i + '" class="' + (i === asub ? 'on' : '') + '">' + c + '</button>').join('') + '</div><div class="emg">' + EMO_ANIM[asub][1].split(' ').map(e => '<button data-a="' + e + '" class="' + (V2.anim === e ? 'on' : '') + '"><span class="emr ' + emoKind(e) + ' rest"><span class="fl">' + emoH(e) + '</span></span></button>').join('') + '</div>' : `<div class="emg">${EMOJI[k][1].split(' ').map(e => `<button data-e>${e}</button>`).join('')}</div>`); };
+    let asub = 0, cur = 0; const show = (k, sb) => { cur = k; setTimeout(() => p.querySelector('.emt .on')?.scrollIntoView({ inline: 'center', block: 'nearest' }), 0); if (sb !== undefined) asub = sb; p.innerHTML = tabs(k) + (k === -1 ? '<div class="emt ems">' + EMO_ANIM.map(([c], i) => '<button data-as="' + i + '" class="' + (i === asub ? 'on' : '') + '">' + c + '</button>').join('') + '</div><div class="emg">' + EMO_ANIM[asub][1].split(' ').map(e => '<button data-a="' + e + '" class="' + (V2.anim === e ? 'on' : '') + '"><span class="emr ' + emoKind(e) + ' rest"><span class="fl">' + emoH(e) + '</span></span></button>').join('') + '</div>' : `<div class="emg">${EMOJI[k][1].split(' ').map(e => `<button data-e>${e}</button>`).join('')}</div>`); };
     show(0);
+    // deslizar el dedo de derecha a izquierda pasa al grupo siguiente (y al revés); después de los grupos vienen los animados
+    swipeX(p, d => { const L = EMOJI.length, i = cur === -1 ? L : cur, n = Math.max(0, Math.min(L, i + d)); if (n !== i) show(n === L ? -1 : n); }, '.emt');
     p.onpointerdown = e => e.preventDefault();   // no quita la selección del campo de texto
     p.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
@@ -4549,6 +4551,11 @@ function v2AvHtml(spec, name, s, k, blocked) {
   if (t === 'e') return '<span class="cav emo" style="' + st + '">' + esc(v) + '</span>';
   return '<span class="cav msk" style="' + st + ';color:' + esc(v) + ';background:color-mix(in srgb,' + esc(v) + ' 16%,transparent)">' + MASKSVG + '</span>';
 }
+// gesto horizontal sobre un elemento: f(1) al deslizar de derecha a izquierda, f(-1) al revés (no cuenta si empieza dentro de «skip», p. ej. la barra de pestañas)
+function swipeX(el, f, skip) { if (!el || el._sw) return; el._sw = 1; let x0 = null, y0 = 0;
+  el.addEventListener('touchstart', e => { if (skip && e.target.closest(skip)) { x0 = null; return; } const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
+  el.addEventListener('touchend', e => { if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) f(dx < 0 ? 1 : -1); }, { passive: true }); }
+const tabIntoView = sel => { const b = document.querySelector(sel); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest' }); };
 // elegir la imagen pública de un código: foto de la galería, o emoji con fondo de color (se convierte en imagen PNG)
 function emojiImg(e, bg) { const c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, 240, 240);
   x.font = '150px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 120, 132); return c.toDataURL('image/png'); }
@@ -4566,6 +4573,7 @@ function pubPicSheet(done) {
     document.querySelectorAll('#pps [data-pbg]').forEach(b => b.onclick = () => { const y = $('.avgrid')?.scrollTop; bg = b.dataset.pbg; draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; });
     $('#ppf').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.onchange = async () => { if (!f.files[0]) return; const d = await gSmallPhoto(f.files[0]); if (d) { $('#overlay').innerHTML = ''; done(d); } }; f.click(); };
     $('#ppy').onclick = () => { if (!em) return; $('#overlay').innerHTML = ''; done(emojiImg(em, bg)); };
+    swipeX($('#pps .avgrid'), d => { const n = Math.max(0, Math.min(CATS.length - 1, cat + d)); if (n !== cat) { cat = n; draw(); } }); tabIntoView('#pps .avtabs .on');
   };
   draw();
 }
@@ -4585,6 +4593,7 @@ function v2AvPick(k) {
     $('#avbig').onclick = () => { const el = document.createElement('div'); el.className = 'avbg'; el.innerHTML = v2AvHtml(sel, name, Math.round(Math.min(innerWidth, innerHeight) * .78), k) + '<div class="avbgn">' + esc(name) + '</div>'; el.onclick = () => el.remove(); document.body.appendChild(el); };
     document.querySelectorAll('#avs [data-av]').forEach(b => b.onclick = () => { const y = $('.avgrid')?.scrollTop; sel = b.dataset.av; draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; });
     document.querySelectorAll('#avs [data-cat]').forEach(b => b.onclick = () => { cat = +b.dataset.cat; draw(); });
+    swipeX($('#avs .avgrid'), d => { const n = Math.max(0, Math.min(CATS.length - 1, cat + d)); if (n !== cat) { cat = n; draw(); } }); tabIntoView('#avs .avtabs .on');
     $('#avf').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = async () => { const f = i.files?.[0]; if (!f) return;
       try { const d = await cropImage(await fileToData(f), 480); if (!d) return; avpSet(k, d); sel = 'p'; draw(); } catch (e) { toast('No se ha podido usar esa foto.'); } }; i.click(); };
     $('#avy').onclick = async () => { $('#overlay').innerHTML = ''; const o = ch ? ch.avatar : v.avatar; if (ch) ch.avatar = sel; else v.avatar = sel; app.dataset.cv = ''; render();

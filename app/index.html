@@ -230,14 +230,14 @@ label{font-size:13px;color:var(--mut)}
 .ccl .dmchat{position:static;inset:auto;align-self:stretch;flex:1}.ccl.cbg{padding:0;gap:0;background:var(--v2bg)}.ccl.cbg .cchd{background:var(--v2bg);padding:6px 5px 4px}.ccms{flex:1;align-self:stretch;display:flex;flex-direction:column;gap:4px;padding:5px 4px}.ccm{max-width:82%;font-size:8px;line-height:1.25;padding:3px 6px 4px;border-radius:8px;color:var(--v2ink);opacity:0;transform:scale(.6);transition:all .3s}.ccm.on{opacity:1;transform:none}.ccm.me{align-self:flex-end;background:var(--v2me);border-bottom-right-radius:3px}.ccm.th{align-self:flex-start;background:var(--v2them);border-bottom-left-radius:3px}.cctip{position:absolute;top:3px;left:3px;right:3px;font-size:6.5px;font-weight:700;color:#ffd54a;z-index:1}
 .dm-chat .dmcam{display:none}.ccav.ph,.cchd i{border-radius:22%}.ccav.ph{box-shadow:none;background:#3b4a3e}
 .ccs{background:#000;justify-content:center}.ccs>small{position:absolute;top:6px;font-size:7px;color:#ccc;font-weight:700}.ccsw{position:relative;width:64px;height:64px}.ccsw .bfr{inset:-10px;transition:inset .6s cubic-bezier(.3,1.4,.5,1)}.ccsw .bfr i{width:12px;height:12px}.ccsw.go .bfr{inset:-3px}
-.ccsq,.ccsb{position:absolute;inset:6px;opacity:0;transition:opacity .4s}.ccsw.go .ccsq{opacity:1}.ccsb{clip-path:inset(0 0 100% 0);filter:drop-shadow(0 0 .6px #ffe08a)}.ccsw.burn .ccsb{opacity:1;animation:ccbn 1.25s linear forwards}@keyframes ccbn{0%{clip-path:inset(0 0 100% 0);filter:drop-shadow(0 0 .6px #ffe08a) brightness(1.4)}30%{clip-path:inset(0 0 70% 0)}80%{clip-path:inset(50% 0 0 0);filter:drop-shadow(0 0 .6px #ff4a1a) hue-rotate(-20deg)}100%{clip-path:inset(100% 0 0 0)}}@keyframes ccfd{to{opacity:0}}
+.ccsq,.ccsb{position:absolute;inset:6px;opacity:0;transition:opacity .4s}.ccsw.go .ccsq{opacity:1}.ccsb{clip-path:inset(0 0 100% 0);filter:drop-shadow(0 0 .6px #ffe08a)}.ccq .ccsb,.ccq .ccsl{position:absolute;inset:0;opacity:0}.ccq .ccsl{inset:auto 0;top:0;height:8px}.ccq.burn .ccsb{opacity:1;animation:ccbn 1.25s linear forwards}.ccq.burn .ccsl{opacity:1;animation:ccls2 1s linear forwards,ccfd .3s ease 1s forwards}.ccbeam{position:absolute;left:0;top:0;z-index:5;pointer-events:none;overflow:visible}.ccsw.burn .ccsb{opacity:1;animation:ccbn 1.25s linear forwards}@keyframes ccbn{0%{clip-path:inset(0 0 100% 0);filter:drop-shadow(0 0 .6px #ffe08a) brightness(1.4)}30%{clip-path:inset(0 0 70% 0)}80%{clip-path:inset(50% 0 0 0);filter:drop-shadow(0 0 .6px #ff4a1a) hue-rotate(-20deg)}100%{clip-path:inset(100% 0 0 0)}}@keyframes ccfd{to{opacity:0}}
 .ccsl{position:absolute;left:2px;right:2px;top:4px;height:8px;margin-top:-4px;opacity:0}.ccsl svg{width:100%;height:100%;display:block;overflow:visible}.ccsw:not(.go) .ccsl{opacity:1;animation:ccls 1.2s ease-in-out infinite alternate}.ccsw.burn .ccsl{opacity:1;animation:ccls2 1s linear forwards,ccfd .3s ease 1s forwards}@keyframes ccls{to{top:calc(100% - 4px)}}@keyframes ccls2{from{top:6px}to{top:calc(100% - 6px)}}
 .ccpo{background:#121517;padding:6px 4px;gap:5px;justify-content:flex-start}.ccic{position:relative;align-self:stretch;border-radius:5px;background:color-mix(in srgb,#e8b923 7%,#1b2023);padding:7px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:2px}.ccic .bfr,.ccca .bfr{inset:-2px}.ccic .bfr i,.ccca .bfr i{width:7px;height:7px}
 .ccic .ccav{width:28px;height:28px;font-size:17px}.ccic b{font-size:9px;color:#f1c936}.ccic small{font-size:5.5px;color:#bbb;line-height:1.25}
 .ccws{align-self:stretch;display:flex;align-items:center;gap:2px;border:1px solid #2a3035;background:#1b2023;border-radius:12px;padding:2px 2px 2px 6px}.ccws span{flex:1;font-size:6.5px;font-style:italic;color:#888;text-align:left;min-height:9px;overflow:hidden;white-space:nowrap}.ccws span.t{color:#e8eaed;font-style:normal}
 .ccws i{flex:none;width:16px;height:16px;border-radius:50%;background:#2fc23a;color:#fff;display:grid;place-items:center;transition:transform .2s}.ccws i.press{transform:scale(.8);filter:brightness(1.3)}
 .ccca{position:relative;align-self:stretch;border-radius:6px;background:#1f6f2a;color:#fff;font-size:6.5px;font-weight:700;padding:6px 0}
-.dm-alert .dmqr{left:67px;top:114px;width:16px;height:17px;opacity:0;box-shadow:none}.dm-alert .dmring{left:60px;top:107px;width:31px;height:31px}
+.ccbm{position:absolute;left:0;top:0;z-index:6;opacity:0;color:#2fc23a;transition:color .5s,opacity .3s;filter:drop-shadow(0 0 3px currentColor);pointer-events:none}.dm-alert .dmqr{left:67px;top:114px;width:16px;height:17px;opacity:0;box-shadow:none}.dm-alert .dmring{left:60px;top:107px;width:31px;height:31px}
 .dmbig{position:absolute;left:150px;top:30px;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:0;transition:opacity .3s}.dmbig.on{opacity:1}
 .dmbig span{display:grid;place-items:center;width:46px;height:46px;padding:10px;border-radius:50%;background:#1f86e0;color:#fff;box-shadow:0 0 0 6px #1f86e033,0 0 18px #1f86e0;transition:all .4s}.dmbig b{font-size:10px;color:#5aa9ff;transition:color .4s}
 .dmbig::after{content:'';position:absolute;left:46px;top:22px;width:42px;border-top:2px solid #1f86e0;transition:all .4s}
@@ -2428,18 +2428,19 @@ function demoShow(k) {
   demoStop(); const box = $('#demo'); if (!box) return; const [col, name] = DEMO_TXT[k];
   app.querySelector('.welcome')?.classList.add('demoing');
   const ICN = { alert: '🚨', chat: '💬', info: 'ℹ️', mail: '✉️', web: '🌐' }[k];
+  const CCBURN = '<div class="ccsb">' + DQR.replace('fill="#fff"', 'fill="none"').replace('fill="#111"', 'fill="#ff8a1a"') + '</div><div class="ccsl"><svg viewBox="0 0 254 16" preserveAspectRatio="none"><path d="M0 8Q127 1.5 254 8Q127 14.5 0 8Z" fill="#ff2a1a" opacity=".55"/><path d="M0 8Q127 4.6 254 8Q127 11.4 0 8Z" fill="#ff2a1a"/><path d="M14 8Q127 6.9 240 8Q127 9.1 14 8Z" fill="#ffd9c8"/></svg></div>';
   const BTI = '<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>';
   // el objeto con la pegatina: el coche para el Alert; para los demás, un objeto de la vida diaria
   const OBJ = { alert: '<div class="dmpdf" id="dmpdf"><span>✉️</span><div><b>Tu pegatina del coche</b><small>📄 PDF para imprimir</small></div></div><img class="dmcar" src="/img/coche.png" alt=""><div class="dmbig" id="dmbig"><span>' + BTI + '</span><b id="dmbigt">Conectado</b></div>', chat: '', info: '<div class="dmobj">🏬</div>', mail: '<div class="dmobj">📬</div>', web: '<div class="dmobj">🪧</div>' }[k];
   // pantalla de quien escanea
   const VIS = { alert: '<div class="dmbtn" id="dmbtn">🚨 Avisar</div><div class="dmok" id="dmok">✓ Avisado</div>',
-    chat: '<div class="ccl ccs" id="ccs"><small>Scan2Com · Escanear</small><div class="ccsw" id="ccsw">' + FRAME(SCANCOL) + '<div class="ccsq">' + DQR + '</div><div class="ccsb">' + DQR.replace('fill="#fff"', 'fill="none"').replace('fill="#111"', 'fill="#ff8a1a"') + '</div><div class="ccsl"><svg viewBox="0 0 254 16" preserveAspectRatio="none"><path d="M0 8Q127 1.5 254 8Q127 14.5 0 8Z" fill="#ff2a1a" opacity=".55"/><path d="M0 8Q127 4.6 254 8Q127 11.4 0 8Z" fill="#ff2a1a"/><path d="M14 8Q127 6.9 240 8Q127 9.1 14 8Z" fill="#ffd9c8"/></svg></div></div></div><div class="ccl ccpo" id="ccv"><div class="ccic">' + FRAME(Array(4).fill('#e8b923')) + '<span class="ccav ph">🧔</span><b>Pedro S.</b><small>Escanea este código para chatear conmigo o llamarme por la app.</small></div><div class="ccws"><span id="ccw">Escribe al dueño…</span><i id="ccgo">' + BMA(0, 10) + '</i></div><div class="ccca">' + FRAME(Array(4).fill('#2fc23a')) + '📞 Llamar por internet</div></div><div class="ccl cbg" id="ccvc"><div class="cchd"><i>🧔</i>Pedro S.</div><div class="ccms"><span class="ccm me" id="dmv1">¡Hola Pedro! Soy Ana 👋</span><span class="ccm th" id="dmv2">¡Hola Ana! ¿Qué tal? 😄</span></div></div>',
+    chat: '<div class="ccl ccs" id="ccs"><small>Scan2Com · Escanear</small><div class="ccsw" id="ccsw">' + FRAME(SCANCOL) + '<div class="ccsq">' + DQR + '</div>' + CCBURN + '</div></div><div class="ccl ccpo" id="ccv"><div class="ccic">' + FRAME(Array(4).fill('#e8b923')) + '<span class="ccav ph">🧔</span><b>Pedro S.</b><small>Escanea este código para chatear conmigo o llamarme por la app.</small></div><div class="ccws"><span id="ccw">Escribe al dueño…</span><i id="ccgo">' + BMA(0, 10) + '</i></div><div class="ccca">' + FRAME(Array(4).fill('#2fc23a')) + '📞 Llamar por internet</div></div><div class="ccl cbg" id="ccvc"><div class="cchd"><i>🧔</i>Pedro S.</div><div class="ccms"><span class="ccm me" id="dmv1">¡Hola Pedro! Soy Ana 👋</span><span class="ccm th" id="dmv2">¡Hola Ana! ¿Qué tal? 😄</span></div></div>',
     info: '<div class="dminfo" id="dmv1"><b>Tu tienda</b><small>Abierto de 9 a 21</small></div><div class="dminfo" id="dmv2"><b>Tu tienda</b><small>Cerrado hasta el lunes</small></div>',
     mail: '<div class="dmmail" id="dmv1">✉️<small>Paquete en conserjería</small></div><div class="dmok" id="dmok">✓ Enviado</div>',
     web: '<div class="dmweb" id="dmv1"><i></i><b></b><b></b><small>tuweb.com</small></div><div class="dmweb w2" id="dmv2"><i></i><b></b><b></b><small>oferta.com</small></div>' }[k];
   // pantalla de tu móvil
   const OWN = { alert: '<div class="dmbt" id="dmbt"><i>' + BTI + '</i><small id="dmbtt">Coche conectado</small></div><div class="dmsir" id="dmsir"><img src="/app/sirena_on.webp" alt=""><b>Tu coche molesta</b></div>',
-    chat: '<div class="ccl" id="ccf"><small>Tu código de contacto</small><span class="ccav" id="ccav">📷</span><div class="ccin" id="ccn"></div><div class="ccbtn" id="ccb">Crear</div></div><div class="ccl" id="ccc"><span class="ccav ph ccp" id="cc1">🧔</span><span class="ccnm ccp" id="cc2">Pedro S.</span><div class="ccq ccp" id="cc3">' + DQR + '</div><div class="cchp ccp" id="cc4"><span>💬 Chat</span><span>📞 Llamar</span></div><i class="ccr" id="ccr"></i></div><div class="ccl cbg" id="cco"><div class="cchd"><i>🙂</i>Ana</div><div class="ccms"><span class="ccm th" id="dmo1">¡Hola Pedro! Soy Ana 👋</span><span class="ccm me" id="dmo2">¡Hola Ana! ¿Qué tal? 😄</span></div></div><div class="dmcall" id="dmcall">📞</div>',
+    chat: '<div class="ccl" id="ccf"><small>Tu código de contacto</small><span class="ccav" id="ccav">📷</span><div class="ccin" id="ccn"></div><div class="ccbtn" id="ccb">Crear</div></div><div class="ccl" id="ccc"><span class="ccav ph ccp" id="cc1">🧔</span><span class="ccnm ccp" id="cc2">Pedro S.</span><div class="ccq ccp" id="cc3">' + DQR + CCBURN + '</div><div class="cchp ccp" id="cc4"><span>💬 Chat</span><span>📞 Llamar</span></div><i class="ccr" id="ccr"></i></div><div class="ccl cbg" id="cco"><div class="cchd"><i>🙂</i>Ana</div><div class="ccms"><span class="ccm th" id="dmo1">¡Hola Pedro! Soy Ana 👋</span><span class="ccm me" id="dmo2">¡Hola Ana! ¿Qué tal? 😄</span></div></div><div class="dmcall" id="dmcall">📞</div>',
     info: '<div class="dmedit" id="dmo1"><small>Información</small><b id="dmo1t">Abierto de 9 a 21</b></div>',
     mail: '<div class="dmnote" id="dmo1">📩 <b>Paquete en conserjería</b></div>',
     web: '<div class="dmedit" id="dmo1"><small>Enlace</small><b id="dmo1t">tuweb.com</b></div>' }[k];
@@ -2448,7 +2449,7 @@ function demoShow(k) {
       <div class="dmqr" id="dmqr">${DQR}</div><div class="dmring" id="dmring"></div>
       <div class="dmph dmv" id="dmv"><div class="dmscr"><div class="dmcam" id="dmcam"><i></i></div>${VIS}</div></div>
       <div class="dmph dmo" id="dmo"><div class="dmscr"><div class="dmapp">Scan2Com</div>${OWN}<div class="dmsw" id="dmsw"><span>Código</span><i></i></div></div></div>
-      <span class="dmbm" id="dmbm" style="color:${col}">${BMA(0, 26)}</span>
+      <span class="dmbm" id="dmbm" style="color:${col}">${BMA(0, 26)}</span>${k === 'chat' ? '<span class="ccbm" id="ccbm">' + BMA(0, 13) + '</span>' : ''}
     </div>
     <div class="dmcap" id="dmcap"></div><div class="dmdots" id="dmdots"></div>
     <div class="dmend" id="dmend"><button class="btn light sm" id="dmr">↻ Repetir</button></div></div>`;
@@ -2474,14 +2475,15 @@ function demoShow(k) {
       [17200, null, () => { $('#dmsw').classList.add('off'); $('#dmring').classList.remove('open'); $('#dmqr').classList.add('dim'); }], [18400, null, () => on('#dmend')]],
     chat: [[0, 'Pedro ya tiene su código de contacto, con su foto y su nombre.', () => on('#ccc')], ...[1, 2, 3, 4].map(n => [150 + n * 220, null, () => on('#cc' + n)]),
       [2400, 'Ana lo escanea en su pantalla con el lector de Scan2Com…', () => { on('#ccs'); $('#dmv').classList.add('in'); }],
-      [3600, null, () => { $('#ccsw').classList.add('go'); on('#ccr'); }], [4000, null, () => $('#ccsw').classList.add('burn')],
+      [3600, null, () => { $('#ccsw').classList.add('go'); on('#ccr'); }], [4000, null, () => { $('#ccsw').classList.add('burn'); $('#cc3').classList.add('burn'); ccBeam(1250); }],
       [6000, '…y se abre su página: ve su foto y su nombre. Le escribe ahí mismo, sin pedirle el número.', () => { off('#ccs'); on('#ccv'); }],
       ...[...'¡Hola Pedro! Soy Ana 👋'].map((c, i, A) => [6800 + i * 70, null, () => { const w = $('#ccw'); w.classList.add('t'); w.textContent = A.slice(0, i + 1).join(''); }]),
       [8600, null, () => $('#ccgo').classList.add('press')], [8800, null, () => { off('#ccr'); off('#ccv'); on('#ccvc'); on('#dmv1'); }],
-      [9000, 'El boomerang lleva su mensaje al móvil de Pedro, y Ana ya lo tiene en sus chats.', () => demoFly('#dmv', '#dmo', 1200)],
-      [10200, null, () => { off('#ccc'); on('#cco'); on('#dmo1'); }],
-      [11300, 'Pedro responde y ya están hablando.', () => on('#dmo2')], [11700, null, () => demoFly('#dmo', '#dmv', 1200)], [12900, null, () => on('#dmv2')],
-      [14100, 'Si lo activas, también os podéis llamar por la app, gratis y sin número.', () => on('#dmcall')], [15900, null, () => off('#dmcall')],
+      [9200, 'El boomerang sale con su mensaje y vuela al móvil de Pedro. Ana ya lo tiene en sus chats.', () => { ccAt('#dmv1', '#2fc23a'); off('#ccc'); on('#cco'); }],
+      [9700, null, () => ccFly('#dmo1', '#1f86e0', 1400, () => on('#dmo1'))],
+      [11600, 'Pedro responde, y el mismo boomerang vuelve con su respuesta al móvil de Ana.', () => on('#dmo2')], [12000, null, () => ccFly('#dmv2', '#2fc23a', 1400, () => on('#dmv2'))],
+      [14200, null, () => { const b = $('#ccbm'); if (b) b.style.opacity = 0; }],
+      [14300, 'Si lo activas, también os podéis llamar por la app, gratis y sin número.', () => on('#dmcall')], [15900, null, () => off('#dmcall')],
       [16300, '💡 Consejo: pon tu foto y tu nombre en tu código de contacto. Así quien lo escanee ya te tendrá guardado.', () => { off('#cco'); off('#dmv'); $('#dmv').classList.remove('in'); const a = $('#ccav'); a.textContent = '📷'; a.classList.remove('ph'); $('#ccn').textContent = ''; $('#ccb').classList.remove('press'); on('#ccf'); }],
       [17500, null, () => { const a = $('#ccav'); a.textContent = '🧔'; a.classList.add('ph'); }],
       ...[...'Pedro S.'].map((c, i) => [18100 + i * 120, null, () => { $('#ccn').textContent = 'Pedro S.'.slice(0, i + 1); }]),
@@ -2507,6 +2509,27 @@ function demoShow(k) {
     if (cap) { const c = $('#dmcap'); c.classList.remove('on'); void c.offsetWidth; c.textContent = cap; c.classList.add('on'); $('#dmdots').querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i === step)); step++; } }, t)));
   if (k !== 'alert' && k !== 'chat') [...scan.slice(0, 1)].forEach(([t, , fn]) => demoT.push(setTimeout(() => $('#dms') && fn(), t)));
   else $('#dmqr').classList.add('dim');
+}
+// simulación del chat: un solo boomerang que sale del mensaje, vuela al otro móvil y se queda junto al mensaje que llega, cambiando de color
+function ccPos(sel) { const S = $('#dms').getBoundingClientRect(), r = $(sel).getBoundingClientRect(); return [$(sel).classList.contains('me') ? r.left - S.left - 15 : r.right - S.left + 2, r.bottom - S.top - 13]; }
+function ccAt(sel, col) { const b = $('#ccbm'); if (!b) return; const [x, y] = ccPos(sel); b.style.transform = `translate(${x}px,${y}px)`; b.style.color = col; b.style.opacity = 1; b.dataset.x = x; b.dataset.y = y; }
+function ccFly(sel, col, ms, done) {
+  const b = $('#ccbm'); if (!b || !$(sel)) return; const x0 = +b.dataset.x, y0 = +b.dataset.y, [x1, y1] = ccPos(sel), mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 50, K = [];
+  for (let i = 0; i <= 24; i++) { const t = i / 24, x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * mx + t * t * x1, y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * my + t * t * y1; K.push({ transform: `translate(${x}px,${y}px) rotate(${t * 1080}deg) scale(${1 + Math.sin(t * Math.PI) * .5})` }); }
+  b.animate(K, { duration: ms, easing: 'ease-in-out' }).onfinish = () => { if (!b.isConnected) return; b.style.transform = `translate(${x1}px,${y1}px)`; b.dataset.x = x1; b.dataset.y = y1; b.style.color = col; done && done(); };
+}
+// rayo láser que sale del móvil que escanea hasta el código del otro móvil y lo recorre de arriba abajo
+function ccBeam(ms) {
+  const st = $('#dms'); if (!st) return; const S = st.getBoundingClientRect(), a = $('#ccsw').getBoundingClientRect(), q = $('#cc3').getBoundingClientRect();
+  const sx = a.left - S.left + 4, sy = a.top - S.top + a.height / 2, L = q.left - S.left, R = q.right - S.left, T = q.top - S.top, B = q.bottom - S.top;
+  const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'ccbeam'); sv.setAttribute('width', S.width); sv.setAttribute('height', S.height);
+  sv.innerHTML = `<defs><filter id="ccbg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter></defs><polygon id="ccbc" fill="#ff2a1a" opacity=".13"/><line id="ccbl" stroke="#ff2a1a" stroke-width="4" opacity=".6" filter="url(#ccbg)"/><line id="ccbk" stroke="#ffd9c8" stroke-width="1.2"/>`;
+  st.appendChild(sv); const t0 = performance.now(), c = sv.querySelector('#ccbc');
+  const tick = now => { const t = Math.min(1, (now - t0) / ms), y = T + 3 + (B - T - 6) * t, f = t > .85 ? (1 - t) / .15 : 1;
+    c.setAttribute('points', `${sx},${sy} ${R},${T} ${L},${T} ${L},${B} ${R},${B}`); c.setAttribute('opacity', .13 * f);
+    ['#ccbl', '#ccbk'].forEach(id => { const l = sv.querySelector(id); l.setAttribute('x1', sx); l.setAttribute('y1', sy); l.setAttribute('x2', (L + R) / 2); l.setAttribute('y2', y); l.style.opacity = f; });
+    if (t < 1 && sv.isConnected) requestAnimationFrame(tick); else sv.remove(); };
+  requestAnimationFrame(tick);
 }
 // el boomerang vuela girando de un elemento a otro, en arco
 function demoFly(a, b, ms) {

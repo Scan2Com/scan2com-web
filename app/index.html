@@ -468,6 +468,7 @@ html.dark .page .ev.new{background:var(--v2card)}
 .qrt{position:relative;width:58px;height:58px;flex:none;padding:8px;cursor:pointer}
 .qrt .q{width:100%;height:100%;border-radius:4px;overflow:hidden;background:#fff}
 .qrt .qpic{width:100%;height:100%;object-fit:cover;display:block}
+.qrt.qpicon{padding:1px}.qrt.qpicon .q{border-radius:12%}
 .item.off .qrt .q{opacity:.45}
 .cselbar{display:flex;align-items:center;gap:10px;padding:10px 12px;position:sticky;top:0;z-index:3;background:var(--v2card,#fff)}.cselact{display:flex;gap:4px;padding:0 8px 8px;position:sticky;top:58px;z-index:3;background:var(--v2card,#fff)}.csa{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--v2ink,#222);font-size:11px;padding:4px 0;border-radius:10px;cursor:pointer}.csa svg{width:24px;height:24px}.csa:active{background:var(--v2muted)}.csa.red{color:var(--red,#e8352b)}.csa:disabled{opacity:.35}.cselact .btn{width:auto;flex:1 1 40%;margin:0}.csck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #9aa0a6;display:grid;place-items:center;font-weight:700;color:#fff;font-size:14px}.csck.on{background:#2fc23a;border-color:#2fc23a}.item.off .mcp{background:#8d979b}
 .qrt .bfr{inset:0}.qrt .bfr i{width:16px;height:16px}
@@ -1563,7 +1564,7 @@ const AUTO = () => NATIVE && window.Capacitor.Plugins.ScanAuto;
 // barra de arriba del móvil (hora, batería) del mismo color que la barra de la app, en modo claro y oscuro
 function sysBar() { const d = document.documentElement.classList.contains('dark'), c = d ? '#171b1d' : '#ffffff';
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', c); try { AUTO()?.statusBar?.({ color: c, light: !d }); } catch (e) {} }
-setTimeout(sysBar, 300);
+[300, 1500, 4000].forEach(t => setTimeout(sysBar, t)); document.addEventListener('visibilitychange', () => { if (!document.hidden) sysBar(); }); try { window.Capacitor?.Plugins?.App?.addListener?.('resume', sysBar); } catch (e) {}
 function btOptions(cur, curName) {
   const list = S.btList || []; const has = list.some(d => d.addr === cur);
   return `<option value="">${S.btList ? 'Elige el Bluetooth de tu vehículo…' : 'Cargando dispositivos…'}</option>` + (cur && !has ? `<option value="${esc(cur)}" data-name="${esc(curName || '')}" selected>${esc(curName || cur)}</option>` : '') +

@@ -638,7 +638,7 @@ html.dark .privbox{background:#1d2a1f!important;border-color:#2f4a33!important;c
 .compose .camb i{background:#7d8590}html.dark .compose .camb i{background:#8d979b}
 .micb{color:#2fc23a}
 .avtabs{display:flex;gap:4px;margin-bottom:6px;overflow-x:auto}.avtabs button{border:0;background:none;font-size:22px;padding:4px 8px;border-radius:10px;cursor:pointer;opacity:.6}.avtabs button.on{background:var(--v2muted);opacity:1}
-.avgrid{max-height:150px;overflow-y:auto}
+.avgrid{max-height:150px;overflow-y:auto;touch-action:pan-y}.emg{touch-action:pan-y}
 .bm.arr b{animation:tickin .45s cubic-bezier(.3,1.5,.5,1)}@keyframes tickin{from{transform:rotate(-120deg) scale(.4);opacity:.3}to{transform:none;opacity:1}}
 .camwrap .bfr{inset:4% 8%}.camwrap .bfr i{width:22%;height:auto;aspect-ratio:1;color:#ffffffee;filter:drop-shadow(0 1px 3px #0008)}
 
@@ -1168,11 +1168,11 @@ function bindCompose(chatId, sendBody) {
     let asub = 0, cur = 0; const show = (k, sb) => { cur = k; setTimeout(() => p.querySelector('.emt .on')?.scrollIntoView({ inline: 'center', block: 'nearest' }), 0); if (sb !== undefined) asub = sb; p.innerHTML = tabs(k) + (k === -1 ? '<div class="emt ems">' + EMO_ANIM.map(([c], i) => '<button data-as="' + i + '" class="' + (i === asub ? 'on' : '') + '">' + c + '</button>').join('') + '</div><div class="emg">' + EMO_ANIM[asub][1].split(' ').map(e => '<button data-a="' + e + '" class="' + (V2.anim === e ? 'on' : '') + '"><span class="emr ' + emoKind(e) + ' rest"><span class="fl">' + emoH(e) + '</span></span></button>').join('') + '</div>' : `<div class="emg">${(k === -2 ? (EMR().length ? EMR() : ['👍', '❤️', '😂', '😊', '🙏', '👋', '😮', '🎉']) : EMOJI[k][1].split(' ')).map(e => `<button data-e>${e}</button>`).join('')}</div>`); };
     show(EMR().length ? -2 : 0);
     // deslizar el dedo de derecha a izquierda pasa al grupo siguiente (y al revés); después de los grupos vienen los animados
-    swipeX(p, d => { const L = EMOJI.length, i = cur === -2 ? -1 : cur === -1 ? L : cur, n = Math.max(-1, Math.min(L, i + d)); if (n !== i) show(n === L ? -1 : n === -1 ? -2 : n); }, '.emt');
+    swipeX(p, d => { const L = EMOJI.length, i = cur === -2 ? -1 : cur === -1 ? L : cur, n = Math.max(-1, Math.min(L, i + d)); if (n !== i) show(n === L ? -1 : n === -1 ? -2 : n); }, '.emt', () => p.querySelector('.emg'));
     p.onpointerdown = e => e.preventDefault();   // no quita la selección del campo de texto
     p.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.c !== undefined) return show(+b.dataset.c);
+      if (b.dataset.c !== undefined) { const L = EMOJI.length, pos = k => k === -2 ? -1 : k === -1 ? L : k, o = pos(cur), n = pos(+b.dataset.c); show(+b.dataset.c); if (n !== o) slideIn(p.querySelector('.emg'), n > o ? 1 : -1); return; }
       if (b.closest('.emg') && !('bk' in b.dataset) && !b.dataset.a) { const em = b.textContent, r = EMR().filter(x => x !== em); r.unshift(em); ls.set('sa_emo_rec', r.slice(0, 32)); }
       if (b.dataset.as !== undefined) return show(-1, +b.dataset.as);
       if (b.dataset.a) { V2.anim = V2.anim === b.dataset.a ? null : b.dataset.a; emoBtn(); show(-1);  return; }
@@ -4554,9 +4554,20 @@ function v2AvHtml(spec, name, s, k, blocked) {
   return '<span class="cav msk" style="' + st + ';color:' + esc(v) + ';background:color-mix(in srgb,' + esc(v) + ' 16%,transparent)">' + MASKSVG + '</span>';
 }
 // gesto horizontal sobre un elemento: f(1) al deslizar de derecha a izquierda, f(-1) al revés (no cuenta si empieza dentro de «skip», p. ej. la barra de pestañas)
-function swipeX(el, f, skip) { if (!el || el._sw) return; el._sw = 1; let x0 = null, y0 = 0;
-  el.addEventListener('touchstart', e => { if (skip && e.target.closest(skip)) { x0 = null; return; } const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
-  el.addEventListener('touchend', e => { if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) f(dx < 0 ? 1 : -1); }, { passive: true }); }
+function swipeX(el, f, skip, grid) { if (!el || el._sw) return; el._sw = 1; let x0 = null, y0 = 0, on = 0, g = null;
+  const G = () => grid ? grid() : el, W = () => (G()?.offsetWidth || 300);
+  el.addEventListener('touchstart', e => { if (skip && e.target.closest(skip)) { x0 = null; return; } const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; on = 0; g = G(); }, { passive: true });
+  el.addEventListener('touchmove', e => { if (x0 === null || !g) return; const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (!on && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) on = 1;   // la hoja sigue al dedo
+    if (on) { g.style.transition = 'none'; g.style.transform = `translateX(${dx}px)`; g.style.opacity = 1 - Math.min(.5, Math.abs(dx) / W()); } }, { passive: true });
+  el.addEventListener('touchend', e => { if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; const old = g; g = null;
+    const back = () => { if (old && old.isConnected) { old.style.transition = 'transform .2s ease-out,opacity .2s'; old.style.transform = ''; old.style.opacity = ''; } };
+    if (!(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5)) return back();
+    const d = dx < 0 ? 1 : -1;
+    if (old) { old.style.transition = 'transform .14s ease-in,opacity .14s'; old.style.transform = `translateX(${-d * W()}px)`; old.style.opacity = 0; }
+    setTimeout(() => { const before = G(); f(d); const n = G(); if (n && n !== before) n.animate([{ transform: `translateX(${d * W() * .6}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' }); else back(); }, 120); }, { passive: true }); }
+// lo mismo al tocar una pestaña: la cuadrícula nueva entra desde el lado que toca
+const slideIn = (n, d) => { if (n && d) n.animate([{ transform: `translateX(${d * 60}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' }); };
 const tabIntoView = sel => { const b = document.querySelector(sel); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest' }); };
 // elegir la imagen pública de un código: foto de la galería, o emoji con fondo de color (se convierte en imagen PNG)
 function emojiImg(e, bg) { const c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, 240, 240);
@@ -4570,12 +4581,12 @@ function pubPicSheet(done) {
       + '<div class="v2sec">FONDO</div><div class="avr">' + BGS.map(b => '<button class="avo' + (b === bg ? ' on' : '') + '" data-pbg="' + b + '"><span class="cav" style="width:34px;height:34px;background:' + b + ';box-shadow:0 0 0 1px rgba(128,128,128,.4)"></span>' + (b === bg ? FRAME() : '') + '</button>').join('') + '</div>'
       + '<button class="btn teal" id="ppy" style="margin-top:14px"' + (em ? '' : ' disabled') + '>Usar este emoji</button></div></div>';
     $('#pps').onclick = () => { $('#overlay').innerHTML = ''; };
-    document.querySelectorAll('#pps [data-pcat]').forEach(b => b.onclick = () => { cat = +b.dataset.pcat; draw(); });
+    document.querySelectorAll('#pps [data-pcat]').forEach(b => b.onclick = () => { const o = cat; cat = +b.dataset.pcat; draw(); if (cat !== o) slideIn($('#pps .avgrid'), cat > o ? 1 : -1); });
     document.querySelectorAll('#pps [data-pem]').forEach(b => b.onclick = () => { const y = $('.avgrid')?.scrollTop; em = b.dataset.pem; draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; });
     document.querySelectorAll('#pps [data-pbg]').forEach(b => b.onclick = () => { const y = $('.avgrid')?.scrollTop; bg = b.dataset.pbg; draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; });
     $('#ppf').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.onchange = async () => { if (!f.files[0]) return; const d = await gSmallPhoto(f.files[0]); if (d) { $('#overlay').innerHTML = ''; done(d); } }; f.click(); };
     $('#ppy').onclick = () => { if (!em) return; $('#overlay').innerHTML = ''; done(emojiImg(em, bg)); };
-    swipeX($('#pps .avgrid'), d => { const n = Math.max(0, Math.min(CATS.length - 1, cat + d)); if (n !== cat) { cat = n; draw(); } }); tabIntoView('#pps .avtabs .on');
+    swipeX($('#pps .avgrid'), d => { const n = Math.max(0, Math.min(CATS.length - 1, cat + d)); if (n !== cat) { cat = n; draw(); } }, null, () => $('#pps .avgrid')); tabIntoView('#pps .avtabs .on');
   };
   draw();
 }
@@ -4594,8 +4605,8 @@ function v2AvPick(k) {
     $('#avs').onclick = () => { $('#overlay').innerHTML = ''; };
     $('#avbig').onclick = () => { const el = document.createElement('div'); el.className = 'avbg'; el.innerHTML = v2AvHtml(sel, name, Math.round(Math.min(innerWidth, innerHeight) * .78), k) + '<div class="avbgn">' + esc(name) + '</div>'; el.onclick = () => el.remove(); document.body.appendChild(el); };
     document.querySelectorAll('#avs [data-av]').forEach(b => b.onclick = () => { const y = $('.avgrid')?.scrollTop; sel = b.dataset.av; draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; });
-    document.querySelectorAll('#avs [data-cat]').forEach(b => b.onclick = () => { cat = +b.dataset.cat; draw(); });
-    swipeX($('#avs .avgrid'), d => { const n = Math.max(0, Math.min(CATS.length - 1, cat + d)); if (n !== cat) { cat = n; draw(); } }); tabIntoView('#avs .avtabs .on');
+    document.querySelectorAll('#avs [data-cat]').forEach(b => b.onclick = () => { const o = cat; cat = +b.dataset.cat; draw(); if (cat !== o) slideIn($('#avs .avgrid'), cat > o ? 1 : -1); });
+    swipeX($('#avs .avgrid'), d => { const n = Math.max(0, Math.min(CATS.length - 1, cat + d)); if (n !== cat) { cat = n; draw(); } }, null, () => $('#avs .avgrid')); tabIntoView('#avs .avtabs .on');
     $('#avf').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = async () => { const f = i.files?.[0]; if (!f) return;
       try { const d = await cropImage(await fileToData(f), 480); if (!d) return; avpSet(k, d); sel = 'p'; draw(); } catch (e) { toast('No se ha podido usar esa foto.'); } }; i.click(); };
     $('#avy').onclick = async () => { $('#overlay').innerHTML = ''; const o = ch ? ch.avatar : v.avatar; if (ch) ch.avatar = sel; else v.avatar = sel; app.dataset.cv = ''; render();

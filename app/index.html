@@ -237,7 +237,9 @@ label{font-size:13px;color:var(--mut)}
 .ccws{align-self:stretch;display:flex;align-items:center;gap:2px;border:1px solid #2a3035;background:#1b2023;border-radius:12px;padding:2px 2px 2px 6px}.ccws span{flex:1;font-size:6.5px;font-style:italic;color:#888;text-align:left;min-height:9px;overflow:hidden;white-space:nowrap}.ccws span.t{color:#e8eaed;font-style:normal}
 .ccws i{flex:none;width:16px;height:16px;border-radius:50%;background:#2fc23a;color:#fff;display:grid;place-items:center;transition:transform .2s}.ccws i.press{transform:scale(.8);filter:brightness(1.3)}
 .ccca{position:relative;align-self:stretch;border-radius:6px;background:#1f6f2a;color:#fff;font-size:6.5px;font-weight:700;padding:6px 0}
-.ccbm{position:absolute;left:0;top:0;z-index:6;opacity:0;color:#2fc23a;transition:color .5s,opacity .3s;filter:drop-shadow(0 0 3px currentColor);pointer-events:none}.dm-alert .dmqr{left:67px;top:114px;width:16px;height:17px;opacity:0;box-shadow:none}.dm-alert .dmring{left:60px;top:107px;width:31px;height:31px}
+.ccbm{position:absolute;left:0;top:0;z-index:6;opacity:0;color:#2fc23a;transition:color .5s,opacity .3s;filter:drop-shadow(0 0 3px currentColor);pointer-events:none}.coach{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);animation:cofd .3s ease}@keyframes cofd{from{opacity:0}}.coring{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:2.5px solid #2fc23a;box-shadow:0 0 0 4000px rgba(0,0,0,.15),0 0 16px #2fc23a;animation:copl 1.4s ease-in-out infinite}@keyframes copl{50%{transform:scale(1.12)}}.cohand{position:absolute;font-size:56px;line-height:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));animation:coup 1.4s ease-in-out infinite}@keyframes coup{50%{transform:translateY(8px)}}
+.cobub{position:absolute;right:12px;left:12px;max-width:380px;margin-left:auto;background:#fff;color:#222;border-radius:16px;padding:14px 14px 12px;font-size:14.5px;line-height:1.45;box-shadow:0 8px 28px rgba(0,0,0,.4)}.cobub:before{content:'';position:absolute;top:-8px;right:var(--ax,18px);border:8px solid transparent;border-top:0;border-bottom-color:#fff}.cobtn{display:flex;gap:8px;margin-top:12px}.cobtn .btn{flex:1;margin:0}
+.dm-alert .dmqr{left:67px;top:114px;width:16px;height:17px;opacity:0;box-shadow:none}.dm-alert .dmring{left:60px;top:107px;width:31px;height:31px}
 .dmbig{position:absolute;left:150px;top:30px;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:0;transition:opacity .3s}.dmbig.on{opacity:1}
 .dmbig span{display:grid;place-items:center;width:46px;height:46px;padding:10px;border-radius:50%;background:#1f86e0;color:#fff;box-shadow:0 0 0 6px #1f86e033,0 0 18px #1f86e0;transition:all .4s}.dmbig b{font-size:10px;color:#5aa9ff;transition:color .4s}
 .dmbig::after{content:'';position:absolute;left:46px;top:22px;width:42px;border-top:2px solid #1f86e0;transition:all .4s}
@@ -3408,6 +3410,7 @@ function accountMenu() {
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div style="flex:1;min-width:0"><div style="font-weight:700;overflow:hidden;text-overflow:ellipsis">${esc(S.user.email)}</div><div style="font-size:12.5px;color:#777">Tu email no se muestra nunca a quien escanea tus códigos.</div></div>
       <button class="thsw ${document.documentElement.classList.contains('dark') ? 'dk' : ''}" id="thm" title="Modo claro / oscuro"><span>☀️</span><span>🌙</span><i></i></button></div>
     <div class="fsscroll">
+    ${mrow('pres', LOGO(22), 'Presentación de Scan2Com', 'Aprende a usar tus códigos: toca cada boomerang y mira cómo funciona')}
     <div class="msec">AJUSTES</div>
     ${mrow('nt', IC.bell(20), 'Notificaciones', NATIVE && S.av ? (avMissing() ? 'Falta configurar: toca para completarlo' : 'Configuradas ✓') : notifOn() ? 'Activadas ✓' : 'Desactivadas: toca para activarlas')}
     ${mrow('zn', IC.alert(20), 'Avisos de emergencia en tu zona', 'Te avisa de incendios, inundaciones, calles cortadas o retirada de coches cerca de ti o de donde dejaste el vehículo. Los envían la policía y los servicios de emergencia. ¿Eres un servicio público? Contáctanos para ofrecerlos · <b style="color:' + (S.zone ? '#1a9c16' : '#999') + '">' + (S.zone ? (S.av && (S.av.loc === false || S.av.locOn === false) ? 'Falta la ubicación' : 'Activados') : 'Desactivados') + '</b>')}
@@ -3418,7 +3421,6 @@ function accountMenu() {
     ${mrow('lck', '🔒', 'Bloqueo de la app', appPin() ? (useBio() ? 'Activado: huella o PIN al abrir' : 'Activado: pide tu PIN al abrir') : 'Pide un PIN o tu huella al abrir la app')}
     ${mrow('sp', BTCAR, 'Vehículo: Bluetooth y lugares seguros', `La pegatina del vehículo se activa sola al apagarse el Bluetooth del vehículo (al bajarte), salvo en tus lugares seguros (${(S.places || []).length})`)}
     <div class="msec">AYUDA</div>
-    ${mrow('pres', LOGO(22), 'Presentación de Scan2Com', 'La de la entrada: toca el boomerang rojo y mira cómo funciona')}
     ${mrow('uso', '💡', 'Explorar usos', 'Ideas de dónde poner un código, por temas')}
     ${mrow('rh', IC.play(20), 'Ayudas de cada pantalla', 'Te llevo a cada pantalla y te la explico en voz alta')}
     ${mrow('wb', IC.globe(20), 'Usar Scan2Com en la web', 'Qué cambia si lo usas desde el navegador en vez de la app')}
@@ -5626,12 +5628,20 @@ function askContact(then) {
 // al registrarse: los códigos preparados aparecen uno tras otro y una ayuda explica para qué sirve cada uno
 function starterHelp() {
   if (!S.starterHelp) return; if (S.askContact) { S.askContact = 0; return askContact(starterHelp); } S.starterHelp = 0;
-  setTimeout(() => { $('#overlay').innerHTML = zoneSheetBox(`<div style="font-weight:700;font-size:18px;margin-bottom:6px">🎁 Te hemos preparado tus códigos</div>
-    <div style="font-size:14px;color:#555;line-height:1.5">Uno por cada forma de comunicarse, para que veas todo lo que puedes hacer:<br>
-    👤 <b>Mi contacto</b>: tu nombre, y quien lo escanee puede escribirte o llamarte sin tu número.<br>ℹ️ <b>Para información</b>: lo que quieras que lean.<br>✉️ <b>Para recibir mensajes</b>: te dejan un recado.<br>🌐 <b>Mi página web</b>: lleva a tu web.<br>🚗 <b>Mi vehículo</b>: te avisan si le pasa algo.<br><br>
-    Toca cualquiera para cambiar su nombre o lo que hace. En <b>Información privada</b> (solo la ves tú) tienes las instrucciones de cada uno.</div>
-    <button class="btn" id="zx" style="margin-top:14px">Entendido</button>`);
-    $('#zs').onclick = $('#zx').onclick = () => { $('#overlay').innerHTML = ''; }; }, 5 * 550 + 900);
+  setTimeout(coachPres, 5 * 550 + 900);
+}
+// al registrarse: una mano señala ⋮ con un bocadillo que invita a ver la presentación para aprender a usar los códigos (Luis, 04-12)
+function coachPres() {
+  const b = $('#bMenu'); if (!b) return; document.getElementById('coach')?.remove();
+  const r = b.getBoundingClientRect(), n = S.codes.filter(c => c.owner_id === S.user?.id).length || 4, d = document.createElement('div'); d.id = 'coach'; d.className = 'coach';
+  const cx = r.left + r.width / 2, cy = r.bottom;
+  d.innerHTML = `<i class="coring" style="left:${cx}px;top:${r.top + r.height / 2}px"></i><span class="cohand" style="left:${cx - 28}px;top:${cy + 4}px">👆</span>
+    <div class="cobub" style="top:${cy + 70}px;--ax:${Math.max(14, innerWidth - cx - 20)}px"><b>🎁 Te hemos añadido ${n} códigos ya preparados</b>, uno por cada forma de comunicarse. Toca cualquiera para cambiarlo.<br><br>¿Quieres aprender a usarlos? Mira la <b>presentación</b>: la tienes siempre aquí, en <b>⋮</b>.
+    <div class="cobtn"><button class="btn light sm" id="cono">Ahora no</button><button class="btn sm" id="cosi" style="background:#2fc23a;color:#fff">Ver la presentación</button></div></div>`;
+  document.body.appendChild(d);
+  const close = () => d.remove();
+  d.onclick = e => { if (e.target === d) close(); }; $('#cono').onclick = close;
+  $('#cosi').onclick = () => { close(); S.pres = true; S.screen = 'welcome'; S.lzDone = 0; S.wsl = 0; render(); };
 }
 /* cada usuario tiene su propio código de coche, ya preparado: Alert + Bluetooth + desactivar conduciendo */
 async function ensureCar() {

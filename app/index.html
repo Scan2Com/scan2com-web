@@ -227,7 +227,7 @@ label{font-size:13px;color:var(--mut)}
 .ccr{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;border:2px dashed #2fc23a;box-shadow:0 0 12px #2fc23a;opacity:0;transform:scale(.3);transition:all .5s;pointer-events:none}.ccr.on{opacity:1;transform:none;animation:dmr 3s linear infinite}
 .cchp{display:flex;gap:3px}.cchp span{font-size:6.5px;color:#2fc23a;border:1px solid #2fc23a;border-radius:8px;padding:1px 4px}
 .cchd{align-self:stretch;display:flex;align-items:center;gap:3px;font-size:7.5px;font-weight:700;color:#fff;border-bottom:1px solid #333;padding-bottom:3px}.cchd i{font-style:normal;width:14px;height:14px;border-radius:50%;background:#2fc23a33;display:grid;place-items:center;font-size:9px}
-.ccl .dmchat{position:static;inset:auto;align-self:stretch;flex:1}.ccl.cbg{padding:0;gap:0;background:var(--v2bg)}.ccl.cbg .cchd{background:var(--v2bg);padding:6px 5px 4px}.ccms{flex:1;align-self:stretch;display:flex;flex-direction:column;gap:4px;padding:5px 4px}.ccm{max-width:82%;font-size:8px;line-height:1.25;padding:3px 6px 4px;border-radius:8px;color:var(--v2ink);opacity:0;transform:scale(.6);transition:all .3s}.ccm.on{opacity:1;transform:none}.ccm.me{align-self:flex-end;background:var(--v2me);border-bottom-right-radius:3px}.ccm.th{align-self:flex-start;background:var(--v2them);border-bottom-left-radius:3px}.cctip{position:absolute;top:3px;left:3px;right:3px;font-size:6.5px;font-weight:700;color:#ffd54a;z-index:1}
+.ccl .dmchat{position:static;inset:auto;align-self:stretch;flex:1}.ccl.cbg{padding:0;gap:0;background:var(--v2bg)}.ccl.cbg .cchd{background:var(--v2bg);padding:6px 5px 4px}.ccms{flex:1;align-self:stretch;display:flex;flex-direction:column;gap:4px;padding:5px 4px}.ccm{max-width:82%;font-size:8px;line-height:1.25;padding:3px 6px 4px;border-radius:8px;color:var(--v2ink);opacity:0;transform:scale(.6);transition:all .3s}.ccm.on{opacity:1;transform:none}.ccm{position:relative}#dmv1{padding-right:14px}.ccm .bfr.scanf{inset:-4px}.ccm .bfr.scanf i{width:9px;height:9px}.ccm .scanl{left:3px;right:3px;height:1.5px}.ccm.me{align-self:flex-end;background:var(--v2me);border-bottom-right-radius:3px}.ccm.th{align-self:flex-start;background:var(--v2them);border-bottom-left-radius:3px}.cctip{position:absolute;top:3px;left:3px;right:3px;font-size:6.5px;font-weight:700;color:#ffd54a;z-index:1}
 .dm-chat .dmcam{display:none}.ccav.ph,.cchd i{border-radius:22%}.ccav.ph{box-shadow:none;background:#3b4a3e}
 .ccs{background:#000;justify-content:center}.ccs>small{position:absolute;top:6px;font-size:7px;color:#ccc;font-weight:700}.ccsw{position:relative;width:64px;height:64px}.ccsw .bfr{inset:-10px;transition:inset .6s cubic-bezier(.3,1.4,.5,1)}.ccsw .bfr i{width:12px;height:12px}.ccsw.go .bfr{inset:-3px}
 .ccsq,.ccsb{position:absolute;inset:6px;opacity:0;transition:opacity .4s}.ccsw.go .ccsq{opacity:1}.ccsb{clip-path:inset(0 0 100% 0);filter:drop-shadow(0 0 .6px #ffe08a)}.ccq .ccsb,.ccq .ccsl{position:absolute;inset:0;opacity:0}.ccq .ccsl{inset:auto 0;top:0;height:8px}.ccq.burn .ccsb{opacity:1;animation:ccbn 1.25s linear forwards}.ccq.burn .ccsl{opacity:1;animation:ccls2 1s linear forwards,ccfd .3s ease 1s forwards}.ccsw.gone .bfr{opacity:0;transition:opacity .1s}.ccfr{position:absolute;z-index:6;pointer-events:none}.ccfr .bfr{inset:0}.ccfr .bfr i{width:12px;height:12px}.ccfr.fly .bfr i svg{animation:ccsp .9s ease-in-out}@keyframes ccsp{to{rotate:720deg}}.ccsh{background:#121517 linear-gradient(#0008,#0008);justify-content:flex-end;padding:0}.ccshb{align-self:stretch;background:#fff;color:#222;border-radius:9px 9px 0 0;padding:7px 6px 8px;display:flex;flex-direction:column;gap:3px;text-align:left;transform:translateY(100%);transition:transform .35s}.ccsh.on .ccshb{transform:none}.ccshb b{font-size:9.5px}.ccshb small{font-size:6px;color:#555;line-height:1.25;margin-bottom:2px}.ccshb .ccbtn{margin:0}.ccshb .ccl2{background:#eef0ee;color:#222}.ccwb{margin:0 4px 4px;width:auto}.ccbeam{position:absolute;left:0;top:0;z-index:5;pointer-events:none;overflow:visible}.ccsw.burn .ccsb{opacity:1;animation:ccbn 1.25s linear forwards}@keyframes ccbn{0%{clip-path:inset(0 0 100% 0);filter:drop-shadow(0 0 .6px #ffe08a) brightness(1.4)}30%{clip-path:inset(0 0 70% 0)}80%{clip-path:inset(50% 0 0 0);filter:drop-shadow(0 0 .6px #ff4a1a) hue-rotate(-20deg)}100%{clip-path:inset(100% 0 0 0)}}@keyframes ccfd{to{opacity:0}}
@@ -2031,7 +2031,7 @@ function bmFly(el, from, to, id, off = 0) {
   bmPlace(el, from); if (spun) i.style.rotate = spun + 'deg'; el.classList.add('fly', 'now'); void el.offsetWidth; el.classList.remove('now');   // desde casa el boomerang estaba oculto (tic): se muestra antes de salir para que gire todo el camino if (spun) { void i.offsetWidth; i.style.transition = 'transform 1.1s cubic-bezier(.5,.05,.3,1), rotate 1.1s cubic-bezier(.5,.05,.3,1)'; i.style.rotate = (-360 * Math.ceil(-spun / 360 + .01)) + 'deg'; }
   if (off > 0) { el.style.transitionDelay = i.style.transitionDelay = -off + 'ms'; }
   el.classList.remove(from); el.classList.add(to);
-  setTimeout(() => { el.classList.remove('fly'); el.style.transitionDelay = i.style.transitionDelay = ''; if (to === 'home' && off < 1000) { el.classList.add('arr'); setTimeout(() => el.classList.remove('arr'), 600); } if (to === 'left' && off < 1000) bmFlash(el); if (i) { i.style.rotate = ''; i.style.transition = ''; } }, Math.max(0, 1150 - off));
+  setTimeout(() => { el.classList.remove('fly'); el.style.transitionDelay = i.style.transitionDelay = ''; if (to === 'home' && off < 1000) { msgScan(el.closest('.m')); el.classList.add('arr'); setTimeout(() => el.classList.remove('arr'), 600); } if (to === 'left' && off < 1000) bmFlash(el); if (i) { i.style.rotate = ''; i.style.transition = ''; } }, Math.max(0, 1150 - off));
 }
 // estelas del boomerang: cada punta deja un trazo que sigue su giro y se desvanece detrás (sin cambiar su tamaño)
 const TR = { cv: null, x: null, tr: {}, last: {}, raf: 0, until: 0 };
@@ -2482,8 +2482,9 @@ function demoShow(k) {
       [9500, null, () => $('#ccgo2').classList.add('press')], [9700, null, () => { const w = $('#ccw2'); w.classList.remove('t'); w.textContent = 'Escribe un mensaje…'; $('#ccgo2').classList.remove('press'); on('#dmv1'); }],
       [9900, 'El boomerang sale con su mensaje y vuela al móvil de Pedro.', () => { ccAt('#dmv1', '#2fc23a'); off('#ccc'); on('#cco'); }],
       [10400, null, () => ccFly('#dmo1', '#1f86e0', 1400, () => on('#dmo1'))],
-      [12300, 'Pedro responde, y el mismo boomerang vuelve con su respuesta al móvil de Ana.', () => on('#dmo2')], [12700, null, () => ccFly('#dmv2', '#2fc23a', 1400, () => on('#dmv2'))],
-      [14900, null, () => { const b = $('#ccbm'); if (b) b.style.opacity = 0; }],
+      [11900, 'Pedro lo lee: el boomerang vuelve al mensaje de Ana y se pone el tic. Ahí lo enmarcan los boomerangs y lo recorre el láser.', () => ccFly('#dmv1', '#2fc23a', 1400, () => ccScan('#dmv1'), true)],
+      [14000, 'Pedro le responde y ya están hablando.', () => { on('#dmo2'); on('#dmv2'); }],
+      [16900, null, () => { const b = $('#ccbm'); if (b) b.style.opacity = 0; }],
       [15000, 'Si lo activas, también os podéis llamar por la app, gratis y sin número.', () => on('#dmcall')], [16600, null, () => off('#dmcall')],
       [17000, '¿Y si Ana no tiene la app? Lo escanea con la cámara del móvil y se abre la página de Pedro: le escribe igual, sin instalar nada.', () => { off('#cco'); on('#ccc'); off('#ccvc'); on('#ccv'); }],
       [20000, '💡 Consejo: pon tu foto y tu nombre en tu código de contacto. Así quien lo escanee ya te tendrá guardado.', () => { off('#cco'); off('#ccc'); off('#ccv'); off('#dmv'); $('#dmv').classList.remove('in'); const a = $('#ccav'); a.textContent = '📷'; a.classList.remove('ph'); $('#ccn').textContent = ''; $('#ccb').classList.remove('press'); on('#ccf'); }],
@@ -2513,10 +2514,11 @@ function demoShow(k) {
   else $('#dmqr').classList.add('dim');
 }
 // simulación del chat: un solo boomerang que sale del mensaje, vuela al otro móvil y se queda junto al mensaje que llega, cambiando de color
-function ccPos(sel) { const S = $('#dms').getBoundingClientRect(), r = $(sel).getBoundingClientRect(); return [$(sel).classList.contains('me') ? r.left - S.left - 15 : r.right - S.left + 2, r.bottom - S.top - 13]; }
+function ccPos(sel, tick) { const S = $('#dms').getBoundingClientRect(), r = $(sel).getBoundingClientRect(); if (tick) return [r.right - S.left - 13, r.bottom - S.top - 12]; return [$(sel).classList.contains('me') ? r.left - S.left - 15 : r.right - S.left + 2, r.bottom - S.top - 13]; }
 function ccAt(sel, col) { const b = $('#ccbm'); if (!b) return; const [x, y] = ccPos(sel); b.style.transform = `translate(${x}px,${y}px)`; b.style.color = col; b.style.opacity = 1; b.dataset.x = x; b.dataset.y = y; }
-function ccFly(sel, col, ms, done) {
-  const b = $('#ccbm'); if (!b || !$(sel)) return; const x0 = +b.dataset.x, y0 = +b.dataset.y, [x1, y1] = ccPos(sel), mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 50, K = [];
+function ccScan(sel) { const m = $(sel); if (!m) return; m.insertAdjacentHTML('beforeend', FRAME().replace('class="bfr"', 'class="bfr scanf"') + '<span class="scanl"></span>'); setTimeout(() => { m.querySelector('.scanf')?.remove(); m.querySelector('.scanl')?.remove(); }, 1100); }
+function ccFly(sel, col, ms, done, tick) {
+  const b = $('#ccbm'); if (!b || !$(sel)) return; const x0 = +b.dataset.x, y0 = +b.dataset.y, [x1, y1] = ccPos(sel, tick), mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 50, K = [];
   for (let i = 0; i <= 24; i++) { const t = i / 24, x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * mx + t * t * x1, y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * my + t * t * y1; K.push({ transform: `translate(${x}px,${y}px) rotate(${t * 1080}deg) scale(${1 + Math.sin(t * Math.PI) * .5})` }); }
   b.animate(K, { duration: ms, easing: 'ease-in-out' }).onfinish = () => { if (!b.isConnected) return; b.style.transform = `translate(${x1}px,${y1}px)`; b.dataset.x = x1; b.dataset.y = y1; b.style.color = col; done && done(); };
 }
@@ -4369,6 +4371,12 @@ function v2Menu(el) {
   ac.onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; close();
     if (a === 'rp') v2Reply(id); if (a === 'cp') v2Copy([id]); if (a === 'fw') v2Forward([id]); if (a === 'sel') v2SelStart(id); if (a === 'pin') v2Pin(id); if (a === 'del') v2Hide([id]); if (a === 'dla') v2DelAll([id]); };
 }
+// enviar = escanear, al leerse: cuando el boomerang vuelve y se pone el tic, los 4 boomerangs se cierran sobre el mensaje y lo recorre el láser (Luis, 04-12)
+function msgScan(m) {
+  if (!m || !m.isConnected || m.querySelector('.scanf') || !bmFx()) return;
+  m.insertAdjacentHTML('beforeend', FRAME().replace('class="bfr"', 'class="bfr scanf"') + '<span class="scanl"></span>'); m.classList.add('scanr');
+  setTimeout(() => { m.querySelector('.scanf')?.remove(); m.querySelector('.scanl')?.remove(); m.classList.remove('scanr'); }, 1100);
+}
 // gestos en los mensajes: mantener pulsado (menú), deslizar a la derecha (responder), tocar en modo selección
 (() => {
   let t = null, el = null, x0 = 0, y0 = 0, moved = false, long = false;
@@ -4410,8 +4418,7 @@ function v2After() {
     cb.addEventListener('scroll', () => { const box = $('#ms'); if (!box || Date.now() < (cb._smooth || 0)) return; const seps = [...box.querySelectorAll('.daysep')], y = cb.scrollTop + 50; let cur = seps[0]; for (const s of seps) if (s.offsetTop <= y) cur = s; const f = $('#fdate'); if (!f || !cur) return;
       f.textContent = cur.textContent; f.parentElement.classList.toggle('on', cb.scrollTop > 30 && cb.scrollHeight - cb.scrollTop - cb.clientHeight > 60); clearTimeout(ft); ft = setTimeout(() => $('#fdw')?.classList.remove('on'), 1600); }, { passive: true }); }
   // enviar = escanear: los 4 boomerangs se cierran sobre tu mensaje nuevo y lo recorre el láser
-  if (Date.now() - (V2.sentAt || 0) < 5000) { const mine = [...ms.querySelectorAll('.m.me[data-id]')].at(-1); const id = mine && +mine.dataset.id;
-    if (mine && !V2.scanned.has(c.k + ':' + id)) { V2.scanned.add(c.k + ':' + id); mine.insertAdjacentHTML('beforeend', FRAME().replace('class="bfr"', 'class="bfr scanf"') + '<span class="scanl"></span>'); mine.classList.add('scan'); setTimeout(() => { mine.querySelector('.scanf')?.remove(); mine.querySelector('.scanl')?.remove(); mine.classList.remove('scan'); }, 1100); } }
+  // (04-12, Luis: ya no al enviar; ahora sale cuando el boomerang vuelve y se pone el tic, en msgScan)
   if (V2.sel) v2SelDraw();
   v2TypSub(); v2TypDraw();
 }

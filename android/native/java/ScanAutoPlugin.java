@@ -110,6 +110,7 @@ public class ScanAutoPlugin extends Plugin {
     public void status(PluginCall call) {
         JSObject r = new JSObject();
         r.put("bt", Build.VERSION.SDK_INT < 31 || granted(Manifest.permission.BLUETOOTH_CONNECT));
+        r.put("btOn", btOn());
         r.put("loc", granted(Manifest.permission.ACCESS_FINE_LOCATION));
         r.put("bg", Build.VERSION.SDK_INT < 29 || granted(Manifest.permission.ACCESS_BACKGROUND_LOCATION));
         PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
@@ -139,6 +140,24 @@ public class ScanAutoPlugin extends Plugin {
         }
         r.put("step", "done"); call.resolve(r);
     }
+
+    /** ¿Está encendido el Bluetooth del móvil? (sin él no salen los dispositivos emparejados) */
+    private boolean btOn() {
+        try { BluetoothManager bm = (BluetoothManager) getContext().getSystemService(Context.BLUETOOTH_SERVICE); BluetoothAdapter ad = bm != null ? bm.getAdapter() : null; return ad != null && ad.isEnabled(); }
+        catch (Exception e) { return false; }
+    }
+
+    /** Encender el Bluetooth: el diálogo de Android «¿Activar Bluetooth?»; si no se puede, la pantalla de ajustes de Bluetooth */
+    @PluginMethod
+    public void enableBt(PluginCall call) {
+        try { getActivity().startActivity(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)); }
+        catch (Exception e) { go(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); }
+        call.resolve();
+    }
+
+    /** Ajustes de Bluetooth del móvil (para emparejar el vehículo) */
+    @PluginMethod
+    public void btSettings(PluginCall call) { go(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); call.resolve(); }
 
     @PluginMethod
     @SuppressLint("MissingPermission")

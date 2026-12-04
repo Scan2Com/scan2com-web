@@ -1550,8 +1550,9 @@ async function refreshAutoPerm() {
   const A = AUTO(), el = $('#btperm'); if (!A || !el) return;
   const st = await A.status(), ok = st.bt && st.loc && st.bg && st.battery;
   const tick = (v, t) => `<div><span style="color:${v ? '#1a9c16' : '#e8352b'};font-weight:700">${v ? '✓' : '✗'}</span> ${t}</div>`;
-  el.innerHTML = ok ? '<span style="color:#1a9c16">✓ Permisos listos</span>' : `<div style="display:flex;align-items:center;gap:12px"><button class="btn sm teal" id="btgo" style="flex:none">Conceder permisos</button><div style="line-height:1.5">${tick(st.bt, 'Bluetooth')}${tick(st.loc && st.bg, 'Ubicación siempre')}${tick(st.battery, 'Sin ahorro de batería')}</div></div>`;
+  el.innerHTML = ok ? '<span style="color:#1a9c16">✓ Permisos listos</span>' : `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px"><button class="btn sm teal" id="btgo" style="flex:none">Conceder permisos</button><div style="line-height:1.5;font-size:13px;white-space:nowrap">${tick(st.bt, 'Bluetooth')}${tick(st.loc && st.bg, 'Ubicación siempre')}${tick(st.battery, 'Sin ahorro de batería')}</div></div>`;
   if ($('#btgo')) $('#btgo').onclick = () => autoPermStep(true);
+  const f8 = $('#f8'); if (f8) { f8.disabled = !st.bt; if (!st.bt && !f8.value && f8.options[0]) f8.options[0].textContent = 'Primero concede los permisos'; }
   if (st.bt && !(S.btList || []).length) loadBonded();
 }
 async function autoPermStep(ask) {
@@ -3468,9 +3469,9 @@ async function renderEdit() {
     <div id="btbox" style="margin-top:4px">
       <label class="chk" style="margin-left:0"><input type="checkbox" id="c8" ${c.bt_auto ? 'checked' : ''} ${NATIVE ? '' : 'disabled'}> <span style="color:#1f86e0;line-height:0"><svg width="16" height="18" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5l7.5 6.5L6 14V2l3.5 3L2 11.5"/></svg></span> Activar por Bluetooth <button type="button" class="ib" id="bthelp" title="¿Cómo funciona?" style="width:26px;height:26px;margin-left:2px;font-size:15px;color:#1f86e0" onclick="event.preventDefault();event.stopPropagation()">ⓘ</button></label>
       ${NATIVE ? `<div id="btcfg" style="display:${c.bt_auto ? 'block' : 'none'};margin-left:30px">
+        <div class="hint" id="btperm" style="margin:2px 0 10px">Comprobando permisos…</div>
         <label class="req">Seleccionar Bluetooth del vehículo</label><select id="f8">${btOptions(c.bt_addr, c.bt_name)}</select>
         <div class="hint">Se activa a los 30 segundos de desconectarse, salvo en tus lugares seguros (casa, parking…).</div>
-        <div class="hint" id="btperm">Comprobando permisos…</div>
         <div class="hint" id="plh">${placesHint()}</div>
         <button type="button" class="btn sm teal" id="pladd" style="margin-top:6px">${IC.lock(16)} Añadir un lugar seguro</button></div>`
       : ''}

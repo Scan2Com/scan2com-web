@@ -110,7 +110,7 @@ label{font-size:13px;color:var(--mut)}
 .sheet{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:rgba(0,0,0,.55)}
 .quota{font-size:13px;color:#777;line-height:1.45}.quota.full{color:#e8352b;background:rgba(232,53,43,.08);border:1px solid rgba(232,53,43,.35);border-radius:12px;padding:10px 12px}
 .phic{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0 2px}.phic button{display:flex;flex-direction:column;align-items:center;gap:2px;width:54px;flex:1 1 0;min-width:48px;max-width:64px;padding:6px 0 4px;border-radius:10px;border:1.5px solid rgba(128,128,128,.4);background:none;color:var(--pc);cursor:pointer;opacity:.45}.phic button i{font-style:normal;font-size:10.5px;color:#888}.phic button.on{opacity:1;border-color:var(--pc);background:color-mix(in srgb,var(--pc) 10%,transparent)}.phic button.on i{color:var(--pc);font-weight:600}
-[data-ccol],[data-cpaint]{position:relative}.swon{outline:3px solid #2fc23a;outline-offset:3px}.swon::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+[data-ccol],[data-cpaint]{position:relative}.qrec{margin:10px 0 6px;width:100%}.qrecl{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--v2ink,#222);margin-bottom:4px}.qrecl b:last-child{font-size:13px;color:#2fc23a}.qrec input[type=range]{width:100%;accent-color:#2fc23a;margin:4px 0}.qrecs{display:flex;justify-content:space-between;font-size:12px;color:#888;line-height:1.25}.qrecs span:last-child{text-align:right}.qrecs small{font-size:10.5px;opacity:.8}.swon{outline:3px solid #2fc23a;outline-offset:3px}.swon::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
 .vipt{display:inline-block;margin:0 4px;padding:1px 8px;border-radius:10px;background:linear-gradient(135deg,#f6d365,#e8b923);color:#3a2c00;font-size:12px;font-weight:800;vertical-align:1px}
 .mst.mstq{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0!important;z-index:2;width:50px;height:22.5px;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 2.5px #fff)}.mst.mstq.mstv{top:75%}.qrt:has(.mstq,.vipq) .q{opacity:.4!important}.qrt:has(.mstv) .vipq{top:27%}.mst.mstq .mbt{right:-9px;top:-10px;box-shadow:none!important}.vipq{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:10.5px;padding:1px 6px;z-index:2;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35)}
 .qbox{border:1px solid rgba(128,128,128,.25);border-radius:16px;padding:14px 14px 12px;margin:12px 0 18px}.qbox .qn{display:flex;align-items:baseline;gap:8px}.qbox .qn b{font-size:40px;line-height:1;color:#2fc23a;font-family:Inter,sans-serif}.qbox.full .qn b{color:#e8352b}.qbox .qn span{font-size:16px;font-weight:600}
@@ -3554,6 +3554,7 @@ async function renderEdit() {
     <label>Información privada (solo tú)</label><input id="f5" value="${esc(c.private_info)}" placeholder="Ej. matrícula, nº de serie…" maxlength="200">
     </details><details class="blk" ${isNew ? 'open' : ''}><summary>DISEÑO DEL QR</summary>
     ${locked ? '<div class="hint" style="margin:2px 0 8px">Este código viene de una pegatina impresa.</div>' : ''}<div class="dsg">${designsFor(c).map(([k, t]) => `<button type="button" data-dsg="${k}" class="${designOf(c) === k ? 'on' : ''}">${FRAME()}<canvas></canvas>${t}</button>`).join('')}</div>
+    ${c.vip && !isNew ? `<div class="qrec"><div class="qrecl"><span><b class="vipt">VIP</b> Puntos del código</span><b id="qrecn"></b></div><input type="range" id="qrec" min="0" max="3" step="1" value="${QR_EC.indexOf(c.style?.qr_ec || 'M') < 0 ? 1 : QR_EC.indexOf(c.style?.qr_ec || 'M')}"><div class="qrecs"><span>Menos puntos<br><small>se lee mejor de lejos</small></span><span>Más resistente<br><small>aunque se raye o se manche</small></span></div><div class="hint" id="qrech" style="margin:2px 0 0"></div></div>` : ''}
     <div id="ccol" style="display:${isCar(c) ? 'flex' : 'none'};flex-wrap:wrap;gap:8px;margin:6px 0 4px;align-items:center"><span style="font-size:13px;color:#666;width:100%">Color de la pegatina</span>${CAR_COLORS.map(([k, h, t]) => `<button type="button" data-ccol="${k}" title="${t}" aria-label="${t}" style="width:34px;height:34px;border-radius:50%;background:${h};border:0;box-shadow:0 0 0 1px rgba(128,128,128,.5);cursor:pointer"${carColor(c)[0] === k ? ' class="swon"' : ''}></button>`).join('')}
       <label style="width:100%;margin-top:6px">Texto de la pegatina <span style="font-weight:400;color:#888">${c.vip ? '(<b class="vipt">VIP</b> la línea entera, también «Scan 2»)' : '(donde pone «Alert»)'}</span></label><input id="ctxt" value="${esc(c.vip ? carLine(c) : carText(c))}" maxlength="${c.vip ? 40 : 30}" placeholder="${c.vip ? 'Scan 2 Alert' : 'Alert'}" style="width:100%"><div class="hint" id="ctxh" style="width:100%;margin:2px 0 0">Vertical: si es largo, la letra se hace más pequeña. Horizontal: la pegatina se alarga o se acorta con el texto.</div>
       <label style="width:100%;margin-top:8px">Iconos en el móvil de la pegatina <span style="font-weight:400;color:#888">(toca para ponerlo o quitarlo)</span></label>
@@ -3633,6 +3634,7 @@ async function renderEdit() {
     <div class="stickpad"></div><div class="stickbar"><button class="btn" id="sv" ${S.busy ? 'disabled' : ''}>Guardar</button>
     ${isNew ? '' : `<button class="btn light" style="margin-top:8px;color:var(--red)" id="del">${c.vip ? '<b class="vipt">VIP</b> Borrar código <b class="vipt">VIP</b>' : 'Borrar código'}</button>`}</div></div>`;
   $('#bk').onclick = () => { S.err = ''; S.view = null; render(); };
+  let selEc = c.vip && QR_EC.includes(c.style?.qr_ec) ? c.style.qr_ec : 'M'; qrEcPrev = null;
   let selType = c.type || 'link', selDsg = designOf(c), selCol = carColor(c)[0], selPaint = carPaint(c)[0], unlocked = !locked;
   // pegatina impresa: antes de cambiar el diseño o el color, preguntar (el código puede reutilizarse si la pegatina se rompe)
   const askUnlock = (go, no) => {
@@ -3648,6 +3650,11 @@ async function renderEdit() {
   const DEF = c.vip ? 'Scan 2 Alert' : 'Alert', txtStyle = () => ({ ...(c.vip ? { car_line: selTxt } : { car_text: selTxt }), car_icons: selIc }), lineOf = t => c.vip ? t : 'Scan 2 ' + t;
   let selTxt = c.vip ? carLine(c) : carText(c), selIc = carIcons(c);
   const carPrev = () => ['car', 'carh'].forEach(k => { const b = app.querySelector(`[data-dsg="${k}"]`); if (b) drawDesign(b.querySelector('canvas'), { vip: c.vip, style: { design: k, car_color: selCol, ...txtStyle() } }, `${SITE}/s/${c.id || 'EJEMPLO1'}`); });
+  // VIP: barra de puntos del código (corrección de errores L/M/Q/H): vista previa en vivo de todos los diseños
+  const ecSync = () => { const u = `${SITE}/s/${c.id}`, n = qrDots(u, selEc); if ($('#qrecn')) $('#qrecn').textContent = n + ' × ' + n + ' puntos';
+    if ($('#qrech')) $('#qrech').textContent = `Aguanta hasta un ${QR_ECP[selEc]} % del código tapado o dañado.` + (selEc !== (c.style?.qr_ec || 'M') ? ' Las pegatinas que ya tengas impresas siguen funcionando: llevan la misma dirección.' : '');
+    qrEcPrev = { u, e: selEc }; app.querySelectorAll('[data-dsg]').forEach(b => drawDesign(b.querySelector('canvas'), { vip: c.vip, style: { ...(c.style || {}), design: b.dataset.dsg, car_color: selCol, ...txtStyle() } }, u)); };
+  if ($('#qrec')) { $('#qrec').oninput = e => { selEc = QR_EC[+e.target.value]; ecSync(); }; setTimeout(ecSync, 0); }
   // texto de la pegatina: solo deja escribir lo que cabe en la pegatina elegida
   if ($('#ctxt')) { let last = $('#ctxt').value, t = 0;
     $('#ctxt').addEventListener('input', async e => {
@@ -3737,7 +3744,7 @@ async function renderEdit() {
     if ($('#c4').checked && $('#cmT').checked && !$('#f4').value.trim()) { $('#f4').classList.add('bad'); miss.push('el teléfono (has activado Llamada)'); }
     if (miss.length) app.querySelectorAll('details.blk').forEach(d => { if (d.querySelector('.bad')) d.open = true; });
     if (miss.length) { const e = app.querySelector('.err') || Object.assign(document.createElement('div'), { className: 'err' }); e.textContent = 'Falta ' + miss.join(', ') + '.'; $('#sv').before(e); (app.querySelector('.bad') || $('#sv')).scrollIntoView({ block: 'center' }); return; }
-    const style = { ...(c.style || {}), uso: $('#tlb')?.dataset.u || c.style?.uso || undefined, design: selDsg, car: !!$('#cc')?.checked && !!$('#c2')?.checked, car_paint: selPaint, car_color: selCol, car_text: c.vip ? c.style?.car_text : selTxt === 'Alert' ? undefined : selTxt, car_line: c.vip ? (selTxt === 'Scan 2 Alert' ? undefined : selTxt) : c.style?.car_line, hide_trace: !!$('#ht')?.checked, car_icons: selIc.length ? selIc : undefined, team_name: ($('#tmn')?.value.trim() || '').slice(0, 30) || undefined, show_team: $('#shtm') ? $('#shtm').checked || undefined : c.style?.show_team, team_label: $('#tlb') ? ($('#tlb').value.trim().slice(0, 40) || undefined) : c.style?.team_label, photo: pubPhoto || undefined, team_photo: $('#tlb') ? ($('#tlb').value.trim() && teamPhoto || undefined) : c.style?.team_photo }; if (c.style?.car || c.style?.car_code) style.car_code = true;
+    const style = { ...(c.style || {}), ...(c.vip ? { qr_ec: selEc } : {}), uso: $('#tlb')?.dataset.u || c.style?.uso || undefined, design: selDsg, car: !!$('#cc')?.checked && !!$('#c2')?.checked, car_paint: selPaint, car_color: selCol, car_text: c.vip ? c.style?.car_text : selTxt === 'Alert' ? undefined : selTxt, car_line: c.vip ? (selTxt === 'Scan 2 Alert' ? undefined : selTxt) : c.style?.car_line, hide_trace: !!$('#ht')?.checked, car_icons: selIc.length ? selIc : undefined, team_name: ($('#tmn')?.value.trim() || '').slice(0, 30) || undefined, show_team: $('#shtm') ? $('#shtm').checked || undefined : c.style?.show_team, team_label: $('#tlb') ? ($('#tlb').value.trim().slice(0, 40) || undefined) : c.style?.team_label, photo: pubPhoto || undefined, team_photo: $('#tlb') ? ($('#tlb').value.trim() && teamPhoto || undefined) : c.style?.team_photo }; if (c.style?.car || c.style?.car_code) style.car_code = true;
     if (locked && unlocked) style.print_override = true;  // confirmado: el diseño de la pegatina impresa se puede cambiar
     const row = { type: selType, style, name, private_info: $('#f5').value.trim() || null, public_name: pub || null, public_desc: $('#f3').value.trim() || null,
       ch_info: $('#c0').checked, ch_mail: $('#c1').checked, ch_alert: $('#c2').checked, auto_alert: $('#c5').checked, ch_chat: $('#c3').checked, group_chat: $('#c6').checked, ...($('#c6').checked && !!c.group_anon !== !!$('#c6a')?.checked ? { group_anon: !!$('#c6a')?.checked } : {}), ...($('#c6').checked && $('#c6a')?.checked && $('.gend .on') && $('.gend .on').dataset.ge !== gemOf(c.group_end) ? { group_end: $('.gend .on').dataset.ge } : {}), ch_call: $('#c3').checked && $('#c4').checked, call_app: !$('#cmT').checked, ch_redirect: $('#c7').checked, redirect_url: urlOk ? url : null, phone: $('#f4').value.trim() || null };
@@ -3765,15 +3772,24 @@ async function loadMembers(id) {
 // QR más pequeño: la dirección de un código va en MAYÚSCULAS y en modo alfanumérico (HTTPS://SCAN2COM.COM/S/ABCD1234 → 25×25 en vez de 29×29, misma corrección M)
 const qrText = t => { const m = String(t).match(/^https?:\/\/(?:www\.)?scan2com\.com\/s\/([A-Z0-9]+)$/i); return m && m[1] === m[1].toUpperCase() ? 'HTTPS://SCAN2COM.COM/S/' + m[1] : String(t); };
 const qrAdd = (q, t) => { t = qrText(t); q.addData(t, /^[0-9A-Z $%*+\-./:]+$/.test(t) ? 'Alphanumeric' : 'Byte'); };
+// corrección de errores del QR: M en todos; en los VIP el dueño puede bajarla (menos puntos) o subirla (más resistente). Luis 04-12
+const QR_EC = ['L', 'M', 'Q', 'H'], QR_ECP = { L: 7, M: 15, Q: 25, H: 30 };
+let qrEcPrev = null;  // vista previa mientras se mueve la barra en Ajustes del código
+function qrEcFor(text) {
+  const t = String(text); if (qrEcPrev && qrEcPrev.u === t && S.view?.t === 'edit') return qrEcPrev.e;
+  const m = t.match(/\/s\/([A-Za-z0-9]+)$/); const c = m && (S.codes || []).find(x => String(x.id).toUpperCase() === m[1].toUpperCase());
+  return c?.vip && QR_EC.includes(c.style?.qr_ec) ? c.style.qr_ec : 'M';
+}
+const qrDots = (text, ec) => { const q = qrcode(0, ec); qrAdd(q, text); q.make(); return q.getModuleCount(); };
 function drawQR(canvas, text, scale = 8) {
-  const q = qrcode(0, 'M'); qrAdd(q, text); q.make(); const n = q.getModuleCount(), m = 2, sz = (n + m * 2) * scale;
+  const q = qrcode(0, qrEcFor(text)); qrAdd(q, text); q.make(); const n = q.getModuleCount(), m = 2, sz = (n + m * 2) * scale;
   canvas.width = canvas.height = sz; const x = canvas.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, sz, sz); x.fillStyle = '#000';
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect((c + m) * scale, (r + m) * scale, scale, scale);
 }
 /* QR redondeado (estilo del generador de 2014) y pegatina alta del coche */
 const loadImg = src => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
 async function prettyQR(text, side) {
-  const q = qrcode(0, 'M'); qrAdd(q, text); q.make(); const n = q.getModuleCount(), p = Math.max(4, Math.floor(side / n));
+  const q = qrcode(0, qrEcFor(text)); qrAdd(q, text); q.make(); const n = q.getModuleCount(), p = Math.max(4, Math.floor(side / n));
   const cv = document.createElement('canvas'); cv.width = cv.height = n * p; const x = cv.getContext('2d');
   const on = (c, r) => c >= 0 && r >= 0 && c < n && r < n && q.isDark(r, c);
   const quad = (c, r, dx, dy) => x.fillRect(c * p + (dx > 0 ? p / 2 : 0), r * p + (dy > 0 ? p / 2 : 0), p / 2 + .5, p / 2 + .5);
@@ -4556,8 +4572,8 @@ const pubNote = c => { const ch = c.ch_chat || c.ch_call, pic = c.ch_info && cod
   if (!c.ch_info) return ch ? '(quien escanea solo ve el nombre, que será el de su chat)' : '(quien escanea solo ve el nombre)';
   return ch ? `(lo ve quien escanea y será el nombre, la descripción${pic ? ' y la foto' : ''} de su chat)` : '(lo ve quien escanea)'; };
 const codePic = c => { const p = c.style?.photo || c.style?.team_photo || ''; return /^(data:image\/|https:\/\/)/.test(p) ? p : ''; };
-function qrMini(c) { const url = SITE + '/s/' + c.id; if (QRMINI[url]) return QRMINI[url];
-  try { const q = qrcode(0, 'M'); qrAdd(q, url); q.make(); const n = q.getModuleCount(); let r = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) r += 'M' + x + ' ' + y + 'h1v1h-1z';
+function qrMini(c) { const url = SITE + '/s/' + c.id, ec = qrEcFor(url), key = url + '|' + ec; if (QRMINI[key]) return QRMINI[key];
+  try { const q = qrcode(0, ec); qrAdd(q, url); q.make(); const n = q.getModuleCount(); let r = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) r += 'M' + x + ' ' + y + 'h1v1h-1z';
     return QRMINI[url] = '<svg viewBox="-1 -1 ' + (n + 2) + ' ' + (n + 2) + '" width="100%" height="100%" shape-rendering="crispEdges"><rect x="-1" y="-1" width="' + (n + 2) + '" height="' + (n + 2) + '" fill="#fff"/><path d="' + r + '" fill="#111"/></svg>'; } catch (e) { return ''; } }
 // colores de los boomerangs de un código según sus medios (decisión de Luis): rojo Alert, verde Chat (con o sin llamadas), amarillo Info, azul Mail; gris si está apagado
 // color de cada medio (etiquetas y boomerangs): rojo Alert, verde Chat y llamadas, amarillo Info, azul Mail; web en gris

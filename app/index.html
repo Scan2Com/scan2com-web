@@ -3568,8 +3568,8 @@ async function renderEdit() {
     </details><details class="blk" ${isNew ? 'open' : ''}><summary><span class="req">MEDIOS DE COMUNICACIÓN</span></summary><div class="hint">Elige al menos uno.</div>
     <label class="chk"><input type="checkbox" id="c0" ${c.ch_info ? 'checked' : ''}> <span style="color:#e8b923">${IC.info(20)}</span> <span>Info<span class="chd">Este texto es visible para quien escanea</span></span></label>
     <div id="ibox" class="sub" style="display:${c.ch_info ? 'block' : 'none'};margin-left:30px">
-      <label>Nombre y foto públicos</label><div style="display:flex;gap:10px;align-items:center"><button type="button" class="btn light" id="pph" data-rsq="1" title="Foto pública (opcional)" style="width:52px;height:52px;padding:0;border-radius:50%;overflow:hidden;flex:none">${c.style?.photo ? `<img src="${c.style.photo}" style="width:100%;height:100%;object-fit:cover">` : '📷'}</button><input id="f2" value="${esc(c.public_name)}" placeholder="Ej. Mi vehículo" maxlength="60" style="margin:0;flex:1"></div>
-      <div class="hint" id="pphx" style="margin-top:4px">${c.style?.photo ? '<a href="#" id="pphd">Quitar foto</a> · ' : ''}La foto es opcional: quien escanee la tendrá como foto de tu chat y podrá cambiarla.</div>
+      <label>Nombre y foto públicos</label><div style="display:flex;gap:10px;align-items:center"><button type="button" class="btn light" id="pph" data-rsq="1" title="Foto o emoji público (opcional)" style="width:52px;height:52px;padding:0;border-radius:50%;overflow:hidden;flex:none">${c.style?.photo ? `<img src="${c.style.photo}" style="width:100%;height:100%;object-fit:cover">` : '📷'}</button><input id="f2" value="${esc(c.public_name)}" placeholder="Ej. Mi vehículo" maxlength="60" style="margin:0;flex:1"></div>
+      <div class="hint" id="pphx" style="margin-top:4px">${c.style?.photo ? '<a href="#" id="pphd">Quitar foto</a> · ' : ''}Foto o emoji, opcional: quien escanee la tendrá como imagen de tu chat y podrá cambiarla.</div>
       <label>Información pública</label><textarea id="f3" rows="3" placeholder="Ej. Si mi vehículo molesta, avísame con Alert. ¡Gracias!" maxlength="1000">${esc(c.public_desc)}</textarea>
       <div class="hint">Es lo primero que verá quien escanee el código.</div></div>
     <label class="chk"><input type="checkbox" id="c1" ${c.ch_mail ? 'checked' : ''}> <span style="color:#1f86e0">${IC.mail(20)}</span> Mail</label>
@@ -3714,7 +3714,9 @@ async function renderEdit() {
   if ($('#tlb')) $('#tlb').addEventListener('input', () => { if (!$('#shtm').checked) $('#shd').textContent = shDesc(false, $('#tlb').value); });
   let teamPhoto = c.style?.team_photo || '';
   let pubPhoto = c.style?.photo || '';
-  if ($('#pph')) $('#pph').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.onchange = async () => { if (!f.files[0]) return; pubPhoto = await gSmallPhoto(f.files[0]); if (pubPhoto) $('#pph').innerHTML = `<img src="${pubPhoto}" style="width:100%;height:100%;object-fit:cover">`; }; f.click(); };
+  // imagen pública: foto de la galería o un emoji sobre un fondo de color (como las imágenes de los chats); el emoji se guarda como imagen, así sale igual en la lista, en la web y en el chat de quien escanea (Luis 05-12)
+  const pphSet = d => { pubPhoto = d; $('#pph').innerHTML = `<img src="${d}" style="width:100%;height:100%;object-fit:cover">`; if (!$('#pphd') && $('#pphx')) { $('#pphx').insertAdjacentHTML('afterbegin', '<a href="#" id="pphd">Quitar foto</a> '); $('#pphd').onclick = e => { e.preventDefault(); pubPhoto = ''; $('#pph').innerHTML = '📷'; $('#pphd').remove(); }; } };
+  if ($('#pph')) $('#pph').onclick = () => pubPicSheet(pphSet);
   if ($('#pphd')) $('#pphd').onclick = e => { e.preventDefault(); pubPhoto = ''; $('#pph').innerHTML = '📷'; $('#pphd').remove(); };
   if ($('#tlp')) $('#tlp').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.onchange = async () => { if (!f.files[0]) return; teamPhoto = await gSmallPhoto(f.files[0]); if (teamPhoto) $('#tlp').innerHTML = `<img src="${teamPhoto}" style="width:100%;height:100%;object-fit:cover">`; }; f.click(); };
   app.querySelectorAll('[data-tmed]').forEach(b => b.onclick = async () => { const m = mem.find(x => x.user_id === b.dataset.tmed); const n = prompt('Nombre con el que le verá el equipo:', m?.team_name || m?.display_name || ''); if (!n?.trim()) return;
@@ -4552,6 +4554,26 @@ function v2AvHtml(spec, name, s, k, blocked) {
   if (t === 'i') return '<span class="cav" style="' + st + ';background:' + esc(v) + ';color:#fff;font-weight:700">' + esc(((name || '?').trim()[0] || '?').toUpperCase()) + '</span>';
   if (t === 'e') return '<span class="cav emo" style="' + st + '">' + esc(v) + '</span>';
   return '<span class="cav msk" style="' + st + ';color:' + esc(v) + ';background:color-mix(in srgb,' + esc(v) + ' 16%,transparent)">' + MASKSVG + '</span>';
+}
+// elegir la imagen pública de un código: foto de la galería, o emoji con fondo de color (se convierte en imagen PNG)
+function emojiImg(e, bg) { const c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, 240, 240);
+  x.font = '150px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 120, 132); return c.toDataURL('image/png'); }
+function pubPicSheet(done) {
+  const CATS = [['⭐', AVE.join(' ')], ...EMOJI], BGS = ['#2b3135', ...AVC.slice(1), '#f7f7f7']; let cat = 0, bg = BGS[0], em = '';
+  const draw = () => {
+    $('#overlay').innerHTML = '<div class="sheet keep" id="pps"><div class="v2sheet" onclick="event.stopPropagation()"><div style="display:flex;gap:12px;align-items:center"><span class="cav" style="width:54px;height:54px;font-size:28px;border-radius:12%;background:' + bg + '">' + (em || '📷') + '</span><div><div class="v2st">Imagen pública</div><div class="v2ss">La verá quien escanee el código, y será la imagen de tu chat.</div></div></div>'
+      + '<button class="btn light" id="ppf" style="margin-top:12px">📷 Foto de tu galería</button>'
+      + '<div class="v2sec">O UN EMOJI</div><div class="avtabs">' + CATS.map((c, i) => '<button data-pcat="' + i + '"' + (i === cat ? ' class="on"' : '') + '>' + c[0] + '</button>').join('') + '</div><div class="avr avgrid">' + CATS[cat][1].split(' ').filter(Boolean).map(e => '<button class="avo' + (e === em ? ' on' : '') + '" data-pem="' + esc(e) + '"><span class="cav emo" style="width:40px;height:40px;font-size:22px;background:' + bg + '">' + esc(e) + '</span>' + (e === em ? FRAME() : '') + '</button>').join('') + '</div>'
+      + '<div class="v2sec">FONDO</div><div class="avr">' + BGS.map(b => '<button class="avo' + (b === bg ? ' on' : '') + '" data-pbg="' + b + '"><span class="cav" style="width:34px;height:34px;background:' + b + ';box-shadow:0 0 0 1px rgba(128,128,128,.4)"></span>' + (b === bg ? FRAME() : '') + '</button>').join('') + '</div>'
+      + '<button class="btn teal" id="ppy" style="margin-top:14px"' + (em ? '' : ' disabled') + '>Usar este emoji</button></div></div>';
+    $('#pps').onclick = () => { $('#overlay').innerHTML = ''; };
+    document.querySelectorAll('#pps [data-pcat]').forEach(b => b.onclick = () => { cat = +b.dataset.pcat; draw(); });
+    document.querySelectorAll('#pps [data-pem]').forEach(b => b.onclick = () => { const y = $('.avgrid')?.scrollTop; em = b.dataset.pem; draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; });
+    document.querySelectorAll('#pps [data-pbg]').forEach(b => b.onclick = () => { const y = $('.avgrid')?.scrollTop; bg = b.dataset.pbg; draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; });
+    $('#ppf').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.onchange = async () => { if (!f.files[0]) return; const d = await gSmallPhoto(f.files[0]); if (d) { $('#overlay').innerHTML = ''; done(d); } }; f.click(); };
+    $('#ppy').onclick = () => { if (!em) return; $('#overlay').innerHTML = ''; done(emojiImg(em, bg)); };
+  };
+  draw();
 }
 function v2AvPick(k) {
   const ch = S.chats.find(x => x.id === k), v = !ch && (S.vchats || []).find(x => x.id === k); if (!ch && !v) return;

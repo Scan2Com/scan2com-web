@@ -641,7 +641,7 @@ html.dark .privbox{background:#1d2a1f!important;border-color:#2f4a33!important;c
 .compose .camb i{background:#7d8590}html.dark .compose .camb i{background:#8d979b}
 .micb{color:#2fc23a}
 .avtabs{display:flex;gap:2px;margin:6px 0 0;padding-top:4px;border-top:1px solid var(--v2line,#8883);overflow-x:auto;scrollbar-width:none}.emi{width:22px;height:22px;display:block;margin:0 auto}.avtabs button{border:0;background:none;font-size:22px;padding:5px 8px;border-radius:10px;cursor:pointer;opacity:.5;color:var(--v2ink,#222);flex:none;line-height:0}.avtabs button.on{background:var(--v2muted);opacity:1}
-.avgrid{max-height:150px;overflow-y:auto;touch-action:pan-y}.emg{touch-action:pan-y}
+.avgrid{max-height:150px;overflow-y:auto;touch-action:pan-y}.avkinds{display:flex;gap:8px;margin:12px 0 2px}.avk{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--v2line,#ddd);background:var(--v2card,#fff);color:var(--v2ink);border-radius:12px;padding:8px 6px;font:inherit;font-size:14.5px;cursor:pointer}.avk{position:relative;flex-direction:column;gap:4px;padding:8px 2px 7px;font-size:12.5px}.avk.on{border-color:transparent}.avk .bfr{inset:-3px}.avk .bfr i{width:14px;height:14px}.avk .cav{flex:none}.avsw{width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 1px rgba(128,128,128,.5);display:inline-block;position:relative}.avsw.none::after{content:'';position:absolute;left:50%;top:2px;bottom:2px;width:2px;margin-left:-1px;background:#e8352b;transform:rotate(45deg)}.cwl{position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--v2card,#fff);border-radius:20px 20px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0006;display:flex;flex-direction:column;align-items:center;gap:12px}.cwr{width:210px;height:210px;border-radius:50%;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red);position:relative;touch-action:none;cursor:crosshair}.cwr::after{content:'';position:absolute;inset:44px;border-radius:50%;background:var(--v2card,#fff)}.cwc{position:absolute;inset:58px;border-radius:50%;z-index:1;box-shadow:0 0 0 1px rgba(128,128,128,.4)}#cwl{width:100%}.cwp{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;width:100%}.cwp button{aspect-ratio:1;border-radius:50%;border:0;box-shadow:0 0 0 1px rgba(128,128,128,.45);cursor:pointer}.cwp button.on{box-shadow:0 0 0 3px #2fc23a}.v2sheet.avfull{position:relative;height:calc(100dvh - 18px - env(safe-area-inset-top));display:flex;flex-direction:column;box-sizing:border-box}.avfull .avgrid{flex:1;max-height:none;min-height:110px;align-content:flex-start}.avfull .avbot{margin-top:auto}.emg{touch-action:pan-y}
 .bm.arr b{animation:tickin .45s cubic-bezier(.3,1.5,.5,1)}@keyframes tickin{from{transform:rotate(-120deg) scale(.4);opacity:.3}to{transform:none;opacity:1}}
 .camwrap .bfr{inset:4% 8%}.camwrap .bfr i{width:22%;height:auto;aspect-ratio:1;color:#ffffffee;filter:drop-shadow(0 1px 3px #0008)}
 
@@ -4859,7 +4859,7 @@ function v2AvHtml(spec, name, s, k, blocked) {
   if (spec === 'p') { const ph = ls.get('sa_avp_' + k, ''); if (ph) return '<span class="cav" style="' + st + '"><img src="' + ph + '" alt=""></span>'; spec = null; }
   const i = (spec || '').indexOf(':'), t = i > 0 ? spec.slice(0, i) : 'm', v = i > 0 ? spec.slice(i + 1) : AVC[0];
   if (t === 'i') return '<span class="cav" style="' + st + ';background:' + esc(v) + ';color:#fff;font-weight:700">' + esc(((name || '?').trim()[0] || '?').toUpperCase()) + '</span>';
-  if (t === 'e') return '<span class="cav emo" style="' + st + '">' + esc(v) + '</span>';
+  if (t === 'e') { const [ev, eb] = v.split('|'); return '<span class="cav emo" style="' + st + ';background:' + (eb ? esc(eb) : 'transparent') + '">' + esc(ev) + '</span>'; }
   return '<span class="cav msk" style="' + st + ';color:' + esc(v) + ';background:color-mix(in srgb,' + esc(v) + ' 16%,transparent)">' + MASKSVG + '</span>';
 }
 // iconos de contorno (blanco y negro) para las pestañas de los emojis, dibujados aquí (Luis 05-12)
@@ -4881,21 +4881,43 @@ function swipeX(el, f, skip, grid) { if (!el || el._sw) return; el._sw = 1; let 
 // lo mismo al tocar una pestaña: la cuadrícula nueva entra desde el lado que toca
 const slideIn = (n, d) => { if (n && d) n.animate([{ transform: `translateX(${d * 60}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' }); };
 const tabIntoView = sel => { const b = document.querySelector(sel); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest' }); };
+// botón «Fondo»: círculo cromático (tono) + claridad, con colores ya preparados debajo; se ve el cambio en directo
+const CW_PRE = ['#2b3135', '#7d878a', '#2fc23a', '#1aa3d9', '#5fa5de', '#3a5bd9', '#9b7be0', '#e0249a', '#e8352b', '#ff7a1a', '#d9b632', '#8a5a3c', '#f7f7f7', '#111111'];
+const hsl2hex = (h, s, l) => { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); };
+const avk = (on, attr, ic, t) => '<button class="avk' + (on ? ' on' : '') + '" ' + attr + '>' + ic + '<span>' + t + '</span>' + (on ? FRAME() : '') + '</button>';
+function colorWheel(host, cur, onPick) {
+  let hue = 200, li = 50; if (cur === 'none') cur = '#2b3135'; const set = c => { cur = c; onPick(c); $('#cwc') && ($('#cwc').style.background = c); host.querySelectorAll('[data-cw]').forEach(b => b.classList.toggle('on', b.dataset.cw === c)); };
+  host.innerHTML = `<div class="cwl"><div class="cwr" id="cwr"><div class="cwc" id="cwc" style="background:${cur}"></div></div>
+    <input type="range" id="cwl" min="15" max="85" value="${li}" aria-label="Claridad">
+    <div class="cwp">${CW_PRE.map(c => `<button data-cw="${c}" class="${c === cur ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
+    <div style="display:flex;gap:8px;width:100%"><button class="btn light" id="cwno">Sin fondo</button><button class="btn teal" id="cwok">Listo</button></div></div>`;
+  const ring = $('#cwr'), pick = e => { const r = ring.getBoundingClientRect(), p = e.touches ? e.touches[0] : e, dx = p.clientX - (r.left + r.width / 2), dy = p.clientY - (r.top + r.height / 2);
+    if (Math.hypot(dx, dy) < r.width * .22) return; hue = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360; set(hsl2hex(hue, 72, li)); };
+  ring.onpointerdown = e => { ring.setPointerCapture?.(e.pointerId); pick(e); ring.onpointermove = pick; }; ring.onpointerup = () => { ring.onpointermove = null; };
+  $('#cwl').oninput = e => { li = +e.target.value; set(hsl2hex(hue, 72, li)); };
+  host.querySelectorAll('[data-cw]').forEach(b => b.onclick = () => set(b.dataset.cw));
+  return new Promise(done => { $('#cwok').onclick = () => { host.innerHTML = ''; done(cur); }; $('#cwno').onclick = () => { onPick('none'); host.innerHTML = ''; done('none'); }; });
+}
 // elegir la imagen pública de un código: foto de la galería, o emoji con fondo de color (se convierte en imagen PNG)
-function emojiImg(e, bg) { const c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, 240, 240);
+function emojiImg(e, bg) { const c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d'); if (bg && bg !== 'none') { x.fillStyle = bg; x.fillRect(0, 0, 240, 240); }
   x.font = '150px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 120, 132); return c.toDataURL('image/png'); }
 function pubPicSheet(done) {
-  const CATS = [['⭐', AVE.join(' ')], ...EMOJI], BGS = ['#2b3135', ...AVC.slice(1), '#f7f7f7']; let cat = 0, bg = BGS[0], em = '';
+  const CATS = [['⭐', AVE.join(' ')], ...EMOJI]; let cat = 1, bg = 'none', em = '';   // sin fondo y las caritas de entrada
   const draw = () => {
-    $('#overlay').innerHTML = '<div class="sheet keep" id="pps"><div class="v2sheet" onclick="event.stopPropagation()"><div style="display:flex;gap:12px;align-items:center"><span class="cav" style="width:54px;height:54px;font-size:28px;border-radius:12%;background:' + bg + '">' + (em || '📷') + '</span><div><div class="v2st">Imagen pública</div><div class="v2ss">La verá quien escanee el código, y será la imagen de tu chat.</div></div></div>'
-      + '<button class="btn light" id="ppf" style="margin-top:12px">📷 Foto de tu galería</button>'
-      + '<div class="v2sec">O UN EMOJI</div><div class="avr avgrid">' + CATS[cat][1].split(' ').filter(Boolean).map(e => '<button class="avo' + (e === em ? ' on' : '') + '" data-pem="' + esc(e) + '"><span class="cav emo" style="width:40px;height:40px;font-size:22px;background:' + bg + '">' + esc(e) + '</span>' + (e === em ? FRAME() : '') + '</button>').join('') + '</div><div class="avtabs">' + CATS.map((c, i) => '<button data-pcat="' + i + '"' + (i === cat ? ' class="on"' : '') + '>' + emI(c[0]) + '</button>').join('') + '</div>'
-      + '<div class="v2sec">FONDO</div><div class="avr">' + BGS.map(b => '<button class="avo' + (b === bg ? ' on' : '') + '" data-pbg="' + b + '"><span class="cav" style="width:34px;height:34px;background:' + b + ';box-shadow:0 0 0 1px rgba(128,128,128,.4)"></span>' + (b === bg ? FRAME() : '') + '</button>').join('') + '</div>'
-      + '<button class="btn teal" id="ppy" style="margin-top:14px"' + (em ? '' : ' disabled') + '>Usar este emoji</button></div></div>';
+    $('#overlay').innerHTML = '<div class="sheet keep" id="pps"><div class="v2sheet avfull" onclick="event.stopPropagation()"><div style="display:flex;gap:12px;align-items:center"><span class="cav" style="width:54px;height:54px;font-size:28px;border-radius:12%;background:' + (bg === 'none' ? 'transparent' : bg) + '">' + (em || '📷') + '</span><div><div class="v2st">Imagen pública</div><div class="v2ss">La verá quien escanee el código, y será la imagen de tu chat.</div></div></div>'
+      + '<div class="avkinds">' + avk(bg !== 'none', 'id="ppbg"', '<i class="avsw" style="background:' + (bg === 'none' ? AVC[0] : bg) + '"></i>', 'Fondo') + avk(bg === 'none', 'id="ppnob"', '<i class="avsw none"></i>', 'Sin fondo') + '</div>'
+      + '<div class="v2sec">DIBUJO O EMOJI</div><div class="avr avgrid">' + CATS[cat][1].split(' ').filter(Boolean).map(e => '<button class="avo' + (e === em ? ' on' : '') + '" data-pem="' + esc(e) + '"><span class="cav emo" style="width:40px;height:40px;font-size:22px;background:' + (bg === 'none' ? 'transparent' : bg) + '">' + esc(e) + '</span>' + (e === em ? FRAME() : '') + '</button>').join('') + '</div><div class="avtabs">' + CATS.map((c, i) => '<button data-pcat="' + i + '"' + (i === cat ? ' class="on"' : '') + '>' + emI(c[0]) + '</button>').join('') + '</div>'
+      + '<div id="ppcw"></div>'
+      + '<div class="avbot"><div style="display:flex;gap:8px;margin-top:14px"><button class="btn light" id="ppf">📷 Foto de tu galería</button><button class="btn teal" id="ppy"' + (em ? '' : ' disabled') + '>Guardar</button></div>'
+      + '<div class="v2ss" style="margin-top:8px">La imagen pública la ve quien escanea el código, así que se guarda en nuestro servidor.</div></div></div></div>';
     $('#pps').onclick = () => { $('#overlay').innerHTML = ''; };
     document.querySelectorAll('#pps [data-pcat]').forEach(b => b.onclick = () => { const o = cat; cat = +b.dataset.pcat; draw(); if (cat !== o) slideIn($('#pps .avgrid'), cat > o ? 1 : -1); });
     document.querySelectorAll('#pps [data-pem]').forEach(b => b.onclick = () => { const y = $('.avgrid')?.scrollTop; em = b.dataset.pem; draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; });
-    document.querySelectorAll('#pps [data-pbg]').forEach(b => b.onclick = () => { const y = $('.avgrid')?.scrollTop; bg = b.dataset.pbg; draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; });
+    $('#ppnob').onclick = () => { const y = $('.avgrid')?.scrollTop; bg = 'none'; draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; };
+    $('#ppbg').onclick = async () => { let y = $('.avgrid')?.scrollTop;
+      if (bg === 'none') { bg = '#5fa5de'; draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; }   // «Fondo» queda elegido al momento
+      const prev = $('#pps .cav');
+      bg = await colorWheel($('#ppcw'), bg, c => { const cc = c === 'none' ? 'transparent' : c; if (prev) prev.style.background = cc; const sw = $('#ppbg .avsw'); if (sw) sw.style.background = cc; $('#pps .avgrid')?.querySelectorAll('.cav').forEach(x => x.style.background = cc); }); draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; };
     $('#ppf').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.onchange = async () => { if (!f.files[0]) return; const d = await gSmallPhoto(f.files[0]); if (d) { $('#overlay').innerHTML = ''; done(d); } }; f.click(); };
     $('#ppy').onclick = () => { if (!em) return; $('#overlay').innerHTML = ''; done(emojiImg(em, bg)); };
     swipeX($('#pps .avgrid'), d => { const n = Math.max(0, Math.min(CATS.length - 1, cat + d)); if (n !== cat) { cat = n; draw(); } }, null, () => $('#pps .avgrid')); tabIntoView('#pps .avtabs .on');
@@ -4905,19 +4927,29 @@ function pubPicSheet(done) {
 function v2AvPick(k) {
   const ch = S.chats.find(x => x.id === k), v = !ch && (S.vchats || []).find(x => x.id === k); if (!ch && !v) return;
   const name = ch ? ch.name : (v.name || v.public_name || 'Chat'); let sel = (ch ? ch.avatar : v.avatar) || 'm:' + AVC[0];
-  const CATS = [['⭐', AVE.join(' ')], ...EMOJI]; let cat = 0;
+  const CATS = [['⭐', AVE.join(' ')], ...EMOJI]; let cat = 1;   // las caritas de entrada
+  // un solo color de fondo para todo: antifaz, inicial y emoji (el gris de siempre = emoji sin fondo)
+  const parse = sp => { const t = (sp || '').split(':')[0], v = (sp || '').slice(t.length + 1); return t === 'e' ? ['e', v.split('|')[1] || 'none'] : t === 'p' ? ['p', 'none'] : [t, v || AVC[0]]; };
+  let [kind, col] = parse(sel); const mcol = kind === 'm' || kind === 'i' ? col : AVC[0]; if (kind !== 'e') col = 'none';   // de entrada, sin fondo
+  const ebg = () => col && col !== 'none' ? '|' + col : '', kc = () => col === 'none' ? mcol : col;   // antifaz e inicial necesitan color
   const opt = (spec, inner) => '<button class="avo' + (spec === sel ? ' on' : '') + '" data-av="' + esc(spec) + '">' + inner + (spec === sel ? FRAME() : '') + '</button>';
   const draw = () => {
-    $('#overlay').innerHTML = '<div class="sheet keep" id="avs"><div class="v2sheet" onclick="event.stopPropagation()"><div style="display:flex;gap:12px;align-items:center"><button type="button" id="avbig" title="Ver en grande" style="border:0;background:none;padding:0;cursor:zoom-in;flex:none">' + v2AvHtml(sel, name, 54, k) + '</button><div><div class="v2st">Imagen de ' + esc(name) + '</div><div class="v2ss">Solo la ves tú. ' + esc(name) + ' no sabe qué imagen le has puesto.</div></div></div>'
-      + '<div class="v2sec">ANTIFAZ</div><div class="avr">' + AVC.map(c => opt('m:' + c, v2AvHtml('m:' + c, name, 40, k))).join('') + '</div>'
-      + '<div class="v2sec">INICIAL</div><div class="avr">' + AVC.map(c => opt('i:' + c, v2AvHtml('i:' + c, name, 40, k))).join('') + '</div>'
-      + '<div class="v2sec">DIBUJO O EMOJI</div><div class="avr avgrid">' + CATS[cat][1].split(' ').filter(Boolean).map(e => opt('e:' + e, v2AvHtml('e:' + e, name, 40, k))).join('') + '</div><div class="avtabs">' + CATS.map((c, i) => '<button data-cat="' + i + '"' + (i === cat ? ' class="on"' : '') + '>' + emI(c[0]) + '</button>').join('') + '</div>'
-      + '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn light" id="avf">📷 Foto de tu galería</button><button class="btn teal" id="avy">Guardar</button></div>'
-      + '<div class="v2ss" style="margin-top:8px">' + (avpWhere() === '1' ? 'La imagen del chat se guarda también en tu cuenta, porque así lo elegiste en la copia de seguridad. <a href="#" id="avpch" style="color:#1f86e0">Cambiarlo</a>' : 'La imagen del chat se queda solo en este móvil: no se sube a ningún sitio. <a href="#" id="avpch" style="color:#1f86e0">Cambiarlo</a>') + '</div></div></div>';
+    $('#overlay').innerHTML = '<div class="sheet keep" id="avs"><div class="v2sheet avfull" onclick="event.stopPropagation()"><div style="display:flex;gap:12px;align-items:center"><button type="button" id="avbig" title="Ver en grande" style="border:0;background:none;padding:0;cursor:zoom-in;flex:none">' + v2AvHtml(sel, name, 54, k) + '</button><div><div class="v2st">Imagen de ' + esc(name) + '</div><div class="v2ss">Solo la ves tú. ' + esc(name) + ' no sabe qué imagen le has puesto.</div></div></div>'
+      + '<div class="avkinds">' + avk(kind === 'm', 'data-avk="m"', v2AvHtml('m:' + kc(), name, 24, k), 'Antifaz') + avk(kind === 'i', 'data-avk="i"', v2AvHtml('i:' + kc(), name, 24, k), 'Inicial')
+        + avk(col !== 'none', 'id="avbgb"', '<i class="avsw" style="background:' + (col === 'none' ? AVC[0] : col) + '"></i>', 'Fondo') + avk(col === 'none', 'id="avnob"', '<i class="avsw none"></i>', 'Sin fondo') + '</div>'
+      + '<div class="v2sec">DIBUJO O EMOJI</div><div class="avr avgrid">' + CATS[cat][1].split(' ').filter(Boolean).map(e => opt('e:' + e + ebg(), v2AvHtml('e:' + e + ebg(), name, 40, k))).join('') + '</div><div class="avtabs">' + CATS.map((c, i) => '<button data-cat="' + i + '"' + (i === cat ? ' class="on"' : '') + '>' + emI(c[0]) + '</button>').join('') + '</div>'
+      + '<div id="avcw"></div><div class="avbot"><div style="display:flex;gap:8px;margin-top:14px"><button class="btn light" id="avf">📷 Foto de tu galería</button><button class="btn teal" id="avy">Guardar</button></div>'
+      + '<div class="v2ss" style="margin-top:8px">' + (avpWhere() === '1' ? 'La imagen del chat se guarda también en tu cuenta, porque así lo elegiste en la copia de seguridad. <a href="#" id="avpch" style="color:#1f86e0">Cambiarlo</a>' : 'La imagen del chat se queda solo en este móvil: no se sube a ningún sitio. <a href="#" id="avpch" style="color:#1f86e0">Cambiarlo</a>') + '</div></div></div></div>';
     $('#avs').onclick = () => { $('#overlay').innerHTML = ''; };
     if ($('#avpch')) $('#avpch').onclick = e => { e.preventDefault(); $('#overlay').innerHTML = ''; backupSheet(); };
     $('#avbig').onclick = () => { const el = document.createElement('div'); el.className = 'avbg'; el.innerHTML = v2AvHtml(sel, name, Math.round(Math.min(innerWidth, innerHeight) * .78), k) + '<div class="avbgn">' + esc(name) + '</div>'; el.onclick = () => el.remove(); document.body.appendChild(el); };
-    document.querySelectorAll('#avs [data-av]').forEach(b => b.onclick = () => { const y = $('.avgrid')?.scrollTop; sel = b.dataset.av; draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; });
+    document.querySelectorAll('#avs [data-av]').forEach(b => b.onclick = () => { const y = $('.avgrid')?.scrollTop; sel = b.dataset.av; kind = 'e'; draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; });
+    document.querySelectorAll('#avs [data-avk]').forEach(b => b.onclick = () => { kind = b.dataset.avk; sel = kind + ':' + kc(); draw(); });
+    $('#avbgb').onclick = async () => { const y = $('.avgrid')?.scrollTop;
+      const apply = c => { col = c; if (kind === 'm' || kind === 'i') sel = kind + ':' + kc(); else if (kind === 'e') sel = 'e:' + sel.slice(2).split('|')[0] + ebg(); const pv = $('#avbig'); if (pv && kind !== 'p') pv.innerHTML = v2AvHtml(sel, name, 54, k); const sw = $('#avbgb .avsw'); if (sw) { sw.style.background = c === 'none' ? 'transparent' : c; sw.classList.toggle('none', c === 'none'); } };
+      if (col === 'none') { apply('#5fa5de'); draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; }   // «Fondo» queda elegido al momento, no «Sin fondo»
+      apply(await colorWheel($('#avcw'), col, apply)); draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; };
+    $('#avnob').onclick = () => { const y = $('.avgrid')?.scrollTop; col = 'none'; if (kind === 'e') sel = 'e:' + sel.slice(2).split('|')[0]; else if (kind === 'm' || kind === 'i') sel = kind + ':' + kc(); draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; };
     document.querySelectorAll('#avs [data-cat]').forEach(b => b.onclick = () => { const o = cat; cat = +b.dataset.cat; draw(); if (cat !== o) slideIn($('#avs .avgrid'), cat > o ? 1 : -1); });
     swipeX($('#avs .avgrid'), d => { const n = Math.max(0, Math.min(CATS.length - 1, cat + d)); if (n !== cat) { cat = n; draw(); } }, null, () => $('#avs .avgrid')); tabIntoView('#avs .avtabs .on');
     $('#avf').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = async () => { const f = i.files?.[0]; if (!f) return;

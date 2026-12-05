@@ -592,7 +592,7 @@ html:not(.dark) .pinbar{box-shadow:0 1px 3px #0000001a}
 
 .tm:has(.bm.emo:not(.home)) > .emr,.tm:has(.bm.emo.fly) > .emr{visibility:hidden}
 .bm.emo.rocket::before{content:'';position:absolute;left:12px;top:-22px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f4f1dc,#c9c4a6 60%,#8f8a70);box-shadow:0 0 8px rgba(240,235,200,.45);opacity:0;transition:opacity .6s;pointer-events:none}
-.bm.emo.rocket:is(.left,.part):not(.fly):not(.now)::before{opacity:1}
+.bm.emo.rocket:is(.left,.part):not(.fly)::before{opacity:1}.bm.emo.rocket.now::before{transition:none}
 .bm.emo.rocket:is(.left,.part):not(.fly) .emj{animation:orb 2.4s linear infinite!important;animation-delay:var(--od,0s)!important;transform:none}
 @keyframes orb{0%{translate:15.0px 4.0px;rotate:45deg}12.5%{translate:28.4px -1.6px;rotate:0deg}25%{translate:34.0px -15.0px;rotate:-45deg}37.5%{translate:28.4px -28.4px;rotate:-90deg}50%{translate:15.0px -34.0px;rotate:-135deg}62.5%{translate:1.6px -28.4px;rotate:-180deg}75%{translate:-4.0px -15.0px;rotate:-225deg}87.5%{translate:1.6px -1.6px;rotate:-270deg}100%{translate:15.0px 4.0px;rotate:-315deg}}
 .bm .emj{display:none}.bm.emo i{display:none!important}.bm.emo .emj{display:block;position:absolute;left:-3px;top:-7px;font-size:18px;line-height:1;text-decoration:none;font-style:normal;transform:scaleX(var(--dir,1))}
@@ -2046,7 +2046,8 @@ S.bmPos = {}; S.vread = {}; S.bmBusy = {};
 // tocar "enviar" no debe quitar el foco del cuadro de texto (si no, el teclado se cierra)
 function keepKb() { const b = $('#os'); if (b) { b.onpointerdown = e => e.preventDefault(); b.onmousedown = e => e.preventDefault(); } }
 function bmFlash(el) { if (!el || !bmFx()) return; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); clearTimeout(el._fl); el._fl = setTimeout(() => el.classList.remove('flash'), 500); }
-function bmPlace(el, p) { el.classList.remove('home', 'left', 'fly', 'part'); el.classList.add('now', p); void el.offsetWidth; el.classList.remove('now'); }
+function bmPlace(el, p) { el.classList.remove('home', 'left', 'fly', 'part'); if (el.classList.contains('rocket')) el.style.setProperty('--od', -((Date.now() - (S.rkT0?.[el.dataset.bm] || 0)) % 2400) + 'ms');   // la órbita sigue por donde iba aunque se redibuje la pantalla
+  el.classList.add('now', p); void el.offsetWidth; el.classList.remove('now'); }
 // cada boomerang hace su viaje por su cuenta; si la conversación se redibuja a medio viaje, el nuevo sigue desde el mismo punto (retraso negativo), sin saltos
 function bmFly(el, from, to, id, off = 0) {
   if (id) { (S.bmTrip ||= {})[id] = { from, to, t0: Date.now() - off }; el._trip = S.bmTrip[id]; }
@@ -4560,7 +4561,7 @@ function v2SendFly() {
   // si la conversación se mueve mientras vuela (llega o envías otro mensaje), el boomerang se mueve con su mensaje, en su misma línea
   const follow = () => { if (!f.isConnected) return; if (fl.bm && fl.p0 && fl.bm.isConnected) { const q = fl.bm.parentElement.getBoundingClientRect(); f.style.translate = (q.left - fl.p0.left) + 'px ' + (q.top - fl.p0.top) + 'px'; } requestAnimationFrame(follow); };
   requestAnimationFrame(follow);
-  a.onfinish = () => { if (fl.bm) { fl.bm.style.visibility = ''; if (rk) { fl.bm.style.setProperty('--od', '-1.2s'); (S.rkLand ||= {})[fl.bm.dataset.bm] = Date.now(); } else bmFlash(fl.bm); } f.remove(); if (V2.fly === fl) V2.fly = null; };
+  a.onfinish = () => { if (fl.bm) { fl.bm.style.visibility = ''; if (rk) { fl.bm.style.setProperty('--od', '-1.2s'); (S.rkLand ||= {})[fl.bm.dataset.bm] = Date.now(); (S.rkT0 ||= {})[fl.bm.dataset.bm] = Date.now() - 1200; } else bmFlash(fl.bm); } f.remove(); if (V2.fly === fl) V2.fly = null; };
   // el botón pasa ya a micrófono, que aparece creciendo desde un punto
   btn.classList.remove('txt', 'regrow'); void btn.offsetWidth; btn.classList.add('regrow'); setTimeout(() => btn.classList.remove('regrow'), 900);
 }
@@ -5982,7 +5983,7 @@ async function checkVersion(manual) {
     const k = 'sa_reload_' + web.id;
     if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, 1); location.replace('/app/?v=' + web.id); return; }
   }
-  const old = !!(NATIVE && apk && build && build < apk.build);
+  const old = !!(NATIVE && apk && build && build < apk.build && !(apk.date && Date.now() - new Date(apk.date) < 20 * 60000));   // Google Play tarda unos minutos en ofrecerla: hasta entonces no se avisa (abría Play sin botón de actualizar)
   const last = [web?.date, apk?.date].filter(Boolean).sort().pop() || WEB_BUILD.date;
   S.ver = { web, apk, build, old, last, ok: !!(web || apk) }; if (old) render();
   if (old) toast('Hay una versión nueva de Scan2Com. Toca aquí para actualizarla en Google Play.', () => { location.href = APK_URL; });

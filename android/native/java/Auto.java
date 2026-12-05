@@ -126,6 +126,22 @@ public class Auto {
         } catch (Exception e) { return false; }
     }
 
+    /** «Dónde lo dejaste» compartido: el servidor lo guarda solo si esta persona eligió compartirlo (089). clear = se ha vuelto a conectar. */
+    static boolean park(Context c, String code, Location loc, boolean clear) {
+        JSONObject k = cfg(c);
+        if (!clear && loc == null) return false;
+        try {
+            URL u = new URL(k.getString("url") + "/rest/v1/rpc/" + (clear ? "device_park_clear" : "device_park"));
+            HttpURLConnection h = (HttpURLConnection) u.openConnection();
+            h.setRequestMethod("POST"); h.setConnectTimeout(8000); h.setReadTimeout(8000); h.setDoOutput(true);
+            h.setRequestProperty("Content-Type", "application/json"); h.setRequestProperty("apikey", k.getString("key"));
+            JSONObject b = new JSONObject().put("p_token", k.getString("token")).put("p_code", code);
+            if (!clear) b.put("p_lat", loc.getLatitude()).put("p_lng", loc.getLongitude()).put("p_acc", (double) loc.getAccuracy());
+            try (OutputStream o = h.getOutputStream()) { o.write(b.toString().getBytes(StandardCharsets.UTF_8)); }
+            return h.getResponseCode() < 400;
+        } catch (Exception e) { return false; }
+    }
+
     /** Notificación con cuenta atrás (cronómetro hacia atrás hasta «at»), silenciosa y fija hasta que acaba. */
     static void countdown(Context c, int id, String title, String text, long at) {
         AlarmService.channels(c);

@@ -1122,27 +1122,61 @@ function attachPanel(cmp, kind) {
   const cb = $('#cb'); if (cb) setTimeout(() => { cb.scrollTop = cb.scrollHeight; }, 30);
   return p;
 }
-// pantalla del código de un vehículo: dónde se dejó (mapa pequeño; al tocarlo, grande con «Cómo llegar»)
+// pantalla del código de un vehículo: dónde se dejó (mapa pequeño; al tocarlo, grande con «Cómo llegar»).
+// Lo de este móvil se guarda solo aquí; si los vinculados lo comparten (cada uno elige), el último sitio viene del servidor (089).
 async function parkBox(c) {
   const box = $('#parkbox'); if (!box) return;
-  let p = null, st = null; try { p = (await AUTO()?.parked?.())?.codes?.[c.id]; } catch (e) {} try { st = await AUTO()?.status?.(); } catch (e) {}
+  let p = null, st = null, sh = null, sv = null;
+  if (NATIVE) { try { p = (await AUTO()?.parked?.())?.codes?.[c.id]; } catch (e) {} try { st = await AUTO()?.status?.(); } catch (e) {} }
+  try { sh = (await sb.rpc('park_share_get', { p_code: c.id })).data; } catch (e) {}
+  try { sv = (await sb.rpc('park_get', { p_code: c.id })).data; } catch (e) {}
   if (!$('#parkbox')) return;
-  const perm = st && st.bg === false ? `<div style="font-size:13px;color:#e8352b;margin-top:6px">Para apuntarlo con la app cerrada, la ubicación de Scan2Com tiene que estar en «Permitir todo el tiempo».</div><button class="btn light" id="pkperm" style="margin:8px 0 0">Abrir permisos</button>` : '';
-  if (!p || p.lat == null) { box.innerHTML = `🅿️ <b>Dónde lo dejaste</b><br><span style="color:var(--v2sub)">Se apuntará la próxima vez que se desconecte el Bluetooth del vehículo.</span>${perm}`; }
+  const team = !!sh?.ok && (sh.members > 0 || c.owner_id !== S.user.id);   // hay más personas en este vehículo
+  if (sv?.lat != null && (!p || new Date(sv.at) > new Date(p.at))) p = { lat: sv.lat, lng: sv.lng, acc: sv.acc, at: sv.at, by: sv.mine ? 'tú' : (sv.by || 'otra persona vinculada') };
+  const perm = NATIVE && st && st.bg === false ? `<div style="font-size:13px;color:#e8352b;margin-top:6px">Para apuntarlo con la app cerrada, la ubicación de Scan2Com tiene que estar en «Permitir todo el tiempo».</div><button class="btn light" id="pkperm" style="margin:8px 0 0">Abrir permisos</button>` : '';
+  const shareRow = team ? `<label class="chk" style="margin:10px 0 0"><input type="checkbox" id="pksh" ${sh.share ? 'checked' : ''}> <span>Compartir dónde lo dejo con los vinculados</span></label>` : '';
+  const note = team && sh.share ? '👥 Compartido solo con los vinculados de este código. Puedes dejar de compartirlo cuando quieras.' : '🔒 Solo en este móvil: no se ve desde la web ni desde otros móviles, porque no guardamos tu información.';
+  const bro = `🅿️ <b>¿Dónde está mi ${({ furgoneta: 'furgo', camion: 'camión', bici: 'bici', patinete: 'patinete' })[vehKind(c)[0]] || 'coche'}, bro?</b>`;   // «Bro, where is my car?» en la versión en inglés
+  if (!p || p.lat == null) box.innerHTML = `${bro}<br><span style="color:var(--v2sub)">Se apuntará la próxima vez que el Bluetooth del vehículo se desconecte del móvil de cualquier usuario asociado a este código.</span>${shareRow}${perm}`;
   else {
     const when = new Date(p.at);
-    box.innerHTML = `🅿️ <b>Dónde lo dejaste</b> · ${ago(when.toISOString())}<br><span style="color:var(--v2sub)">${when.toLocaleString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}${p.acc ? ' · ±' + Math.round(p.acc) + ' m' : ''}</span>
+    box.innerHTML = `${bro}<br><span style="color:var(--v2sub)">${p.by && p.by !== 'tú' ? 'Lo dejó <b>' + esc(p.by) + '</b>' : 'Lo dejaste tú'} ${ago(when.toISOString()).toLowerCase()} · ${when.toLocaleString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}${p.acc ? ' · ±' + Math.round(p.acc) + ' m' : ''}</span>
       <div id="pkmini" style="margin-top:8px;cursor:pointer">${locBody(`loc:${(+p.lat).toFixed(5)},${(+p.lng).toFixed(5)}`).replace('data-loc=', 'data-x=')}</div>
       <a class="btn teal" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=walking" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin:8px 0 0">🚶 Cómo llegar</a>
-      <div style="font-size:12px;color:var(--v2sub);margin-top:6px">🔒 Solo en este móvil: no se ve desde la web ni desde otros móviles, porque no guardamos tu información.</div>${perm}`;
-    $('#pkmini').onclick = e => { e.preventDefault(); parkView(c); };
+      <div style="font-size:12px;color:var(--v2sub);margin-top:6px">${note}</div>${shareRow}${perm}`;
+    $('#pkmini').onclick = e => { e.preventDefault(); parkView(c, p); };
   }
   if ($('#pkperm')) $('#pkperm').onclick = () => { try { AUTO()?.openAppSettings?.(); } catch (e) {} };
+  if ($('#pksh')) $('#pksh').onchange = async e => { const want = e.target.checked; e.target.checked = !want;
+    const ok = want ? await parkShareAsk(c) : await parkShareSet(c, false); if (ok !== null) parkBox(c); };
+  if (team && sh.share == null && !S.pkAsked?.[c.id]) { (S.pkAsked ||= {})[c.id] = 1; if (await parkShareAsk(c) !== null) parkBox(c); }
+}
+async function parkShareSet(c, v) {
+  const { data } = await sb.rpc('park_share_set', { p_code: c.id, p_share: v }).catch(() => ({}));
+  if (!data?.ok) { toast('No se ha podido guardar.'); return null; }
+  toast(v ? 'Compartirás dónde dejas este vehículo con los vinculados.' : 'Ya no compartes dónde dejas este vehículo.'); return v;
+}
+// aviso para quien va a compartir: se le explica qué se comparte y que puede dejarlo cuando quiera
+function parkShareAsk(c) {
+  return new Promise(done => {
+    const nm = esc(c.name || c.public_name || 'este vehículo');
+    $('#overlay').innerHTML = zoneSheetBox(`<div style="font-size:30px;text-align:center">🅿️</div><div style="font-weight:700;font-size:18px;margin:4px 0 8px;text-align:center">¿Compartir dónde dejas ${nm}?</div>
+      <div style="font-size:15px;line-height:1.45">Este vehículo lo compartes con otras personas vinculadas a su código. Si aceptas:</div>
+      <ul style="font-size:14.5px;line-height:1.45;padding-left:20px;margin:8px 0 14px">
+        <li>Solo se comparte <b>dónde lo aparcas</b>, cuando se desconecta su Bluetooth; nunca por dónde vas.</li>
+        <li>Solo se guarda <b>el último sitio</b>: se borra al volver a conectarlo o a los 7 días.</li>
+        <li>Los demás vinculados verán «Lo dejó <i>tu nombre</i> hace…».</li>
+        <li>Tú también lo verás aquí, y siempre sabrás si lo estás compartiendo.</li>
+        <li>Puedes <b>dejar de compartirlo en cualquier momento</b>, desde la pantalla de este código.</li></ul>
+      <button class="btn teal" id="pkY">Sí, compartir</button><button class="btn light" id="pkN" style="margin-top:8px">No compartir</button>`);
+    const end = async v => { $('#overlay').innerHTML = ''; done(await parkShareSet(c, v)); };
+    $('#pkY').onclick = () => end(true); $('#pkN').onclick = () => end(false); $('#zs').onclick = () => { $('#overlay').innerHTML = ''; done(null); };
+  });
 }
 // dónde dejaste el vehículo: el móvil apunta el sitio al desconectarse su Bluetooth (se guarda solo en este móvil)
-async function parkView(c) {
-  if (!NATIVE) return false; let p = null;
-  try { p = (await AUTO()?.parked?.())?.codes?.[c.id]; } catch (e) {}
+async function parkView(c, p0) {
+  let p = p0 || null;
+  if (!p && NATIVE) try { p = (await AUTO()?.parked?.())?.codes?.[c.id]; } catch (e) {}
   if (!p || p.lat == null) return false;
   const { lat, lng } = p, when = new Date(p.at), nm = esc(c.name || c.public_name || 'tu vehículo');
   $('#overlay').innerHTML = `<div class="sheet keep" id="pk"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));text-align:left" onclick="event.stopPropagation()">
@@ -1151,7 +1185,7 @@ async function parkView(c) {
     <div id="pkmap" style="height:44vh;min-height:240px;border-radius:12px;background:#e8eef3;display:grid;place-items:center;color:#888;font-size:13px">Cargando mapa…</div>
     <a class="btn teal" href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px">🚶 Cómo llegar</a>
     <button class="btn light" id="pkqr" style="margin-top:8px">Ver el código</button><button class="btn light" id="pkx" style="margin-top:8px">Cerrar</button>
-    <div style="font-size:12px;color:#999;text-align:center;margin-top:8px">🔒 Solo en este móvil: no se ve desde la web ni desde otros móviles, porque no guardamos tu información.</div></div></div>`;
+    <div style="font-size:12px;color:#999;text-align:center;margin-top:8px">${p.by && p.by !== 'tú' ? 'Lo dejó ' + esc(p.by) + '. ' : ''}${p.by ? '👥 Compartido solo con los vinculados de este código.' : '🔒 Solo en este móvil: no se ve desde la web ni desde otros móviles, porque no guardamos tu información.'}</div></div></div>`;
   $('#pk').onclick = $('#pkx').onclick = () => { $('#overlay').innerHTML = ''; };
   $('#pkqr').onclick = () => { $('#overlay').innerHTML = ''; S.view = { t: 'qr', id: c.id }; render(); };
   loadLeaflet().then(() => { if (!$('#pkmap')) return; $('#pkmap').innerHTML = ''; const m = L.map('pkmap').setView([lat, lng], 17);
@@ -1709,7 +1743,7 @@ async function autoPermStep(ask) {
 async function syncAuto() {
   const A = AUTO(); if (!A || !S.user) return;
   let tok = ls.get('sa_dev_' + S.user.id, null);
-  const mine = S.codes.filter(c => c.owner_id === S.user.id && c.bt_auto && c.bt_addr && c.ch_alert);
+  const mine = S.codes.filter(c => c.bt_auto && c.bt_addr && c.ch_alert);   // también los vehículos en los que estoy vinculado
   if (!tok) { const { data } = await sb.rpc('register_device'); if (data) { tok = data; ls.set('sa_dev_' + S.user.id, tok); } }
   const cfg = { url: 'https://kbkyosyenotqjcgujbmn.supabase.co', key: 'sb_publishable_Ac2fFMZTIWXMGfEURbVc8Q_Z2gcpujt', token: tok,
     codes: mine.map(c => ({ id: c.id, name: c.name || c.public_name, bt: c.bt_addr, drive: !!c.bt_drive_off })),
@@ -4376,7 +4410,7 @@ function renderQR() {
     <div class="body"><div class="qrbox"><div class="qrfr" id="qrfr">${FRAME(codeCols(c))}<canvas id="cv"></canvas>${c.is_on ? '<span class="qlas"></span>' : ''}</div><div class="link" id="cpl" title="Copiar">${c.vip ? `${SITE}/s/<b class="vipt">VIP</b>${esc(c.style?.vip_id || c.id)}` : url.replace(/^https?:\/\//, '')} <span style="opacity:.7">⧉</span></div>
       ${c.is_on ? '' : '<div style="margin-top:6px;font-size:14px;font-weight:600;color:#e8352b">Código apagado: nadie nuevo puede entrar</div>'}</div>
       <div class="pad" style="padding-top:4px">
-        ${own && isCarCode(c) && c.bt_auto && NATIVE ? '<div id="parkbox" class="lastscan">🅿️ Dónde lo dejaste: cargando…</div>' : ''}
+        ${isCarCode(c) && c.bt_auto && c.bt_addr ? '<div id="parkbox" class="lastscan">🅿️ Dónde lo dejaste: cargando…</div>' : ''}
         ${c.loc_on && c.ch_alert ? '<div id="lastscan" class="lastscan">📍 Última vez escaneado: cargando…</div>' : ''}
         ${own && c.bt_auto && !c.bt_addr ? `<button class="btn" id="btset" style="margin-bottom:10px;background:#e8352b">${IC.lock(20)}${NATIVE ? 'Elige el Bluetooth de tu vehículo' : 'La activación automática por Bluetooth necesita la app Android (beta privada): pide acceso'}</button>` : ''}
         <div class="pubcard yl"><span class="pbfr">${['tl', 'tr', 'bl', 'br'].map(k => `<i class="${k}">${BMSVG}</i>`).join('')}</span><div style="text-align:center;margin-bottom:8px;color:#c9a227"><div style="font-size:10.5px;font-weight:700;letter-spacing:.08em">INFORMACIÓN PÚBLICA</div><div style="font-size:11.5px;font-weight:500">${pubNote(c)}</div></div>

@@ -72,6 +72,7 @@ public class BtReceiver extends BroadcastReceiver {
                     for (JSONObject o : codes) { String id = o.optString("id");
                         if (Auto.setOn(ctx, id, false) && sp.getBoolean("auto_on_" + id, false)) { sp.edit().putBoolean("auto_on_" + id, false).apply(); names.append(names.length() > 0 ? ", " : "").append(o.optString("name", "Coche")); } }
                     if (names.length() > 0) Auto.notify(ctx, 5101, "Código desactivado: " + names, "Estás en el coche. Se activará solo al bajarte.");
+                    for (JSONObject o : codes) Auto.park(ctx, o.optString("id"), null, true);   // ya no está aparcado: se borra el sitio compartido
                 } finally { pr.finish(); }
             }).start();
             return;
@@ -90,6 +91,7 @@ public class BtReceiver extends BroadcastReceiver {
                 if (loc != null) { SharedPreferences.Editor e = sp.edit(); for (JSONObject o : codes) {
                     try { e.putString("park_" + o.optString("id"), new JSONObject().put("lat", loc.getLatitude()).put("lng", loc.getLongitude()).put("acc", loc.hasAccuracy() ? loc.getAccuracy() : 0).put("at", t0).toString()); } catch (Exception ignored) {} } e.apply(); }
                 for (JSONObject o : codes) Auto.setGeo(ctx, o.optString("id"), loc);   // última posición del coche (avisos por zona)
+                if (loc != null) for (JSONObject o : codes) Auto.park(ctx, o.optString("id"), loc, false);   // compartido con los vinculados, si lo eligió
                 if (Auto.safePlace(ctx, loc) != null) { clearPend(sp, codes); Auto.cancel(ctx, NOTI_CD); return; }  // en casa / parking: no se activa
                 if (sp.getBoolean("conn_" + addr, false)) return;
                 try { if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx, addr)); else am.set(AlarmManager.RTC_WAKEUP, at, pending(ctx, addr)); } catch (Exception ignored) {}   // de reserva

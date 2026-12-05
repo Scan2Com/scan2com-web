@@ -593,7 +593,7 @@ html:not(.dark) .pinbar{box-shadow:0 1px 3px #0000001a}
 .tm:has(.bm.emo:not(.home)) > .emr,.tm:has(.bm.emo.fly) > .emr{visibility:hidden}
 .bm.emo.rocket::before{content:'';position:absolute;left:12px;top:-22px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f4f1dc,#c9c4a6 60%,#8f8a70);box-shadow:0 0 8px rgba(240,235,200,.45);opacity:0;transition:opacity .6s;pointer-events:none}
 .bm.emo.rocket:is(.left,.part):not(.fly):not(.now)::before{opacity:1}
-.bm.emo.rocket:is(.left,.part):not(.fly) .emj{animation:orb 2.4s linear infinite!important;transform:none}
+.bm.emo.rocket:is(.left,.part):not(.fly) .emj{animation:orb 2.4s linear infinite!important;animation-delay:var(--od,0s)!important;transform:none}
 @keyframes orb{0%{translate:15.0px 4.0px;rotate:45deg}12.5%{translate:28.4px -1.6px;rotate:0deg}25%{translate:34.0px -15.0px;rotate:-45deg}37.5%{translate:28.4px -28.4px;rotate:-90deg}50%{translate:15.0px -34.0px;rotate:-135deg}62.5%{translate:1.6px -28.4px;rotate:-180deg}75%{translate:-4.0px -15.0px;rotate:-225deg}87.5%{translate:1.6px -1.6px;rotate:-270deg}100%{translate:15.0px 4.0px;rotate:-315deg}}
 .bm .emj{display:none}.bm.emo i{display:none!important}.bm.emo .emj{display:block;position:absolute;left:-3px;top:-7px;font-size:18px;line-height:1;text-decoration:none;font-style:normal;transform:scaleX(var(--dir,1))}
 .bm.emo.home:not(.fly) .emj{display:none}.bm.emo.fly .emj{animation:hop .3s ease-in-out infinite}@keyframes hop{50%{translate:0 -6px}}
@@ -2246,6 +2246,7 @@ function bmSync() {
       return;
     }
     if (cur === want) return bmPlace(el, want);
+    if (want === 'home' && el.classList.contains('rocket') && S.rkLand?.[id] && Date.now() - S.rkLand[id] < 4800) { bmPlace(el, cur); clearTimeout(el._sync); el._sync = setTimeout(bmSync, 4850 - (Date.now() - S.rkLand[id])); return; }   // el cohete da al menos dos vueltas a la luna antes de volver
     S.bmPos[id] = want; S.bmBusy[id] = Date.now() + 1300; bmFly(el, cur, want, id);
   });
 }
@@ -4536,14 +4537,22 @@ function v2SendFly() {
   const cr = cb.getBoundingClientRect(), mr = ms.getBoundingClientRect(), bs = 16 / r.width;
   const vw = S.view, grp = vw?.t === 'chat' ? S.chats.find(x => x.id === vw.id)?.is_group : (S.vchats || []).find(x => x.id === vw?.id)?.group;
   const hx = mr.right - 14 - 6 - 16, hy = Math.min(cr.bottom, innerHeight) - 10 - 6 - 17, lx = mr.left + 8;   // siempre hasta el otro lado; el color dice dónde está (servidor o su móvil)
-  const T = (x, y, a, sc) => 'translate(' + (x - r.left) + 'px,' + (y - r.top) + 'px) rotate(' + (em ? 0 : a) + 'deg) scale(' + sc + ')';
+  const rk = !!em && emoKind(em.e) === 'rkt';
+  const T = (x, y, a, sc) => 'translate(' + (x - r.left) + 'px,' + (y - r.top) + 'px) rotate(' + (em && !rk ? 0 : a) + 'deg) scale(' + sc + ')';
   // salto en arco, sin crecer, directo a la esquina de abajo a la derecha del mensaje; de ahí, por la misma franja, a la izquierda
-  const K = (hx, hy, lx) => { const mx = (r.left + hx) / 2, my = Math.min(r.top, hy) - 46; return [
+  // cohete (Luis 05-12): despega hacia arriba, gira tranquilo a la izquierda y cruza despacio, entre estrellas, hasta lo alto de la órbita de la luna
+  const KR = (hx, hy, lx) => { const R = 40, yT = Math.min(hy, r.top - 12) - 30, ex = lx + 13, ey = Math.min(hy, r.top - 12) - 40, F = [], N1 = 8, N2 = 10;
+    for (let i = 0; i <= N1; i++) { const u = i / N1; F.push({ transform: T(r.left, r.top + (yT - r.top) * u * u, 90, 1 + (bs - 1) * u * .5), offset: .22 * u }); }
+    for (let i = 1; i <= N2; i++) { const u = i / N2, th = u * Math.PI / 2; F.push({ transform: T(r.left - R * (1 - Math.cos(th)), yT - R * Math.sin(th), 90 - 90 * u, 1 + (bs - 1) * (.5 + .5 * u)), offset: .22 + .16 * u }); }
+    F.push({ transform: T(ex, ey, 0, bs), offset: 1 }); return F; };
+  const K = (hx, hy, lx) => { if (rk) return KR(hx, hy, lx); const mx = (r.left + hx) / 2, my = Math.min(r.top, hy) - 46; return [
     { transform: T(r.left, r.top, 225, 1), backgroundColor: '#2fc23a', color: '#2fc23a', easing: 'cubic-bezier(.3,.5,.6,1)' },
     { transform: T(mx, my, 225 - 360, (1 + bs) / 2), backgroundColor: '#9aa0a6', color: '#9aa0a6', offset: .18, easing: 'cubic-bezier(.4,0,.7,.6)' },
     { transform: T(hx, hy, 225 - 720, bs), backgroundColor: '#9aa0a6', color: '#9aa0a6', offset: .36, easing: 'linear' },
     { transform: T(lx, hy, 225 - 720 - 1800, bs), backgroundColor: '#9aa0a6', color: '#9aa0a6', easing: 'cubic-bezier(.3,0,.25,1)' }]; };
-  const D = 1400, a = f.animate(K(hx, hy, lx), { duration: D, fill: 'forwards' });
+  const D = rk ? 3600 : 1400, a = f.animate(K(hx, hy, lx), { duration: D, fill: 'forwards' });
+  if (rk) { const t0 = Date.now(), st = setInterval(() => { if (!f.isConnected) return clearInterval(st); if (Date.now() - t0 < D * .38) return; const b = f.getBoundingClientRect();
+    emoStar(b.left + b.width / 2 - 30 - Math.random() * 80, b.top + b.height / 2 + Math.random() * 36 - 18, 60 + Math.random() * 60); }, 60); }
   const fl = V2.fly = { el: f, end: Date.now() + D, bm: null, grp: !!grp }; V2.flies = (V2.flies || []).filter(x => x.end > Date.now()).concat(fl); trKick(D + 1800);
   // en cuanto existe el acuse real del mensaje, el vuelo se reajusta a su franja exacta (misma línea que el tic, sin subir al pararse)
   fl.aim = (el, land) => { try { const c = q => { bmPlace(el, q); const b = el.getBoundingClientRect(); return [b.left + b.width / 2 - r.width / 2, b.top + b.height / 2 - r.height / 2]; };
@@ -4551,7 +4560,7 @@ function v2SendFly() {
   // si la conversación se mueve mientras vuela (llega o envías otro mensaje), el boomerang se mueve con su mensaje, en su misma línea
   const follow = () => { if (!f.isConnected) return; if (fl.bm && fl.p0 && fl.bm.isConnected) { const q = fl.bm.parentElement.getBoundingClientRect(); f.style.translate = (q.left - fl.p0.left) + 'px ' + (q.top - fl.p0.top) + 'px'; } requestAnimationFrame(follow); };
   requestAnimationFrame(follow);
-  a.onfinish = () => { if (fl.bm) { fl.bm.style.visibility = ''; bmFlash(fl.bm); } f.remove(); if (V2.fly === fl) V2.fly = null; };
+  a.onfinish = () => { if (fl.bm) { fl.bm.style.visibility = ''; if (rk) { fl.bm.style.setProperty('--od', '-1.2s'); (S.rkLand ||= {})[fl.bm.dataset.bm] = Date.now(); } else bmFlash(fl.bm); } f.remove(); if (V2.fly === fl) V2.fly = null; };
   // el botón pasa ya a micrófono, que aparece creciendo desde un punto
   btn.classList.remove('txt', 'regrow'); void btn.offsetWidth; btn.classList.add('regrow'); setTimeout(() => btn.classList.remove('regrow'), 900);
 }

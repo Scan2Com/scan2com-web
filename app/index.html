@@ -2055,6 +2055,8 @@ function bmFly(el, from, to, id, off = 0) {
   bmPlace(el, from); if (spun) i.style.rotate = spun + 'deg'; el.classList.add('fly', 'now'); void el.offsetWidth; el.classList.remove('now');   // desde casa el boomerang estaba oculto (tic): se muestra antes de salir para que gire todo el camino if (spun) { void i.offsetWidth; i.style.transition = 'transform 1.1s cubic-bezier(.5,.05,.3,1), rotate 1.1s cubic-bezier(.5,.05,.3,1)'; i.style.rotate = (-360 * Math.ceil(-spun / 360 + .01)) + 'deg'; }
   if (off > 0) { el.style.transitionDelay = i.style.transitionDelay = -off + 'ms'; }
   el.classList.remove(from); el.classList.add(to);
+  if (el.classList.contains('rocket') && off < 1000 && bmFx()) { const d = to === 'home' ? 1 : -1, st = setInterval(() => { const b = (el.querySelector('.emj') || el).getBoundingClientRect(); if (!b.width) return;
+    for (let n = 0; n < 2; n++) emoStar(b.left + b.width / 2 + d * (30 + Math.random() * 70), b.top + b.height / 2 + Math.random() * 36 - 18, -d * (60 + Math.random() * 60)); }, 70); setTimeout(() => clearInterval(st), Math.max(0, 1100 - off)); }   // estrellitas también en el cohete de tus mensajes
   setTimeout(() => { el.classList.remove('fly'); el.style.transitionDelay = i.style.transitionDelay = ''; if (to === 'home' && off < 1000) { msgScan(el.closest('.m')); el.classList.add('arr'); setTimeout(() => el.classList.remove('arr'), 600); } if (to === 'left' && off < 1000) bmFlash(el); if (i) { i.style.rotate = ''; i.style.transition = ''; } }, Math.max(0, 1150 - off));
 }
 // estelas del boomerang: cada punta deja un trazo que sigue su giro y se desvanece detrás (sin cambiar su tamaño)

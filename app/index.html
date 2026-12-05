@@ -4718,6 +4718,7 @@ async function gExpire(id, vis) {
   saveHist(); if (S.view?.id === id) { S.view = null; S.tab = 'chats'; } app.dataset.cv = ''; render(true);
 }
 setInterval(() => {
+  if (document.hidden) return;
   document.querySelectorAll('.gcd[data-exp]').forEach(x => { const left = +x.dataset.exp - Date.now(); if (left > 0) x.textContent = '⏳ ' + cdTxt(left); else if (!x.classList.contains('end')) { x.classList.add('end'); app.dataset.cv = ''; render(true); } });
   if (!S.user) return;
   Object.values(S.ground || {}).forEach(g => { if (gExpOver(g.expires_at) && (!g.expired_at || g.after_mode === 'delete')) gExpire(g.id, false); });
@@ -5299,7 +5300,7 @@ async function vFetch(v, bg) {
   if (!data?.ok) { if (data?.error === 'blocked' && v.alive) { v.alive = false; render(true); } return; }
   if (!data.group && (data.team_label !== undefined)) tLockSet(v, data);
   if (data.group && (!v.ggAt || Date.now() - v.ggAt > 4000)) { v.ggAt = Date.now(); gGameLoad(v.id, v.token); }
-  if (data.group && (v.exp !== (data.expires_at || null) || v.am !== data.after_mode)) { v.exp = data.expires_at || null; v.am = data.after_mode || 'lock'; app.dataset.cv = ''; if (S.view?.id === v.id) render(true); }
+  if (data.group && ((v.exp || null) !== (data.expires_at || null) || (v.am || 'lock') !== (data.after_mode || 'lock'))) { v.exp = data.expires_at || null; v.am = data.after_mode || 'lock'; app.dataset.cv = ''; if (S.view?.id === v.id) render(true); }
   if (data.group) { v.group = true; if (!bg && !document.hidden) gSeen(v.id, Math.max(l.at(-1)?.id || 0, ...(data.messages || []).map(x => x.id)), v.token); setTimeout(() => gProgress(v.id, v.token), 300); }
   if (data.group) { const k = JSON.stringify([data.end_mode, data.members, data.me, data.round_from, data.owner_alias, data.owner_name, data.names_fixed, data.shake_votes, data.shake_mine, data.owner_mod, data.owner_muted]); if (k !== v.gk) { const old = v.gm; v.gk = k; v.gm = data.members || {}; v.me = data.me; v.on = data.owner_name || null; v.fixed = !!data.names_fixed; v.om = +data.owner_mod || 0; v.omu = data.owner_muted || null; v.sv = +data.shake_votes || 0; v.sn = +data.shake_needed || 0; v.sm = !!data.shake_mine;
     if (old) Object.entries(v.gm).forEach(([pid, x]) => { if (x.name && old[pid]?.name !== x.name && pid !== String(v.me?.id)) toast(`🪪 ${x.alias} dice llamarse «${x.name}». Ojo: no sabemos si es su nombre real.`); }); v.rf = +data.round_from || 0; v.af = +data.anon_from || 0; v.em = data.end_mode || 'keep'; v.rounds = +data.rounds || 0; v.oa = data.owner_alias || null; v.oc = data.owner_color || null; if (v.rf) render(true); if (!data.messages.length) render(true); } }

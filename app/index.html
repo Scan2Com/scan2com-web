@@ -2786,6 +2786,9 @@ function traduce(m) {
   if (/not confirmed/i.test(m)) return 'Aún no has confirmado tu email. Revisa tu correo.';
   if (/already registered/i.test(m)) return 'Ese email ya tiene cuenta. Prueba a entrar.';
   if (/rate limit/i.test(m)) return 'Demasiados intentos. Espera unos minutos.';
+  if (/sending .*e?mail/i.test(m)) return 'No hemos podido enviarte el email. Comprueba que la dirección está bien escrita y vuelve a intentarlo.';
+  if (/validate email|invalid format|email.*invalid/i.test(m)) return 'Ese email no es válido.';
+  if (/failed to fetch|network/i.test(m)) return 'Sin conexión. Vuelve a intentarlo.';
   return m;
 }
 
@@ -3060,7 +3063,7 @@ async function deleteAccount() {
   alert('Tu cuenta se ha borrado.'); location.reload();
 }
 // ---------- copia de seguridad: archivo cifrado con PIN (AES-GCM, clave derivada con PBKDF2) ----------
-const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const b64 = u => { const a = new Uint8Array(u); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); }, unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 async function pinKey(pin, salt) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
 // imágenes de contacto (la foto que pones a cada contacto) en tu cuenta: lo elige cada persona («En mi cuenta» o «Solo en mi móvil»).
 // Carpeta privada <tu id>/ del almacén «avatars»; solo tú puedes leerla. Al instalar de nuevo la app se bajan solas.
@@ -5597,6 +5600,7 @@ async function startScan() {
   catch (e) { try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); } catch (e2) {
     // último intento: cualquier cámara (algunos móviles no aceptan «cámara trasera» como condición)
     try { stream = await navigator.mediaDevices.getUserMedia({ video: true }); } catch (e3) { return camHelp(e3); } } }
+  if (!$('#cw') || !$('#vd')) return stopCam();   // se ha salido de la pantalla mientras se pedía la cámara: apagarla
   $('#cw').style.display = 'block'; if ($('#sc')) $('#sc').style.display = 'none'; const v = $('#vd'); v.srcObject = stream; await v.play();
   const cv = document.createElement('canvas'), x = cv.getContext('2d', { willReadFrequently: true });
   // lectores, del más robusto al más sencillo: lector nativo del sistema (BarcodeDetector), ZXing (WebAssembly) y jsQR

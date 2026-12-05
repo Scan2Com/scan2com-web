@@ -149,9 +149,15 @@ public class ScanAutoPlugin extends Plugin {
             try {
                 android.view.Window w = getActivity().getWindow();
                 w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-                w.setStatusBarColor(android.graphics.Color.parseColor(col));
+                final int c = android.graphics.Color.parseColor(col);
+                w.setStatusBarColor(c); w.setNavigationBarColor(c);
+                // Capacitor 8 dibuja de borde a borde: las barras del sistema son transparentes y se ve el fondo de la ventana (gris). Se pinta ese fondo.
+                w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(c));
+                w.getDecorView().setBackgroundColor(c);
+                try { android.view.View wv = getBridge().getWebView(); android.view.ViewParent vp = wv.getParent();
+                    while (vp instanceof android.view.View) { ((android.view.View) vp).setBackgroundColor(c); vp = vp.getParent(); } } catch (Exception ignored) {}
                 if (Build.VERSION.SDK_INT >= 30 && w.getInsetsController() != null) {
-                    int f = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
+                    int f = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
                     w.getInsetsController().setSystemBarsAppearance(light ? f : 0, f);
                 } else if (Build.VERSION.SDK_INT >= 23) {
                     android.view.View d = w.getDecorView(); int v = d.getSystemUiVisibility();

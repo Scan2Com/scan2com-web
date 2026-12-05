@@ -126,6 +126,20 @@ public class Auto {
         } catch (Exception e) { return false; }
     }
 
+    /** Notificación con cuenta atrás (cronómetro hacia atrás hasta «at»), silenciosa y fija hasta que acaba. */
+    static void countdown(Context c, int id, String title, String text, long at) {
+        AlarmService.channels(c);
+        Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent pi = PendingIntent.getActivity(c, id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        NotificationCompat.Builder b = new NotificationCompat.Builder(c, AlarmService.CH_MSG).setSmallIcon(R.drawable.ic_notif)
+            .setContentTitle(title).setContentText(text).setStyle(new NotificationCompat.BigTextStyle().bigText(text)).setContentIntent(pi)
+            .setWhen(at).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true).setOngoing(true).setSilent(true).setOnlyAlertOnce(true)
+            .setTimeoutAfter(Math.max(1000, at - System.currentTimeMillis() + 3000));
+        ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify(id, b.build());
+    }
+
+    static void cancel(Context c, int id) { try { ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(id); } catch (Exception ignored) {} }
+
     static void notify(Context c, int id, String title, String text) {
         AlarmService.channels(c);
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);

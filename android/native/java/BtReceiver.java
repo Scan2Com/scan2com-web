@@ -19,6 +19,7 @@ import org.json.JSONObject;
 public class BtReceiver extends BroadcastReceiver {
     static final String ACT_ON = "com.scan2com.app.BT_ACTIVATE";
     static final long DELAY = 30 * 1000;
+    static final int NOTI_CD = 5102;   // notificación de la cuenta atrás
 
     static PendingIntent pending(Context c, String addr) {
         SharedPreferences sp = c.getSharedPreferences(Auto.PREFS, 0); String tok = sp.getString("bt_tok", null);
@@ -31,6 +32,7 @@ public class BtReceiver extends BroadcastReceiver {
 
     /** Enciende los códigos del vehículo en el servidor y avisa. */
     static void activate(Context ctx, SharedPreferences sp, List<JSONObject> codes) {
+        Auto.cancel(ctx, NOTI_CD);
         StringBuilder names = new StringBuilder();
                     for (JSONObject o : codes) if (Auto.setOn(ctx, o.optString("id"), true)) { sp.edit().putBoolean("auto_on_" + o.optString("id"), true).apply(); names.append(names.length() > 0 ? ", " : "").append(o.optString("name", "Coche")); }
                     if (names.length() > 0) Auto.notify(ctx, 5100, "Código activado: " + names, "Has bajado del coche. Quien escanee la pegatina ya puede avisarte.");
@@ -61,7 +63,7 @@ public class BtReceiver extends BroadcastReceiver {
         if (codes.isEmpty()) return;
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (BluetoothDevice.ACTION_ACL_CONNECTED.equals(action)) {
-            sp.edit().putBoolean("conn_" + addr, true).apply(); clearPend(sp, codes);
+            sp.edit().putBoolean("conn_" + addr, true).apply(); clearPend(sp, codes); Auto.cancel(ctx, NOTI_CD);
             try { am.cancel(pending(c, addr)); } catch (Exception ignored) {}
             final PendingResult pr = goAsync();
             new Thread(() -> {
@@ -78,6 +80,8 @@ public class BtReceiver extends BroadcastReceiver {
         sp.edit().putBoolean("conn_" + addr, false).apply();
         final long t0 = System.currentTimeMillis(), at = t0 + DELAY;   // cuenta desde que se desconecta
         { SharedPreferences.Editor e = sp.edit(); for (JSONObject o : codes) e.putLong("pend_" + o.optString("id"), at); e.apply(); }
+        { StringBuilder nm = new StringBuilder(); for (JSONObject o : codes) nm.append(nm.length() > 0 ? ", " : "").append(o.optString("name", "tu vehículo"));
+          try { Auto.countdown(ctx, NOTI_CD, "Bluetooth desconectado: " + nm, "El código se activará solo al terminar la cuenta atrás. Si vuelves a conectar, no se activa.", at); } catch (Exception ignored) {} }
         final PendingResult pr = goAsync();
         new Thread(() -> {
             try {
@@ -86,7 +90,7 @@ public class BtReceiver extends BroadcastReceiver {
                 if (loc != null) { SharedPreferences.Editor e = sp.edit(); for (JSONObject o : codes) {
                     try { e.putString("park_" + o.optString("id"), new JSONObject().put("lat", loc.getLatitude()).put("lng", loc.getLongitude()).put("acc", loc.hasAccuracy() ? loc.getAccuracy() : 0).put("at", t0).toString()); } catch (Exception ignored) {} } e.apply(); }
                 for (JSONObject o : codes) Auto.setGeo(ctx, o.optString("id"), loc);   // última posición del coche (avisos por zona)
-                if (Auto.safePlace(ctx, loc) != null) { clearPend(sp, codes); return; }  // en casa / parking: no se activa
+                if (Auto.safePlace(ctx, loc) != null) { clearPend(sp, codes); Auto.cancel(ctx, NOTI_CD); return; }  // en casa / parking: no se activa
                 if (sp.getBoolean("conn_" + addr, false)) return;
                 try { if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx, addr)); else am.set(AlarmManager.RTC_WAKEUP, at, pending(ctx, addr)); } catch (Exception ignored) {}   // de reserva
                 // la alarma normal de Android puede llegar minutos tarde: se espera aquí hasta la hora exacta y se activa

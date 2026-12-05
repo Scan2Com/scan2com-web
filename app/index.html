@@ -592,7 +592,7 @@ html:not(.dark) .pinbar{box-shadow:0 1px 3px #0000001a}
 
 .tm:has(.bm.emo:not(.home)) > .emr,.tm:has(.bm.emo.fly) > .emr{visibility:hidden}
 .bm.emo.rocket::before{content:'';position:absolute;left:12px;top:-22px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f4f1dc,#c9c4a6 60%,#8f8a70);box-shadow:0 0 8px rgba(240,235,200,.45);opacity:0;transition:opacity .6s;pointer-events:none}
-.bm.emo.rocket:is(.left,.part):not(.fly)::before{opacity:1}.bm.emo.rocket.now::before{transition:none}
+.bm.emo.rocket:is(.left,.part):not(.fly)::before{opacity:1}.bm.emo.rocket.now::before{transition:none}.bm.emo.rocket.rkin .emj,.bm.emo.rocket.rkgo .emj{visibility:hidden}.bm.emo.rocket.rkgo::before{opacity:0!important}
 .bm.emo.rocket:is(.left,.part):not(.fly) .emj{animation:orb 2.4s linear infinite!important;animation-delay:var(--od,0s)!important;transform:none}
 @keyframes orb{0%{translate:15.0px 4.0px;rotate:45deg}12.5%{translate:28.4px -1.6px;rotate:0deg}25%{translate:34.0px -15.0px;rotate:-45deg}37.5%{translate:28.4px -28.4px;rotate:-90deg}50%{translate:15.0px -34.0px;rotate:-135deg}62.5%{translate:1.6px -28.4px;rotate:-180deg}75%{translate:-4.0px -15.0px;rotate:-225deg}87.5%{translate:1.6px -1.6px;rotate:-270deg}100%{translate:15.0px 4.0px;rotate:-315deg}}
 .bm .emj{display:none}.bm.emo i{display:none!important}.bm.emo .emj{display:block;position:absolute;left:-3px;top:-7px;font-size:18px;line-height:1;text-decoration:none;font-style:normal;transform:scaleX(var(--dir,1))}
@@ -600,23 +600,23 @@ html:not(.dark) .pinbar{box-shadow:0 1px 3px #0000001a}
 .bm .emj u{display:none;position:absolute;right:100%;top:7px;font-size:11px;text-decoration:none}.bm.emo.carrot:not(.fly):not(.home) .emj u{display:inline}
 .bm.emo.carrot:not(.fly):not(.home) .emj{animation:nib .8s ease-in-out infinite}@keyframes nib{50%{rotate:-14deg;translate:-1px 1px}}
 .bm.emo.rocket .emj{transform:rotate(calc(-45deg - 90deg * var(--dir,1)))}.bm.emo.rocket:not(.fly):not(.home) .emj{transform:rotate(-45deg);animation:hov 1.6s ease-in-out infinite}
-.bm.emo.rocket .emj::after,.bmfly.emo.rocket span::after{content:'🔥';position:absolute;left:-9px;top:11px;font-size:10px;rotate:225deg;opacity:0}.bm.emo.rocket.fly .emj::after,.bmfly.emo.rocket span::after{opacity:1;animation:flk .12s linear infinite alternate}
+.bm.emo.rocket .emj::after,.bmfly.emo.rocket > span::after{content:'🔥';position:absolute;left:-6px;top:14px;font-size:10px;rotate:225deg;opacity:0}.bm.emo.rocket.fly .emj::after,.bmfly.emo.rocket > span::after{opacity:1;animation:flk .12s linear infinite alternate}
 .bm.emo.rocket:not(.fly):not(.home) .emj::after{opacity:.85;animation:flk .2s linear infinite alternate}
 @keyframes flk{from{scale:.7}to{scale:1.15}}@keyframes hov{50%{translate:0 -3px}}
 .bm.emo.ufo.fly .emj{animation:wob .45s ease-in-out infinite}@keyframes wob{25%{rotate:-14deg;translate:0 -3px}75%{rotate:14deg;translate:0 2px}}
 .bm.emo.ufo:not(.fly):not(.home) .emj{animation:hov 1.4s ease-in-out infinite}.bm.emo.ufo .emj::after{content:'';position:absolute;left:4px;top:14px;width:11px;height:13px;background:linear-gradient(rgba(150,255,150,.75),rgba(150,255,150,0));clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);opacity:0}
 .bm.emo.ufo:not(.fly):not(.home) .emj::after{animation:beam 1.4s ease-in-out infinite}@keyframes beam{0%,100%{opacity:.25}50%{opacity:.9}}
-.bm.emo.comet .emj{transform:rotate(calc(-45deg + 90deg * var(--dir,1)))}.bm.emo.comet .emj::after,.bmfly.emo.comet span::after{content:'✨';position:absolute;left:12px;top:-8px;font-size:9px;opacity:0}.bm.emo.comet.fly .emj::after,.bmfly.emo.comet span::after{animation:spk .4s linear infinite}@keyframes spk{0%{opacity:1;scale:1}100%{opacity:0;scale:.3;translate:6px -4px}}
+.bm.emo.comet .emj{transform:rotate(calc(-45deg + 90deg * var(--dir,1)))}.bm.emo.comet .emj::after,.bmfly.emo.comet > span::after{content:'✨';position:absolute;left:12px;top:-8px;font-size:9px;opacity:0}.bm.emo.comet.fly .emj::after,.bmfly.emo.comet > span::after{animation:spk .4s linear infinite}@keyframes spk{0%{opacity:1;scale:1}100%{opacity:0;scale:.3;translate:6px -4px}}
 .bm.emo.comet:not(.fly):not(.home) .emj{animation:hov 2s ease-in-out infinite}
-.bm.emo.rocket.fly .emj,.bm.emo.comet.fly .emj{animation:none}.bmfly.emo.rocket span{animation:none;rotate:-135deg;position:relative}.bmfly.emo.comet span{animation:none;rotate:45deg;position:relative}.bmfly.emo.ufo span{animation:wob .45s ease-in-out infinite}
+.bm.emo.rocket.fly .emj,.bm.emo.comet.fly .emj{animation:none}.bmfly.emo.rocket > span{animation:none;rotate:-135deg;position:relative;display:inline-block}.bmfly.emo.rocket > span::after{left:-7px;top:19px;font-size:13px}.bmfly.emo.comet > span{animation:none;rotate:45deg;position:relative}.bmfly.emo.ufo > span{animation:wob .45s ease-in-out infinite}
 .bm.emo.pig.fly .emj{animation:hop .22s ease-in-out infinite}
-.bm.emo.bird.fly .emj{animation:flap .25s ease-in-out infinite}@keyframes flap{0%,100%{translate:0 0;scale:1 1}50%{translate:0 -7px;scale:1 .8}}.bmfly.emo.bird span{animation:flap .25s ease-in-out infinite}
-.bm.emo.snake.fly .emj{animation:sli .3s ease-in-out infinite}@keyframes sli{0%,100%{skew:12deg 0;translate:0 1px}50%{skew:-12deg 0;translate:0 -1px}}.bmfly.emo.snake span{animation:sli .3s ease-in-out infinite}
+.bm.emo.bird.fly .emj{animation:flap .25s ease-in-out infinite}@keyframes flap{0%,100%{translate:0 0;scale:1 1}50%{translate:0 -7px;scale:1 .8}}.bmfly.emo.bird > span{animation:flap .25s ease-in-out infinite}
+.bm.emo.snake.fly .emj{animation:sli .3s ease-in-out infinite}@keyframes sli{0%,100%{skew:12deg 0;translate:0 1px}50%{skew:-12deg 0;translate:0 -1px}}.bmfly.emo.snake > span{animation:sli .3s ease-in-out infinite}
 .bm.emo.snake:not(.fly):not(.home) .emj{animation:sway 1.2s ease-in-out infinite}@keyframes sway{50%{rotate:8deg}}
-.bm.emo.heli.fly .emj{animation:heli .12s linear infinite;rotate:calc(-14deg * var(--dir,1))}@keyframes heli{50%{translate:0 -1px}}.bm.emo.heli:not(.fly):not(.home) .emj{animation:hov 1.2s ease-in-out infinite}.bmfly.emo.heli span{animation:heli .12s linear infinite;rotate:-14deg}
-.bm.emo.twirl .emj{transform:rotate(calc(var(--t,0) * 1800deg));transition:transform 1.1s cubic-bezier(.5,.05,.3,1)}.bm.emo.twirl.fly .emj{animation:none}.bmfly.emo.twirl span{animation:sp .35s linear infinite}@keyframes sp{to{rotate:360deg}}
+.bm.emo.heli.fly .emj{animation:heli .12s linear infinite;rotate:calc(-14deg * var(--dir,1))}@keyframes heli{50%{translate:0 -1px}}.bm.emo.heli:not(.fly):not(.home) .emj{animation:hov 1.2s ease-in-out infinite}.bmfly.emo.heli > span{animation:heli .12s linear infinite;rotate:-14deg}
+.bm.emo.twirl .emj{transform:rotate(calc(var(--t,0) * 1800deg));transition:transform 1.1s cubic-bezier(.5,.05,.3,1)}.bm.emo.twirl.fly .emj{animation:none}.bmfly.emo.twirl > span{animation:sp .35s linear infinite}@keyframes sp{to{rotate:360deg}}
 .bm.emo.ball:not(.fly):not(.home) .emj{animation:bnc .9s cubic-bezier(.3,0,.7,1) infinite}@keyframes bnc{0%,100%{translate:0 0}50%{translate:0 -6px}}
-.bm.emo.plane .emj::after,.bmfly.emo.plane span::after{display:none}
+.bm.emo.plane .emj::after,.bmfly.emo.plane > span::after{display:none}
 .dachs{display:inline-block;width:2.1em;height:1.18em;vertical-align:bottom;overflow:visible}.dachs .dlf,.dachs .dlb,.dachs .dtl{transform-box:fill-box;transform-origin:50% 0}.dachs .dtl{transform-origin:100% 100%}
 .emo.dachs .emj{left:-9px;top:-4px}.emo.dachs.fly .emj{animation:none}.emo.dachs.fly .dlf,.bmfly.dachs .dlf,.emoin.dachs .dlf{animation:dtrot .22s ease-in-out infinite alternate}.emo.dachs.fly .dlb,.bmfly.dachs .dlb,.emoin.dachs .dlb{animation:dtrot .22s ease-in-out infinite alternate-reverse}
 .emo.dachs:not(.fly):not(.home) .dtl{animation:dwag .25s ease-in-out infinite alternate}.emo.dachs:not(.fly):not(.home) .emj{animation:none}.emo.dachs .emj u{font-size:11px;margin-left:1px}
@@ -631,7 +631,7 @@ html:not(.dark) .pinbar{box-shadow:0 1px 3px #0000001a}
 .avg{position:relative;display:inline-block;line-height:0}.avg i{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#1aa3d9;display:grid;place-items:center;box-shadow:0 0 0 2px var(--v2card,#fff)}
 .feat5{gap:4px}.feat5 span{flex:1;min-width:0}.feat5 .fi{height:40px;display:grid;place-items:center;margin:0 auto 4px;position:relative}.feat5 .fi svg{width:32px;height:32px}
 html.dark .privbox{background:#1d2a1f!important;border-color:#2f4a33!important;color:#dfe9e0!important}
-.bmfly.emo{background:none!important;-webkit-mask:none!important;mask:none!important;font-size:24px;line-height:1;text-align:center}.bmfly.emo span{display:block;animation:hop .3s ease-in-out infinite}
+.bmfly.emo{background:none!important;-webkit-mask:none!important;mask:none!important;font-size:24px;line-height:1;text-align:center}.bmfly.emo > span{display:block;animation:hop .3s ease-in-out infinite}
 .rbfly{position:fixed;z-index:70;pointer-events:none;margin:0;transform:rotate(45deg)}.rbm{display:inline-flex;vertical-align:-3px;margin-right:3px;line-height:0}.rbm svg{width:13px;height:13px}
 .bmfly{position:fixed;z-index:70;pointer-events:none;background:#2fc23a;-webkit-mask-size:100% 100%;mask-size:100% 100%;transform:rotate(225deg)}
 .sendb.regrow .micb{animation:micgrow .55s cubic-bezier(.25,1.4,.5,1) .15s both}
@@ -2008,6 +2008,8 @@ async function loadAll() {
   // chats de códigos escaneados: copia local + lo nuevo del servidor (en segundo plano, sin marcar como leído)
   S.vmsgs ||= {}; S.vread ||= {};
   Object.entries(local.v || {}).forEach(([k, l]) => { S.vmsgs[k] = mergeById(l, S.vmsgs[k]); });
+  try { const gd = ls.get('sa_gdel', {}), have = new Set((S.vchats || []).map(v => v.id)); let ch = false;   // grupos con tiempo que «desaparecen»: si ya pasó su hora y ya no están en mi lista, se borra también lo guardado en este móvil
+    Object.keys(gd).forEach(k => { if (gd[k] <= Date.now() && !have.has(k)) { delete S.vmsgs[k]; if (S.vread) delete S.vread[k]; delete gd[k]; ch = true; } }); if (ch) ls.set('sa_gdel', gd); } catch (e) {}
   Object.entries(local.vr || {}).forEach(([k, n]) => { S.vread[k] = Math.max(n || 0, S.vread[k] || 0); });
   loadDlv(local.dl); loadMutes(); setTimeout(offerLock, 8000); deliveredAll();
   (S.vchats || []).forEach(v => { const l = S.vmsgs[v.id]; if (l?.length && (!v.last || v.last.id < l.at(-1).id)) v.last = { ...l.at(-1) }; });
@@ -2046,7 +2048,9 @@ S.bmPos = {}; S.vread = {}; S.bmBusy = {};
 // tocar "enviar" no debe quitar el foco del cuadro de texto (si no, el teclado se cierra)
 function keepKb() { const b = $('#os'); if (b) { b.onpointerdown = e => e.preventDefault(); b.onmousedown = e => e.preventDefault(); } }
 function bmFlash(el) { if (!el || !bmFx()) return; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); clearTimeout(el._fl); el._fl = setTimeout(() => el.classList.remove('flash'), 500); }
-function bmPlace(el, p) { el.classList.remove('home', 'left', 'fly', 'part'); if (el.classList.contains('rocket')) el.style.setProperty('--od', -((Date.now() - (S.rkT0?.[el.dataset.bm] || 0)) % 2400) + 'ms');   // la órbita sigue por donde iba aunque se redibuje la pantalla
+const rkOd = id => -((Date.now() - (S.rkT0?.[id] || 0)) % 2400) + 'ms';   // desfase de la órbita: con él, cada cohete sigue la vuelta por donde iba aunque se redibuje la pantalla
+function bmPlace(el, p) { const orb = c => (c.contains('left') || c.contains('part')) && !c.contains('fly'), was = orb(el.classList);
+  el.classList.remove('home', 'left', 'fly', 'part'); if (el.classList.contains('rocket') && !(was && (p === 'left' || p === 'part'))) el.style.setProperty('--od', rkOd(el.dataset.bm));   // solo al empezar a girar (si ya giraba, no se toca: daría un salto)
   el.classList.add('now', p); void el.offsetWidth; el.classList.remove('now'); }
 // cada boomerang hace su viaje por su cuenta; si la conversación se redibuja a medio viaje, el nuevo sigue desde el mismo punto (retraso negativo), sin saltos
 function bmFly(el, from, to, id, off = 0) {
@@ -2058,7 +2062,7 @@ function bmFly(el, from, to, id, off = 0) {
   el.classList.remove(from); el.classList.add(to);
   if (el.classList.contains('rocket') && off < 1000 && bmFx()) { const d = to === 'home' ? 1 : -1, st = setInterval(() => { const b = (el.querySelector('.emj') || el).getBoundingClientRect(); if (!b.width) return;
     for (let n = 0; n < 2; n++) emoStar(b.left + b.width / 2 + d * (30 + Math.random() * 70), b.top + b.height / 2 + Math.random() * 36 - 18, -d * (60 + Math.random() * 60)); }, 70); setTimeout(() => clearInterval(st), Math.max(0, 1100 - off)); }   // estrellitas también en el cohete de tus mensajes
-  setTimeout(() => { el.classList.remove('fly'); el.style.transitionDelay = i.style.transitionDelay = ''; if (to === 'home' && off < 1000) { msgScan(el.closest('.m')); el.classList.add('arr'); setTimeout(() => el.classList.remove('arr'), 600); } if (to === 'left' && off < 1000) bmFlash(el); if (i) { i.style.rotate = ''; i.style.transition = ''; } }, Math.max(0, 1150 - off));
+  setTimeout(() => { if (to !== 'home' && el.classList.contains('rocket')) el.style.setProperty('--od', rkOd(el.dataset.bm)); el.classList.remove('fly'); el.style.transitionDelay = i.style.transitionDelay = ''; if (to === 'home' && off < 1000) { msgScan(el.closest('.m')); el.classList.add('arr'); setTimeout(() => el.classList.remove('arr'), 600); } if (to === 'left' && off < 1000) bmFlash(el); if (i) { i.style.rotate = ''; i.style.transition = ''; } }, Math.max(0, 1150 - off));
 }
 // estelas del boomerang: cada punta deja un trazo que sigue su giro y se desvanece detrás (sin cambiar su tamaño)
 const TR = { cv: null, x: null, tr: {}, last: {}, raf: 0, until: 0 };
@@ -2219,6 +2223,43 @@ async function rbmTrip(el) {
   f.remove(); el.style.opacity = ''; el.animate([{ scale: 0 }, { scale: 1.6, offset: .6 }, { scale: 1 }], { duration: 400, easing: 'ease-out' }); el._busy = 0;
 }
 document.addEventListener('click', e => { const r = e.target.closest?.('[data-emr]'); if (!r) return; e.stopPropagation(); e.preventDefault(); emoTrip(r); }, true);
+const rkJmp = () => { let cx = 0, cy = 0, n = 0; return (x, y) => { if (Math.abs(x - cx) + Math.abs(y - cy) > 40 && ++n < 5) return [cx, cy]; n = 0; cx = x; cy = y; return [x, y]; }; };   // al redibujar, la lista puede dar un salto de un fotograma: no se sigue
+const flHide = (fl, el) => { if (fl.rk) el.classList.add('rkin'); else el.style.visibility = 'hidden'; };
+// cohete de vuelta (leído): espera a pasar por debajo de la luna, sale recto hacia la derecha, vuelve junto a la hora,
+// gira en U y aparca en su sitio mirando a la izquierda; entonces sale el tic. Va por encima de todo y sigue a su mensaje si la conversación se mueve.
+function rkBack(id) {
+  const now = Date.now(), ph = (((now - (S.rkT0?.[id] || 0)) % 2400) + 2400) % 2400, wait = (2400 - ph) % 2400, D = 2000;
+  (S.rkRet ||= {})[id] = { t0: now + wait, end: now + wait + D }; S.bmBusy[id] = now + wait + D + 120;
+  const cur = () => document.querySelector('.bm.emo.rocket[data-bm="' + id + '"]');
+  const done = () => { if (!S.rkRet?.[id]) return; delete S.rkRet[id]; S.bmPos[id] = 'home'; const x = cur(); if (!x) return; x.classList.remove('rkgo'); bmPlace(x, 'home');
+    msgScan(x.closest('.m')); x.classList.add('arr'); setTimeout(() => x.classList.remove('arr'), 600); };
+  setTimeout(() => {
+    const el = cur(), e = el?.querySelector('.emj'), rest = () => cur()?.closest('.tm')?.querySelector(':scope > .emr'), rb = rest(), re = rb?.querySelector('.e');
+    if (!el || !e || !re || !bmFx()) return done();
+    const b = el.getBoundingClientRect(), q = re.getBoundingClientRect(), q0 = rb.getBoundingClientRect();
+    const B = [b.left + e.offsetLeft + e.offsetWidth / 2 + 15, b.top + e.offsetTop + e.offsetHeight / 2 + 4], P0 = [q.left + q.width / 2, q.top + q.height / 2];
+    // camino: recta y curva suave subiendo 16 px → media vuelta hacia abajo (radio 8) → hasta su sitio
+    const P = [B], A = [P0[0] + 16, P0[1] - 16], c1 = [B[0] + Math.min(70, (A[0] - B[0]) / 2), B[1]], c2 = [A[0] - Math.min(70, (A[0] - B[0]) / 2), A[1]];
+    for (let i = 1; i <= 60; i++) { const t = i / 60, u = 1 - t; P.push([u*u*u*B[0] + 3*u*u*t*c1[0] + 3*u*t*t*c2[0] + t*t*t*A[0], u*u*u*B[1] + 3*u*u*t*c1[1] + 3*u*t*t*c2[1] + t*t*t*A[1]]); }
+    for (let i = 1; i <= 24; i++) { const th = (-90 + 180 * i / 24) * Math.PI / 180; P.push([P0[0] + 16 + 8 * Math.cos(th), P0[1] - 8 + 8 * Math.sin(th)]); }
+    for (let i = 1; i <= 8; i++) P.push([P0[0] + 16 - 16 * i / 8, P0[1]]);
+    const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    const Lt = L[L.length - 1], at = sd => { let i = 1; while (i < L.length - 1 && L[i] < sd) i++; const fr = (sd - L[i - 1]) / ((L[i] - L[i - 1]) || 1), j = Math.min(i + 2, P.length - 1), k = Math.max(i - 3, 0);
+      return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * fr, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * fr, Math.atan2(P[j][1] - P[k][1], P[j][0] - P[k][0]) * 180 / Math.PI]; };
+    const f = document.createElement('i'); f.className = 'bmfly emo rocket'; f.innerHTML = '<span>' + emoH('🚀') + '</span>';
+    f.style.cssText = 'left:' + (B[0] - 12) + 'px;top:' + (B[1] - 12) + 'px;width:24px;height:24px'; document.body.appendChild(f);
+    const N = 90, K = [], ez = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; let pa = null;
+    for (let i = 0; i <= N; i++) { const u = i / N, [x, y, h] = at(Lt * (.5 * ez(u) + .5 * u)); let a = h - 180; if (pa !== null) { while (a - pa > 180) a -= 360; while (a - pa < -180) a += 360; } pa = a;
+      K.push({ transform: 'translate(' + (x - B[0]) + 'px,' + (y - B[1]) + 'px) rotate(' + a + 'deg) scale(' + (.75 - .125 * u) + ')', offset: u }); }
+    cur()?.classList.add('rkgo');
+    const an = f.animate(K, { duration: D, easing: 'linear', fill: 'forwards' });
+    const st = setInterval(() => { const r = f.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (x > P0[0] - 30 || Math.abs(y - B[1]) > 14) return;
+      for (let n = 0; n < 2; n++) emoStar(x + 30 + Math.random() * 70, y + Math.random() * 36 - 18, -(60 + Math.random() * 60)); }, 70);
+    let live = true; const jf = rkJmp(), follow = () => { if (!live) return; const r2 = rest(); if (!r2) return end(); const q2 = r2.getBoundingClientRect(), [dx, dy] = jf(q2.left - q0.left, q2.top - q0.top); f.style.translate = dx + 'px ' + dy + 'px'; requestAnimationFrame(follow); };
+    const end = () => { if (!live) return; live = false; clearInterval(st); f.remove(); done(); };
+    requestAnimationFrame(follow); an.onfinish = end; setTimeout(end, D + 1500);
+  }, wait);
+}
 function bmSync() {
   trKick(); setTimeout(emoAuto, 60); setTimeout(rbmAuto, 60); if (Date.now() - (S.bmJustSent || 0) < 8000 && $('#cb')) $('#cb')._stick = true; setTimeout(stickInit, 0);
   hydrateMedia(); setTimeout(v2After, 0);
@@ -2229,7 +2270,8 @@ function bmSync() {
     const cur = S.bmPos[id];
     if (pcol && pcol !== col && cur === 'left' && want === 'left' && el.style.visibility !== 'hidden') bmFlash(el);   // azul → verde esperando al otro lado: destello
     el.style.setProperty('--fly', -Math.max(0, el.parentElement.getBoundingClientRect().right - 18 - box.getBoundingClientRect().left - 6) + 'px');
-    (V2.flies || []).forEach(fl => { if (fl.bm && fl.bm !== el && fl.bm.dataset.bm === id && fl.end > Date.now()) { fl.bm = el; el.style.visibility = 'hidden'; } });   // redibujado a medio vuelo del boomerang de enviar   // se mide desde el sitio fijo (la hora), no desde el boomerang ya movido
+    (V2.flies || []).forEach(fl => { if (fl.bm && fl.bm !== el && fl.bm.dataset.bm === id && fl.end > Date.now()) { fl.bm = el; flHide(fl, el); } });
+    if (S.rkRet?.[id]) el.classList.toggle('rkgo', Date.now() >= S.rkRet[id].t0);   // redibujado a medio vuelo del boomerang de enviar   // se mide desde el sitio fijo (la hora), no desde el boomerang ya movido
     if (want === 'part') {   // reproducido en parte: se queda a ese porcentaje del camino de vuelta, con el % al lado
       const was = (S.bmPct ||= {})[id]; el.style.setProperty('--p', (was ?? (cur === 'home' ? 100 : 0)) / 100);
       bmPlace(el, cur === 'part' ? 'part' : cur || 'left'); S.bmPos[id] = 'part'; S.bmPct[id] = pct;
@@ -2242,12 +2284,13 @@ function bmSync() {
     if (wait > 0) { const t = S.bmTrip?.[id]; if (t && el._trip !== t && Date.now() - t.t0 < 1150) bmFly(el, t.from, t.to, id, Date.now() - t.t0); else if (el._trip !== t || !t) bmPlace(el, cur); clearTimeout(el._sync); el._sync = setTimeout(bmSync, wait + 40); return; }   // a medio vuelo: sigue su viaje desde donde iba y luego continúa
     if (!cur) {   // recién enviado: siempre sale volando a la izquierda; si ya está leído, vuelve después
       const first = 'left'; S.bmJustSent = 0; S.bmPos[id] = first;
-      const start = (e = el) => { S.bmBusy[id] = Date.now() + 1300; bmFly(e, 'home', first, id); if (want === 'home') setTimeout(bmSync, 1350); };
-      if (V2.fly && !V2.fly.bm && V2.fly.end > Date.now()) { const fl = V2.fly, land = 'left'; fl.bm = el; S.bmPos[id] = land; el.style.visibility = 'hidden'; fl.aim?.(el, land); bmPlace(el, land); S.bmBusy[id] = fl.end + 50; if (want !== land) setTimeout(bmSync, fl.end - Date.now() + 100); } else start();
+      const start = (e = el) => { S.bmBusy[id] = Date.now() + 1300; if (e.classList.contains('rocket')) (S.rkT0 ||= {})[id] = Date.now() + 1150; bmFly(e, 'home', first, id); if (want === 'home') setTimeout(bmSync, 1350); };
+      if (V2.fly && !V2.fly.bm && V2.fly.end > Date.now()) { const fl = V2.fly, land = 'left'; fl.bm = el; S.bmPos[id] = land; flHide(fl, el); fl.aim?.(el, land); bmPlace(el, land); S.bmBusy[id] = fl.end + 50; if (want !== land) setTimeout(bmSync, fl.end - Date.now() + 100); } else start();
       return;
     }
     if (cur === want) return bmPlace(el, want);
-    if (want === 'home' && el.classList.contains('rocket') && S.rkLand?.[id] && Date.now() - S.rkLand[id] < 4800) { bmPlace(el, cur); clearTimeout(el._sync); el._sync = setTimeout(bmSync, 4850 - (Date.now() - S.rkLand[id])); return; }   // el cohete da al menos dos vueltas a la luna antes de volver
+    if (want === 'home' && el.classList.contains('rocket') && S.rkLand?.[id] && Date.now() - S.rkLand[id] < 3400) { bmPlace(el, cur); clearTimeout(el._sync); el._sync = setTimeout(bmSync, 3450 - (Date.now() - S.rkLand[id])); return; }   // el cohete da al menos dos vueltas a la luna antes de volver (entra por arriba; vuelta y media más tarde sale por abajo)
+    if (want === 'home' && cur === 'left' && el.classList.contains('rocket') && bmFx()) { bmPlace(el, cur); if (!S.rkRet?.[id]) rkBack(id); return; }   // el cohete vuelve por su camino y aparca
     S.bmPos[id] = want; S.bmBusy[id] = Date.now() + 1300; bmFly(el, cur, want, id);
   });
 }
@@ -4542,27 +4585,32 @@ function v2SendFly() {
   const T = (x, y, a, sc) => 'translate(' + (x - r.left) + 'px,' + (y - r.top) + 'px) rotate(' + (em && !rk ? 0 : a) + 'deg) scale(' + sc + ')';
   // salto en arco, sin crecer, directo a la esquina de abajo a la derecha del mensaje; de ahí, por la misma franja, a la izquierda
   // cohete (Luis 05-12): despega hacia arriba, gira tranquilo a la izquierda y cruza despacio, entre estrellas, hasta lo alto de la órbita de la luna
-  const KR = (hx, hy, lx) => { const R = 40, yT = Math.min(hy, r.top - 12) - 30, ex = lx + 3, ey = Math.min(hy, r.top - 12) - 40, F = [], N1 = 8, N2 = 10;
-    for (let i = 0; i <= N1; i++) { const u = i / N1; F.push({ transform: T(r.left, r.top + (yT - r.top) * u * u, 90, 1 + (bs - 1) * u * .5), offset: .22 * u }); }
-    for (let i = 1; i <= N2; i++) { const u = i / N2, th = u * Math.PI / 2; F.push({ transform: T(r.left - R * (1 - Math.cos(th)), yT - R * Math.sin(th), 90 - 90 * u, 1 + (bs - 1) * (.5 + .5 * u)), offset: .22 + .16 * u }); }
-    F.push({ transform: T(ex, ey, 0, bs), offset: 1 }); return F; };
-  const K = (hx, hy, lx) => { if (rk) return KR(hx, hy, lx); const mx = (r.left + hx) / 2, my = Math.min(r.top, hy) - 46; return [
+  const KR = (hx, hy, lx, ot) => { const ex = ot ? ot[0] : lx + 3, top = ot ? ot[1] : Math.min(hy, r.top - 12) - 40, R = Math.max(12, Math.min(30, r.top - top - 24)), yT = top + R, F = [], N1 = 8, N2 = 10, es = .75;
+    for (let i = 0; i <= N1; i++) { const u = i / N1; F.push({ transform: T(r.left, r.top + (yT - r.top) * u * u, 90, 1 + (es - 1) * u * .5), offset: .2 * u }); }
+    for (let i = 1; i <= N2; i++) { const u = i / N2, th = u * Math.PI / 2; F.push({ transform: T(r.left - R * (1 - Math.cos(th)), yT - R * Math.sin(th), 90 - 90 * u, 1 + (es - 1) * (.5 + .5 * u)), offset: .2 + .12 * u }); }
+    F.push({ transform: T(ex, top, 0, es), offset: 1 }); return F; };
+  const K = (hx, hy, lx, ot) => { if (rk) return KR(hx, hy, lx, ot); const mx = (r.left + hx) / 2, my = Math.min(r.top, hy) - 46; return [
     { transform: T(r.left, r.top, 225, 1), backgroundColor: '#2fc23a', color: '#2fc23a', easing: 'cubic-bezier(.3,.5,.6,1)' },
     { transform: T(mx, my, 225 - 360, (1 + bs) / 2), backgroundColor: '#9aa0a6', color: '#9aa0a6', offset: .18, easing: 'cubic-bezier(.4,0,.7,.6)' },
     { transform: T(hx, hy, 225 - 720, bs), backgroundColor: '#9aa0a6', color: '#9aa0a6', offset: .36, easing: 'linear' },
     { transform: T(lx, hy, 225 - 720 - 1800, bs), backgroundColor: '#9aa0a6', color: '#9aa0a6', easing: 'cubic-bezier(.3,0,.25,1)' }]; };
   const D = rk ? 3600 : 1400, a = f.animate(K(hx, hy, lx), { duration: D, fill: 'forwards' });
-  if (rk) { const t0 = Date.now(), st = setInterval(() => { if (!f.isConnected) return clearInterval(st); if (Date.now() - t0 < D * .38) return; const b = f.getBoundingClientRect();
+  if (rk) { const t0 = Date.now(), st = setInterval(() => { if (!f.isConnected) return clearInterval(st); if (Date.now() - t0 < D * .32) return; const b = f.getBoundingClientRect();
     emoStar(b.left + b.width / 2 - 30 - Math.random() * 80, b.top + b.height / 2 + Math.random() * 36 - 18, 60 + Math.random() * 60); }, 60); }
-  const fl = V2.fly = { el: f, end: Date.now() + D, bm: null, grp: !!grp }; V2.flies = (V2.flies || []).filter(x => x.end > Date.now()).concat(fl); trKick(D + 1800);
+  const fl = V2.fly = { el: f, end: Date.now() + D, bm: null, grp: !!grp, rk }; V2.flies = (V2.flies || []).filter(x => x.end > Date.now()).concat(fl); trKick(D + 1800);
   // en cuanto existe el acuse real del mensaje, el vuelo se reajusta a su franja exacta (misma línea que el tic, sin subir al pararse)
   fl.aim = (el, land) => { try { if (rk) (S.rkT0 ||= {})[el.dataset.bm] = fl.end - 1200;   // la órbita arranca en lo alto justo cuando llega el cohete
     const c = q => { bmPlace(el, q); const b = el.getBoundingClientRect(); return [b.left + b.width / 2 - r.width / 2, b.top + b.height / 2 - r.height / 2]; };
-    const [h0, h1] = c('home'), [l0] = c(land); a.effect.setKeyframes(K(h0, h1, l0)); fl.p0 = el.parentElement.getBoundingClientRect(); } catch (e) {} };
+    const [h0, h1] = c('home'), [l0] = c(land); let ot = null;
+    if (rk) { const e = el.querySelector('.emj'), b = el.getBoundingClientRect(); if (e) ot = [b.left + e.offsetLeft + e.offsetWidth / 2 + 15 - r.width / 2, b.top + e.offsetTop + e.offsetHeight / 2 - 34 - r.height / 2]; }
+    a.effect.setKeyframes(K(h0, h1, l0, ot)); fl.p0 = el.parentElement.getBoundingClientRect(); } catch (e) {} };
   // si la conversación se mueve mientras vuela (llega o envías otro mensaje), el boomerang se mueve con su mensaje, en su misma línea
-  const follow = () => { if (!f.isConnected) return; if (fl.bm && fl.p0 && fl.bm.isConnected) { const q = fl.bm.parentElement.getBoundingClientRect(); f.style.translate = (q.left - fl.p0.left) + 'px ' + (q.top - fl.p0.top) + 'px'; } requestAnimationFrame(follow); };
+  const tF = Date.now(), jf = rk ? rkJmp() : null;
+  const follow = () => { if (!f.isConnected) return; if (fl.bm && fl.p0 && fl.bm.isConnected) { const q = fl.bm.parentElement.getBoundingClientRect(); let dx = q.left - fl.p0.left, dy = q.top - fl.p0.top;
+      if (rk) { const w = Math.min(1, (Date.now() - tF) / (D * .32)); [dx, dy] = jf(dx * w, dy * w); }
+      f.style.translate = dx + 'px ' + dy + 'px'; } requestAnimationFrame(follow); };
   requestAnimationFrame(follow);
-  a.onfinish = () => { if (fl.bm) { fl.bm.style.visibility = ''; if (rk) { (S.rkLand ||= {})[fl.bm.dataset.bm] = Date.now(); } else bmFlash(fl.bm); } f.remove(); if (V2.fly === fl) V2.fly = null; };
+  a.onfinish = () => { if (fl.bm) { fl.bm.style.visibility = ''; fl.bm.classList.remove('rkin'); if (rk) { (S.rkLand ||= {})[fl.bm.dataset.bm] = Date.now(); } else bmFlash(fl.bm); } f.remove(); if (V2.fly === fl) V2.fly = null; };
   // el botón pasa ya a micrófono, que aparece creciendo desde un punto
   btn.classList.remove('txt', 'regrow'); void btn.offsetWidth; btn.classList.add('regrow'); setTimeout(() => btn.classList.remove('regrow'), 900);
 }
@@ -5322,7 +5370,9 @@ async function vFetch(v, bg) {
   if (!data?.ok) { if (data?.error === 'blocked' && v.alive) { v.alive = false; render(true); } return; }
   if (!data.group && (data.team_label !== undefined)) tLockSet(v, data);
   if (data.group && (!v.ggAt || Date.now() - v.ggAt > 4000)) { v.ggAt = Date.now(); gGameLoad(v.id, v.token); }
-  if (data.group && ((v.exp || null) !== (data.expires_at || null) || (v.am || 'lock') !== (data.after_mode || 'lock'))) { v.exp = data.expires_at || null; v.am = data.after_mode || 'lock'; app.dataset.cv = ''; if (S.view?.id === v.id) render(true); }
+  if (data.group && ((v.exp || null) !== (data.expires_at || null) || (v.am || 'lock') !== (data.after_mode || 'lock'))) { v.exp = data.expires_at || null; v.am = data.after_mode || 'lock';
+    try { const gd = ls.get('sa_gdel', {}); if (v.exp && v.am === 'delete') gd[v.id] = Date.parse(v.exp); else delete gd[v.id]; ls.set('sa_gdel', gd); } catch (e) {}
+    app.dataset.cv = ''; if (S.view?.id === v.id) render(true); }
   if (data.group) { v.group = true; if (!bg && !document.hidden) gSeen(v.id, Math.max(l.at(-1)?.id || 0, ...(data.messages || []).map(x => x.id)), v.token); setTimeout(() => gProgress(v.id, v.token), 300); }
   if (data.group) { const k = JSON.stringify([data.end_mode, data.members, data.me, data.round_from, data.owner_alias, data.owner_name, data.names_fixed, data.shake_votes, data.shake_mine, data.owner_mod, data.owner_muted]); if (k !== v.gk) { const old = v.gm; v.gk = k; v.gm = data.members || {}; v.me = data.me; v.on = data.owner_name || null; v.fixed = !!data.names_fixed; v.om = +data.owner_mod || 0; v.omu = data.owner_muted || null; v.sv = +data.shake_votes || 0; v.sn = +data.shake_needed || 0; v.sm = !!data.shake_mine;
     if (old) Object.entries(v.gm).forEach(([pid, x]) => { if (x.name && old[pid]?.name !== x.name && pid !== String(v.me?.id)) toast(`🪪 ${x.alias} dice llamarse «${x.name}». Ojo: no sabemos si es su nombre real.`); }); v.rf = +data.round_from || 0; v.af = +data.anon_from || 0; v.em = data.end_mode || 'keep'; v.rounds = +data.rounds || 0; v.oa = data.owner_alias || null; v.oc = data.owner_color || null; if (v.rf) render(true); if (!data.messages.length) render(true); } }

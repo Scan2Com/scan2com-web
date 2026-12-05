@@ -362,6 +362,7 @@ html.dark .zhead{background:#18191b;border-bottom-color:#2a2c2f}html.dark .zhead
 .ev .t1{font-weight:400;font-size:19px;color:#1d1d1d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev .s1{font-size:15px;color:#8a8a8a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 .page .ev.open{height:auto;min-height:72px;padding:8px 14px 8px 8px}.ev.open .t1,.ev.open .s1{white-space:normal}
+.lastscan{background:var(--v2card,#fff);border:1px solid var(--v2line,#e3e6e3);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:15px;line-height:1.45}
 .ev .rep{flex:none;font-size:13px;color:#1f86e0;text-decoration:none;border:1px solid #1f86e0;border-radius:14px;padding:4px 10px}
 .feat svg{stroke-width:1.5}
 .camwrap{position:relative;background:#000;border-radius:14px;overflow:hidden}
@@ -1121,6 +1122,7 @@ function attachPanel(cmp, kind) {
   const cb = $('#cb'); if (cb) setTimeout(() => { cb.scrollTop = cb.scrollHeight; }, 30);
   return p;
 }
+window.locView = (a, b) => locView(a, b);
 function locView(lat, lng) {
   $('#overlay').innerHTML = `<div class="sheet keep" id="lv"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));text-align:left" onclick="event.stopPropagation()">
     <div style="font-weight:700;font-size:18px;margin-bottom:10px">📍 Ubicación</div>
@@ -2929,7 +2931,7 @@ function renderHome() {
     body += S.events.length ? S.events.map(e => { const c = codeOf(e.code_id); const ic = e.kind === 'police' ? ring('#2f62d8', '<img src="/app/img2014/police.png" width="26" height="30" alt="Policía">') : e.kind === 'alert' ? ring('#e8352b', c && isCarCode(c) ? AVI.tow : AVI.siren) : e.kind === 'mail' ? ring('#1f86e0', AVI.mail) : ring('#2fc23a', AVI.phone);
       const title = e.kind === 'police' ? 'Aviso de la Policía' + (e.authority?.body ? ' (' + esc(e.authority.body) + ', agente ' + esc(e.authority.badge || '') + ')' : '') : e.kind === 'alert' ? (e.auto ? 'Alerta al escanear' : 'Alerta') : e.kind === 'mail' ? 'Mensaje' : 'Piden que llames';
       return `<div class="ev ${evNew(e) ? 'new' : ''}" onclick="evOpen(this)">${ic}<div class="grow"><div class="t1">${title} · ${esc(c?.name || e.code_id)}</div>
-      <div class="s1">${e.body ? `“${esc(e.body)}” · ` : ''}${ago(e.created_at)}${e.cancelled_at ? ' · <span style="color:#1a9c16">✅ resuelta por quien avisó</span>' : e.read_at ? ' · <span style="color:#1a9c16">✓ leído</span>' : ''}</div></div>${e.reply_email ? `<a class="rep" href="mailto:${esc(e.reply_email)}" onclick="event.stopPropagation()">Responder</a>` : ''}</div>`; }).join('')
+      <div class="s1">${e.body ? `“${esc(e.body)}” · ` : ''}${ago(e.created_at)}${e.lat != null ? ` · <span style="color:#1f86e0" onclick="event.stopPropagation();locView(${+e.lat},${+e.lng})">📍 dónde se escaneó</span>` : ''}${e.cancelled_at ? ' · <span style="color:#1a9c16">✅ resuelta por quien avisó</span>' : e.read_at ? ' · <span style="color:#1a9c16">✓ leído</span>' : ''}</div></div>${e.reply_email ? `<a class="rep" href="mailto:${esc(e.reply_email)}" onclick="event.stopPropagation()">Responder</a>` : ''}</div>`; }).join('')
       : za.length ? '' : `<div class="empty">Aquí verás las alertas y mensajes que te envíen al escanear tus códigos.</div>`;
     if (tab === S.tab) {
       if (S.events.length) { S.seenEv = S.events[0].id; ls.set('sa_seen_ev', S.seenEv); }
@@ -3736,6 +3738,7 @@ async function renderEdit() {
     <label class="chk"><input type="checkbox" id="c1" ${c.ch_mail ? 'checked' : ''}> <span style="color:#1f86e0">${IC.mail(20)}</span> Mail</label>
     <label class="chk"><input type="checkbox" id="c2" ${c.ch_alert || c.bt_auto ? 'checked' : ''} ${c.bt_auto ? 'disabled' : ''}> <span style="color:#e8352b">${IC.alert(20)}</span> Alert <span id="c2a" style="font-size:13px;color:#888;display:${c.bt_auto ? 'inline' : 'none'}">(siempre activo: vehículo)</span></label>
     <label class="chk sub"><input type="checkbox" id="c5" ${c.auto_alert ? 'checked' : ''}> Sonar en cuanto se abre la web</label>
+    <label class="chk sub chd"><input type="checkbox" id="c9" ${c.loc_on ? 'checked' : ''}> <span><b style="font-weight:600">📍 Última vez escaneado</b><br><span class="hint" style="margin:0">Al abrir la web se pide la ubicación a quien escanea. Si la comparte, verás dónde se escaneó y la alerta te llegará con el sitio.</span></span></label>
     <div id="carw" style="display:${c.ch_alert || c.bt_auto ? 'block' : 'none'}">
     <label class="chk sub"><input type="checkbox" id="cc" ${isCarCode(c) ? 'checked' : ''}> <span style="flex:1">${vehKind(c)[1]} Código de vehículo</span><select id="ckind" class="ckind" aria-label="Tipo de vehículo" onclick="event.stopPropagation()">${VEH_KINDS.map(([k, e, t]) => `<option value="${k}"${vehKind(c)[0] === k ? ' selected' : ''}>${e} ${t}</option>`).join('')}</select></label>
     <div id="carbox" style="display:${isCarCode(c) ? 'block' : 'none'};margin:2px 0 6px 76px;padding-left:12px;border-left:2px solid rgba(128,128,128,.35)">
@@ -3927,7 +3930,7 @@ async function renderEdit() {
     const style = { ...(c.style || {}), ...(c.vip ? { qr_ec: selEc } : {}), uso: $('#tlb')?.dataset.u || c.style?.uso || undefined, design: selDsg, car: !!$('#cc')?.checked && !!$('#c2')?.checked, car_kind: $('#ckind')?.value || undefined, car_paint: selPaint, car_color: selCol, car_text: c.vip ? c.style?.car_text : selTxt === 'Alert' ? undefined : selTxt, car_line: c.vip ? (selTxt === 'Scan 2 Alert' ? undefined : selTxt) : c.style?.car_line, hide_trace: !!$('#ht')?.checked, car_icons: selIc.length ? selIc : undefined, team_name: ($('#tmn')?.value.trim() || '').slice(0, 30) || undefined, show_team: $('#shtm') ? $('#shtm').checked || undefined : c.style?.show_team, team_label: $('#tlb') ? ($('#tlb').value.trim().slice(0, 40) || undefined) : c.style?.team_label, photo: pubPhoto || undefined, team_photo: $('#tlb') ? ($('#tlb').value.trim() && teamPhoto || undefined) : c.style?.team_photo }; if (c.style?.car || c.style?.car_code) style.car_code = true;
     if (locked && unlocked) style.print_override = true;  // confirmado: el diseño de la pegatina impresa se puede cambiar
     const row = { type: selType, style, name, private_info: $('#f5').value.trim() || null, public_name: pub || null, public_desc: $('#f3').value.trim() || null,
-      ch_info: $('#c0').checked, ch_mail: $('#c1').checked, ch_alert: $('#c2').checked, auto_alert: $('#c5').checked, ch_chat: $('#c3').checked, group_chat: $('#c6').checked && $('#c3').checked, ...($('#c6').checked && !!c.group_anon !== !!$('#c6a')?.checked ? { group_anon: !!$('#c6a')?.checked } : {}), ...($('#c6').checked && $('#c6a')?.checked && $('.gend .on') && $('.gend .on').dataset.ge !== gemOf(c.group_end) ? { group_end: $('.gend .on').dataset.ge } : {}), ...($('#c6').checked && $('#c6a')?.checked && $('#gdur') && (+$('#gdur').dataset.min || null) !== (c.group_ttl_min || null) ? { group_ttl_min: +$('#gdur').dataset.min || null } : {}), ...($('#c6').checked && $('#c6a')?.checked && $('.gaft .on') && +$('#gdur')?.dataset.min && $('.gaft .on').dataset.ga !== (c.group_after || 'lock') ? { group_after: $('.gaft .on').dataset.ga } : {}), ch_call: $('#c3').checked && $('#c4').checked, call_app: !$('#cmT').checked, ch_redirect: $('#c7').checked, redirect_url: urlOk ? url : null, phone: $('#f4').value.trim() || null };
+      ch_info: $('#c0').checked, ch_mail: $('#c1').checked, ch_alert: $('#c2').checked, auto_alert: $('#c5').checked, loc_on: !!$('#c9')?.checked && $('#c2').checked, ch_chat: $('#c3').checked, group_chat: $('#c6').checked && $('#c3').checked, ...($('#c6').checked && !!c.group_anon !== !!$('#c6a')?.checked ? { group_anon: !!$('#c6a')?.checked } : {}), ...($('#c6').checked && $('#c6a')?.checked && $('.gend .on') && $('.gend .on').dataset.ge !== gemOf(c.group_end) ? { group_end: $('.gend .on').dataset.ge } : {}), ...($('#c6').checked && $('#c6a')?.checked && $('#gdur') && (+$('#gdur').dataset.min || null) !== (c.group_ttl_min || null) ? { group_ttl_min: +$('#gdur').dataset.min || null } : {}), ...($('#c6').checked && $('#c6a')?.checked && $('.gaft .on') && +$('#gdur')?.dataset.min && $('.gaft .on').dataset.ga !== (c.group_after || 'lock') ? { group_after: $('.gaft .on').dataset.ga } : {}), ch_call: $('#c3').checked && $('#c4').checked, call_app: !$('#cmT').checked, ch_redirect: $('#c7').checked, redirect_url: urlOk ? url : null, phone: $('#f4').value.trim() || null };
     row.schedule = $('#sch')?.checked ? { days: [...document.querySelectorAll('[data-day]')].filter(x => x.checked).map(x => +x.dataset.day), from: $('#schf').value || '00:00', to: $('#scht').value || '23:59' } : null;
     row.auto_reply = $('#arp')?.value.trim() || null;
     if (NATIVE && $('#c8')) { const o = $('#f8').selectedOptions[0]; Object.assign(row, { bt_auto: $('#c8').checked && $('#c2').checked && !!$('#cc')?.checked, bt_addr: $('#f8').value || null, bt_name: o && o.value ? o.dataset.name : null, bt_drive_off: true }); }
@@ -4283,6 +4286,33 @@ function qrZoom(cv) {
       if (now - tap < 300) { sc = sc > 1 ? 1 : 2.5; tx = ty = 0; put(); tap = 0; }
       else { tap = now; if (e.target === box && sc === 1) setTimeout(() => { if (tap === now) close(); }, 300); } } };
 }
+// «Última vez escaneado»: dónde se escaneó el código (lo comparte quien escanea, si quiere)
+async function lastScan(c) {
+  const box = $('#lastscan'); if (!box) return;
+  const { data, error } = await sb.from('code_locations').select('at,lat,lng,acc').eq('code_id', c.id).order('at', { ascending: false }).limit(50);
+  if (!$('#lastscan')) return; const L0 = data || [];
+  if (error) { box.textContent = '📍 Última vez escaneado: no se ha podido cargar.'; return; }
+  if (!L0.length) { box.innerHTML = '📍 <b>Última vez escaneado</b><br><span style="color:var(--v2sub)">Aún nadie ha compartido su ubicación al escanearlo.</span>'; return; }
+  const f = L0[0];
+  box.innerHTML = `📍 <b>Última vez escaneado</b> · ${ago(f.at)}<br><span style="color:var(--v2sub)">${new Date(f.at).toLocaleString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}${f.acc ? ' · ±' + Math.round(f.acc) + ' m' : ''}</span>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn light" id="ls1" style="flex:1;margin:0">Ver en el mapa</button>${L0.length > 1 ? `<button class="btn light" id="ls2" style="flex:1;margin:0">Historial (${L0.length})</button>` : ''}</div>`;
+  $('#ls1').onclick = () => locView(f.lat, f.lng);
+  if ($('#ls2')) $('#ls2').onclick = () => scanHist(c, L0);
+}
+function scanHist(c, L0) {
+  $('#overlay').innerHTML = `<div class="sheet keep" id="lh"><div style="background:#fff;color:#222;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));text-align:left" onclick="event.stopPropagation()">
+    <div style="font-weight:700;font-size:18px;margin-bottom:10px">📍 Dónde se ha escaneado · ${esc(c.name || c.public_name || '')}</div>
+    <div id="lhmap" style="height:38vh;min-height:220px;border-radius:12px;background:#e8eef3;display:grid;place-items:center;color:#888;font-size:13px">Cargando mapa…</div>
+    <div style="max-height:26vh;overflow:auto;margin-top:10px">${L0.map((x, i) => `<a href="#" data-loc="${x.lat},${x.lng}" style="display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #eee;color:inherit;text-decoration:none"><span>${i === 0 ? '<b>Última</b> · ' : ''}${new Date(x.at).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span style="color:#888">${ago(x.at)}</span></a>`).join('')}</div>
+    <button class="btn light" id="lhx" style="margin-top:8px">Cerrar</button></div></div>`;
+  $('#lh').onclick = $('#lhx').onclick = () => { $('#overlay').innerHTML = ''; };
+  loadLeaflet().then(() => { if (!$('#lhmap')) return; $('#lhmap').innerHTML = ''; const m = L.map('lhmap');
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+    const pts = L0.map(x => [x.lat, x.lng]); L.polyline(pts, { color: '#1f86e0', weight: 2, opacity: .5, dashArray: '4 6' }).addTo(m);
+    L0.forEach((x, i) => L.circleMarker([x.lat, x.lng], { radius: i ? 6 : 9, color: '#fff', weight: 2, fillColor: i ? '#1f86e0' : '#e8352b', fillOpacity: 1 }).addTo(m).bindPopup(new Date(x.at).toLocaleString('es-ES')));
+    m.fitBounds(L.latLngBounds(pts).pad(.3), { maxZoom: 16 }); setTimeout(() => m.invalidateSize(), 250);
+  }, () => { if ($('#lhmap')) $('#lhmap').textContent = 'No se ha podido cargar el mapa.'; });
+}
 function renderQR() {
   const c = codeOf(S.view.id); if (!c) { S.view = null; return render(); }
   const url = `${SITE}/s/${c.id}`, own = c.owner_id === S.user.id;
@@ -4294,6 +4324,7 @@ function renderQR() {
     <div class="body"><div class="qrbox"><div class="qrfr" id="qrfr">${FRAME(codeCols(c))}<canvas id="cv"></canvas>${c.is_on ? '<span class="qlas"></span>' : ''}</div><div class="link" id="cpl" title="Copiar">${c.vip ? `${SITE}/s/<b class="vipt">VIP</b>${esc(c.style?.vip_id || c.id)}` : url.replace(/^https?:\/\//, '')} <span style="opacity:.7">⧉</span></div>
       ${c.is_on ? '' : '<div style="margin-top:6px;font-size:14px;font-weight:600;color:#e8352b">Código apagado: nadie nuevo puede entrar</div>'}</div>
       <div class="pad" style="padding-top:4px">
+        ${c.loc_on && c.ch_alert ? '<div id="lastscan" class="lastscan">📍 Última vez escaneado: cargando…</div>' : ''}
         ${own && c.bt_auto && !c.bt_addr ? `<button class="btn" id="btset" style="margin-bottom:10px;background:#e8352b">${IC.lock(20)}${NATIVE ? 'Elige el Bluetooth de tu vehículo' : 'La activación automática por Bluetooth necesita la app Android (beta privada): pide acceso'}</button>` : ''}
         <div class="pubcard yl"><span class="pbfr">${['tl', 'tr', 'bl', 'br'].map(k => `<i class="${k}">${BMSVG}</i>`).join('')}</span><div style="text-align:center;margin-bottom:8px;color:#c9a227"><div style="font-size:10.5px;font-weight:700;letter-spacing:.08em">INFORMACIÓN PÚBLICA</div><div style="font-size:11.5px;font-weight:500">${pubNote(c)}</div></div>
         <div style="display:flex;gap:12px;align-items:flex-start">${c.ch_info && codePic(c) ? `<img src="${esc(codePic(c))}" alt="" style="width:52px;height:52px;border-radius:12%;object-fit:cover;flex:none;margin-top:2px">` : ''}<div style="flex:1;min-width:0">${c.ch_info && (c.public_name || c.public_desc) ? `<div style="font-size:14px;line-height:1.6"><div><span style="color:var(--v2sub,#888)">Nombre:</span> <b>${esc(c.public_name || '—')}</b></div><div style="white-space:pre-line"><span style="color:var(--v2sub,#888)">Descripción:</span> ${esc(c.public_desc || '—')}</div></div>` : (c.public_name ? `<div style="font-size:14px;line-height:1.6"><span style="color:var(--v2sub,#888)">Nombre:</span> <b>${esc(c.public_name)}</b></div>` : '<div style="font-size:13px;color:#888">No has escrito nombre público.</div>')}</div></div>
@@ -4326,6 +4357,7 @@ function renderQR() {
   // estadísticas de escaneos (solo el dueño)
   if ($('#qst')) sb.rpc('code_stats', { p_code: c.id }).then(({ data: q }) => { const el = $('#qst'); if (!el || !q?.ok) return;
     el.innerHTML = q.total ? `👁 <b>${q.total}</b> ${q.total === 1 ? 'escaneo' : 'escaneos'} · hoy <b>${q.today}</b>` : '👁 Aún sin escaneos'; el.title = q.total ? `${q.week} esta semana${q.last ? ' · último ' + ago(q.last) : ''}` : ''; });
+  lastScan(c);
   if ($('#gc')) $('#gc').onclick = () => { const code = S.view.id; S.csel = { code, ids: new Set(S.chats.filter(x => x.code_id === code).map(x => x.id)) }; S.view = null; S.tab = 'chats'; render(); };
   bindScreenTour('qr');
 }

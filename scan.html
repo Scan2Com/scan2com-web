@@ -699,7 +699,19 @@ async function load() {
     sessionStorage.setItem('auto_' + id, '1');
     sendEvent('alert', true);
   }
+  if (code.status === 'on' && code.loc_on) scanLoc();
 }
+
+// «Última vez escaneado»: el dueño activó la opción; se pide la ubicación a quien escanea (el navegador o el móvil preguntan siempre)
+let scanPos = null;
+function scanLoc() {
+  if (!$('#locnote')) { const n = document.createElement('div'); n.id = 'locnote'; n.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:50;padding:9px 14px calc(9px + env(safe-area-inset-bottom));font-size:13px;line-height:1.4;color:#33414a;background:#eef6fbf2;border-top:1px solid #d6e9f5;text-align:center';
+    n.textContent = '📍 ' + t('El dueño de este código ha activado «Última vez escaneado»: si compartes tu ubicación, sabrá dónde se ha escaneado.'); document.body.appendChild(n); }
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(g => { scanPos = g.coords; sendLoc(); const n = $('#locnote'); if (n) n.textContent = '📍 ' + t('Ubicación compartida con el dueño. ¡Gracias!'); },
+    () => { const n = $('#locnote'); if (n) n.textContent = '📍 ' + t('No has compartido tu ubicación. Puedes seguir usando el código igualmente.'); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+}
+const sendLoc = () => { if (scanPos) rpc('scan_loc', { p_id: id, p_lat: +scanPos.latitude.toFixed(5), p_lng: +scanPos.longitude.toFixed(5), p_acc: Math.round(scanPos.accuracy || 0) || null }).catch(() => {}); };
 
 function render() {
   if (view !== 'chat') { app.classList.remove('full'); app.style.background = ''; }
@@ -761,6 +773,7 @@ async function sendEvent(kind, auto = false, body = null, reply = null) {
   if (r.error === 'network') r = await rpc('send_event', { p_id: id, p_kind: kind, p_body: txt || null, p_reply_email: reply, p_auto: auto });   // servidor aún sin la actualización 049
   if (r.retry_in) coolSet(r.retry_in); else if (r.next_in) coolSet(r.next_in);
   busy = false;
+  if (r.ok && kind === 'alert') sendLoc();   // la alerta se queda con la ubicación, si se compartió
   if (r.ok) { sentOk = true; status = kind === 'alert' ? (auto ? t('Aviso enviado al abrir 🔊') : t('Alerta enviada 🔊')) : t('Mensaje enviado ✉️'); statusErr = false; try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} if (r.event_id) watchRead(r.event_id, r.token, kind); }
   else { status = ERR[r.error] || t('No se ha podido enviar. Revisa tu conexión.'); statusErr = true; }
   view = 'home'; render();

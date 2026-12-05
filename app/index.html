@@ -3582,7 +3582,7 @@ function accountMenu() {
     ${mgrp('apr', '🎓', 'Aprender', 'Presentación, el boomerang, usos y ayudas', `${mrow('pres', LOGO(22), 'Presentación de Scan2Com', 'Aprende a usar tus códigos: toca cada boomerang y mira cómo funciona')}${mrow('bmfx', BMAIR(24), 'El boomerang: qué significa', (bmFx() ? 'Efecto activado' : 'Efecto desactivado') + ' · mira cada color y cada caso')}${mrow('uso', '💡', 'Explorar usos', 'Ideas de dónde poner un código, por temas')}${mrow('rh', IC.play(20), 'Ayudas de cada pantalla', 'Te llevo a cada pantalla y te la explico en voz alta')}`)}
     ${mgrp('avi', IC.bell(20), 'Avisos', NATIVE && S.av && avMissing() ? '⚠️ Falta configurar las notificaciones' : 'Notificaciones, avisos de tu zona y vehículo', `${mrow('nt', IC.bell(20), 'Notificaciones', NATIVE && S.av ? (avMissing() ? 'Falta configurar: toca para completarlo' : 'Configuradas ✓') : notifOn() ? 'Activadas ✓' : 'Desactivadas: toca para activarlas')}${mrow('zn', IC.alert(20), 'Avisos de emergencia en tu zona', 'Te avisa de incendios, inundaciones, calles cortadas o retirada de coches cerca de ti o de donde dejaste el vehículo. Los envían la policía y los servicios de emergencia. ¿Eres un servicio público? Contáctanos para ofrecerlos · <b style="color:' + (S.zone ? '#1a9c16' : '#999') + '">' + (S.zone ? (S.av && (S.av.loc === false || S.av.locOn === false) ? 'Falta la ubicación' : 'Activados') : 'Desactivados') + '</b>')}${mrow('sp', BTCAR, 'Vehículo: Bluetooth y lugares seguros', `La pegatina del vehículo se activa sola al apagarse el Bluetooth del vehículo (al bajarte), salvo en tus lugares seguros (${(S.places || []).length})`)}`)}
     ${mgrp('asp', '🎨', 'Aspecto', 'Fondo de los chats, lectura de códigos y efectos', `${mrow('cbg', IC.chat(20), 'Fondo de los chats', chatBgName())}${mrow('sfx', SCANI(20), 'Lectura de códigos QR', SCANFX_N[scanFx()])}${mrow('efx', '✨', 'Efectos', efxSub())}`)}
-    ${mgrp('seg', '🔒', 'Privacidad y seguridad', 'Bloqueo de la app, copia de seguridad y cuenta', `${mrow('lck', '🔒', 'Bloqueo de la app', appPin() ? (useBio() ? 'Activado: huella o PIN al abrir' : 'Activado: pide tu PIN al abrir') : 'Pide un PIN o tu huella al abrir la app')}${mrow('bkp', '💾', 'Copia de seguridad de los chats', 'Mensajes, imágenes de contacto y, si quieres, multimedia, protegidos con PIN')}<button class="mdel" id="dacc">Borrar mi cuenta</button>`)}
+    ${mgrp('seg', '🔒', 'Privacidad y seguridad', 'Bloqueo de la app, copia de seguridad y cuenta', `${mrow('sloc', '📍', 'Ubicación al escanear', scanLocSub())}${mrow('lck', '🔒', 'Bloqueo de la app', appPin() ? (useBio() ? 'Activado: huella o PIN al abrir' : 'Activado: pide tu PIN al abrir') : 'Pide un PIN o tu huella al abrir la app')}${mrow('bkp', '💾', 'Copia de seguridad de los chats', 'Mensajes, imágenes de contacto y, si quieres, multimedia, protegidos con PIN')}<button class="mdel" id="dacc">Borrar mi cuenta</button>`)}
     ${mgrp('s2c', '📤', 'Scan2Com', 'Compartir, usar en la web' + (S.fbView ? ' y opiniones' : '') + '', `${mrow('shr', IC.shareL ? IC.shareL(20) : '📤', 'Compartir Scan2Com', 'Envía la app a tu familia o amigos')}${mrow('wb', IC.globe(20), 'Usar Scan2Com en la web', 'Qué cambia si lo usas desde el navegador en vez de la app')}${S.fbView ? mrow('fbl0', '🎙️', 'Opiniones de la beta', '') : ''}`)}
     </div><div class="fsfoot">
     ${NATIVE || /android/i.test(navigator.userAgent) ? '<div class="msec">APLICACIÓN</div>' : ''}
@@ -3605,7 +3605,7 @@ function accountMenu() {
   $('#sfx').onclick = scanFxPicker; $('#efx').onclick = efxSheet;
   document.querySelectorAll('#am .mgrp').forEach(d => d.addEventListener('toggle', () => { if (d.open) { S.mgOpen = d.dataset.mg; document.querySelectorAll('#am .mgrp').forEach(o => { if (o !== d) o.open = false; }); } else if (S.mgOpen === d.dataset.mg) S.mgOpen = null; }));
   $('#pres').onclick = () => { $('#overlay').innerHTML = ''; S.pres = true; S.screen = 'welcome'; S.lzDone = 0; S.wsl = 0; render(); };
-  $('#uso').onclick = usosHow; $('#bkp').onclick = backupSheet; $('#lck').onclick = lockSheet; $('#shr').onclick = shareApp; $('#dacc').onclick = deleteAccount;
+  $('#uso').onclick = usosHow; $('#bkp').onclick = backupSheet; $('#lck').onclick = lockSheet; $('#sloc').onclick = () => scanLocAsk(null, true); $('#shr').onclick = shareApp; $('#dacc').onclick = deleteAccount;
   if ($('#ins')) $('#ins').onclick = () => { $('#overlay').innerHTML = ''; toast('En Chrome (Android): menú ⋮ → “Añadir a pantalla de inicio”. En iPhone (Safari): Compartir → “Añadir a pantalla de inicio”.'); };
 }
 
@@ -5357,6 +5357,24 @@ function renderChat() {
 /* ---------- chat con un código de otra persona (yo escaneé) ---------- */
 // código de otra persona (escaneado con la app o abierto desde un enlace scan2com.com/s/…):
 // si ya tengo chat con ese código voy a ese chat; si no, muestro sus opciones DENTRO de la app
+// «Ubicación al escanear»: los códigos con «Última vez escaneado» piden la ubicación de quien escanea.
+// Con la app se pregunta una sola vez (aviso visible, lo piden la ley y Google Play); luego se cambia en Ajustes.
+const scanLocPref = () => { try { const v = localStorage.getItem('sa_scanloc'); return v === '1' ? true : v === '0' ? false : null; } catch (e) { return null; } };
+const scanLocSub = () => ({ true: 'Se comparte sola con los códigos que la piden', false: 'No se comparte', null: 'Te lo preguntaremos la primera vez' })[scanLocPref()];
+function scanLocAsk(code, fromMenu) {
+  return new Promise(done => {
+    $('#overlay').innerHTML = zoneSheetBox(`<div style="font-size:30px;text-align:center">📍</div><div style="font-weight:700;font-size:18px;margin:4px 0 8px;text-align:center">Ubicación al escanear</div>
+      <div style="font-size:15px;line-height:1.45;margin-bottom:14px">Algunos códigos piden tu ubicación al escanearlos, por ejemplo para encontrar a un niño, una mascota o un objeto perdido. Su dueño verá dónde se ha escaneado.<br><br>¿Quieres compartirla automáticamente con los códigos que la pidan?${fromMenu ? '' : '<br><span style="color:#888;font-size:13px">Puedes cambiarlo cuando quieras en Ajustes → Privacidad y seguridad.</span>'}</div>
+      <button class="btn teal" id="slY">Sí, compartirla</button><button class="btn light" id="slN" style="margin-top:8px">No compartirla</button>`);
+    const end = v => { try { localStorage.setItem('sa_scanloc', v ? '1' : '0'); } catch (e) {} $('#overlay').innerHTML = ''; if (fromMenu) toast(v ? 'Se compartirá tu ubicación con los códigos que la pidan.' : 'No se compartirá tu ubicación al escanear.'); done(v); };
+    $('#slY').onclick = () => end(true); $('#slN').onclick = () => end(false); $('#zs').onclick = () => { $('#overlay').innerHTML = ''; done(scanLocPref()); };
+  });
+}
+async function scanLocApp(id) {
+  let ok = scanLocPref(); if (ok === null) ok = await scanLocAsk(id);
+  if (!ok || !navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(g => sb.rpc('scan_loc', { p_id: id, p_lat: +g.coords.latitude.toFixed(5), p_lng: +g.coords.longitude.toFixed(5), p_acc: Math.round(g.coords.accuracy || 0) || null }).then(() => {}, () => {}), () => {}, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+}
 async function openScanned(id) {
   id = String(id || '').toUpperCase(); if (!id) return;
   if (codeOf(id)) { S.view = { t: 'qr', id }; return render(); }
@@ -5369,6 +5387,7 @@ async function openScanned(id) {
     if (l.data) S.vchats = l.data; c = p.data;
     if (c?.photo) S.pubPhoto = { id, photo: c.photo };
   } finally { busy(false); }
+  if (c?.status === 'on' && c.loc_on) await scanLocApp(id);   // «Última vez escaneado»: el dueño pide la ubicación
   const v = (S.vchats || []).find(x => x.code_id === id);
   if (v) { S.view = { t: 'vchat', id: v.id }; return render(); }
   const web = `${SITE}/s/${id}?web=1`;

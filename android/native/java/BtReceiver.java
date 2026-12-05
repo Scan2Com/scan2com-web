@@ -35,8 +35,13 @@ public class BtReceiver extends BroadcastReceiver {
         Auto.cancel(ctx, NOTI_CD);
         StringBuilder names = new StringBuilder();
                     for (JSONObject o : codes) if (Auto.setOn(ctx, o.optString("id"), true)) { sp.edit().putBoolean("auto_on_" + o.optString("id"), true).apply(); names.append(names.length() > 0 ? ", " : "").append(o.optString("name", "Coche")); }
-                    if (names.length() > 0) Auto.notify(ctx, 5100, "Código activado: " + names, "Has bajado del coche. Quien escanee la pegatina ya puede avisarte.");
+                    if (names.length() > 0) Auto.notify(ctx, 5100, "Código activado: " + names, anyVeh(codes) ? "Has bajado del coche. Quien escanee la pegatina ya puede avisarte." : "Se ha desconectado su Bluetooth. Quien escanee el código ya puede contactarte.");
     }
+
+    /** Códigos con esa opción («drive» = Auto on‑off, «loc» = Ubicación automática); sin el dato, sí (como antes). */
+    static List<JSONObject> with(List<JSONObject> codes, String k) { List<JSONObject> r = new java.util.ArrayList<>(); for (JSONObject o : codes) if (o.optBoolean(k, true)) r.add(o); return r; }
+
+    static boolean anyVeh(List<JSONObject> codes) { for (JSONObject o : codes) if (o.optBoolean("veh", true)) return true; return false; }
 
     static void clearPend(SharedPreferences sp, List<JSONObject> codes) { SharedPreferences.Editor e = sp.edit(); for (JSONObject o : codes) e.remove("pend_" + o.optString("id")); e.apply(); }
 
@@ -49,7 +54,7 @@ public class BtReceiver extends BroadcastReceiver {
             final String addr = i.getStringExtra("bt");
             if (addr == null || sp.getBoolean("conn_" + addr, false)) return;
             String tok = sp.getString("bt_tok", null); if (tok == null || !tok.equals(i.getStringExtra("tok"))) return;   // solo nuestra propia alarma   // ha vuelto a conectar: no se activa
-            final List<JSONObject> codes = Auto.codesFor(c, addr, false);
+            final List<JSONObject> codes = with(Auto.codesFor(c, addr, false), "drive");
             if (codes.isEmpty() || !hasPend(sp, codes)) return;   // ya se activó a su hora
             clearPend(sp, codes);
             final PendingResult pr = goAsync();
@@ -64,14 +69,15 @@ public class BtReceiver extends BroadcastReceiver {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (BluetoothDevice.ACTION_ACL_CONNECTED.equals(action)) {
             sp.edit().putBoolean("conn_" + addr, true).apply(); clearPend(sp, codes); Auto.cancel(ctx, NOTI_CD);
+            final List<JSONObject> drv = with(codes, "drive");
             try { am.cancel(pending(c, addr)); } catch (Exception ignored) {}
             final PendingResult pr = goAsync();
             new Thread(() -> {
                 try {
                     StringBuilder names = new StringBuilder();
-                    for (JSONObject o : codes) { String id = o.optString("id");
+                    for (JSONObject o : drv) { String id = o.optString("id");
                         if (Auto.setOn(ctx, id, false) && sp.getBoolean("auto_on_" + id, false)) { sp.edit().putBoolean("auto_on_" + id, false).apply(); names.append(names.length() > 0 ? ", " : "").append(o.optString("name", "Coche")); } }
-                    if (names.length() > 0) Auto.notify(ctx, 5101, "Código desactivado: " + names, "Estás en el coche. Se activará solo al bajarte.");
+                    if (names.length() > 0) Auto.notify(ctx, 5101, "Código desactivado: " + names, anyVeh(drv) ? "Estás en el coche. Se activará solo al bajarte." : "Su Bluetooth está conectado. Se activará solo al desconectarse.");
                     for (JSONObject o : codes) Auto.park(ctx, o.optString("id"), null, true);   // ya no está aparcado: se borra el sitio compartido
                 } finally { pr.finish(); }
             }).start();
@@ -80,8 +86,10 @@ public class BtReceiver extends BroadcastReceiver {
         if (!BluetoothDevice.ACTION_ACL_DISCONNECTED.equals(action)) return;
         sp.edit().putBoolean("conn_" + addr, false).apply();
         final long t0 = System.currentTimeMillis(), at = t0 + DELAY;   // cuenta desde que se desconecta
-        { SharedPreferences.Editor e = sp.edit(); for (JSONObject o : codes) e.putLong("pend_" + o.optString("id"), at); e.apply(); }
-        { StringBuilder nm = new StringBuilder(); for (JSONObject o : codes) nm.append(nm.length() > 0 ? ", " : "").append(o.optString("name", "tu vehículo"));
+        final List<JSONObject> drv = with(codes, "drive"), lc = with(codes, "loc");   // Auto on‑off / Ubicación automática
+        if (drv.isEmpty() && lc.isEmpty()) return;
+        { SharedPreferences.Editor e = sp.edit(); for (JSONObject o : drv) e.putLong("pend_" + o.optString("id"), at); e.apply(); }
+        if (!drv.isEmpty()) { StringBuilder nm = new StringBuilder(); for (JSONObject o : drv) nm.append(nm.length() > 0 ? ", " : "").append(o.optString("name", "tu vehículo"));
           try { Auto.countdown(ctx, NOTI_CD, "Bluetooth desconectado: " + nm, "El código se activará solo al terminar la cuenta atrás. Si vuelves a conectar, no se activa.", at); } catch (Exception ignored) {} }
         final PendingResult pr = goAsync();
         new Thread(() -> {
@@ -91,19 +99,20 @@ public class BtReceiver extends BroadcastReceiver {
                 // solo la posición del momento de la desconexión (tomada desde 30 s antes); una antigua podría llevar a un sitio equivocado
                 Location pl = loc != null && loc.getTime() >= t0 - 30000 ? loc : null;
                 try { sp.edit().putString("park_dbg", new JSONObject().put("at", t0).put("perm", Auto.hasLoc(ctx)).put("last", pl != null).toString()).apply(); } catch (Exception ignored) {}
-                if (pl != null) { final Location loc0 = pl; SharedPreferences.Editor e = sp.edit(); for (JSONObject o : codes) {
+                if (pl != null) { final Location loc0 = pl; SharedPreferences.Editor e = sp.edit(); for (JSONObject o : lc) {
                     try { e.putString("park_" + o.optString("id"), new JSONObject().put("lat", loc0.getLatitude()).put("lng", loc0.getLongitude()).put("acc", loc0.hasAccuracy() ? loc0.getAccuracy() : 0).put("at", t0).put("fix", loc0.getTime()).toString()); } catch (Exception ignored) {} } e.apply(); }
                 for (JSONObject o : codes) Auto.setGeo(ctx, o.optString("id"), loc);   // última posición del coche (avisos por zona)
                 Location sl = pl;
-                if (sl != null) for (JSONObject o : codes) Auto.park(ctx, o.optString("id"), sl, false);   // compartido con los vinculados, si lo eligió
-                if (Auto.safePlace(ctx, loc) != null) { clearPend(sp, codes); Auto.cancel(ctx, NOTI_CD); return; }  // en casa / parking: no se activa
+                if (sl != null) for (JSONObject o : lc) Auto.park(ctx, o.optString("id"), sl, false);   // compartido con los vinculados, si lo eligió
+                if (drv.isEmpty()) return;   // solo ubicación: no se enciende nada
+                if (Auto.safePlace(ctx, loc) != null) { clearPend(sp, drv); Auto.cancel(ctx, NOTI_CD); return; }   // lugares seguros (con Auto on‑off): en casa / parking no se activa   // lugares seguros: solo vehículos  // en casa / parking: no se activa
                 if (sp.getBoolean("conn_" + addr, false)) return;
                 try { if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx, addr)); else am.set(AlarmManager.RTC_WAKEUP, at, pending(ctx, addr)); } catch (Exception ignored) {}   // de reserva
                 // la alarma normal de Android puede llegar minutos tarde: se espera aquí hasta la hora exacta y se activa
                 long wait = at - System.currentTimeMillis(); if (wait > 0) try { Thread.sleep(wait); } catch (InterruptedException ignored) {}
-                if (sp.getBoolean("conn_" + addr, false) || !hasPend(sp, codes)) return;   // ha vuelto a conectar o ya se activó
-                clearPend(sp, codes); try { am.cancel(pending(ctx, addr)); } catch (Exception ignored) {}
-                activate(ctx, sp, codes);
+                if (sp.getBoolean("conn_" + addr, false) || !hasPend(sp, drv)) return;   // ha vuelto a conectar o ya se activó
+                clearPend(sp, drv); try { am.cancel(pending(ctx, addr)); } catch (Exception ignored) {}
+                activate(ctx, sp, drv);
             } finally { pr.finish(); }
         }).start();
     }

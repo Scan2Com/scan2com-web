@@ -592,8 +592,8 @@ html:not(.dark) .pinbar{box-shadow:0 1px 3px #0000001a}
 
 .tm:has(.bm.emo:not(.home)) > .emr,.tm:has(.bm.emo.fly) > .emr{visibility:hidden}
 .bm.emo.rocket::before{content:'';position:absolute;left:12px;top:-22px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f4f1dc,#c9c4a6 60%,#8f8a70);box-shadow:0 0 8px rgba(240,235,200,.45);opacity:0;transition:opacity .6s;pointer-events:none}
-.bm.emo.rocket:not(.fly):not(.home)::before{opacity:1}
-.bm.emo.rocket:not(.fly):not(.home) .emj{animation:orb 2.4s linear infinite!important;transform:none}
+.bm.emo.rocket:is(.left,.part):not(.fly):not(.now)::before{opacity:1}
+.bm.emo.rocket:is(.left,.part):not(.fly) .emj{animation:orb 2.4s linear infinite!important;transform:none}
 @keyframes orb{0%{translate:15.0px 4.0px;rotate:45deg}12.5%{translate:28.4px -1.6px;rotate:0deg}25%{translate:34.0px -15.0px;rotate:-45deg}37.5%{translate:28.4px -28.4px;rotate:-90deg}50%{translate:15.0px -34.0px;rotate:-135deg}62.5%{translate:1.6px -28.4px;rotate:-180deg}75%{translate:-4.0px -15.0px;rotate:-225deg}87.5%{translate:1.6px -1.6px;rotate:-270deg}100%{translate:15.0px 4.0px;rotate:-315deg}}
 .bm .emj{display:none}.bm.emo i{display:none!important}.bm.emo .emj{display:block;position:absolute;left:-3px;top:-7px;font-size:18px;line-height:1;text-decoration:none;font-style:normal;transform:scaleX(var(--dir,1))}
 .bm.emo.home:not(.fly) .emj{display:none}.bm.emo.fly .emj{animation:hop .3s ease-in-out infinite}@keyframes hop{50%{translate:0 -6px}}

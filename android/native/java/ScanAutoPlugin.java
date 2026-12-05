@@ -106,6 +106,14 @@ public class ScanAutoPlugin extends Plugin {
         call.resolve();
     }
 
+    /** Códigos de vehículo que se van a activar solos (Bluetooth desconectado): id → hora de activación (ms). */
+    @PluginMethod
+    public void pending(PluginCall call) {
+        android.content.SharedPreferences sp = getContext().getSharedPreferences(Auto.PREFS, 0); long now = System.currentTimeMillis(); JSObject m = new JSObject();
+        for (java.util.Map.Entry<String, ?> e : sp.getAll().entrySet()) if (e.getKey().startsWith("pend_") && e.getValue() instanceof Long && (Long) e.getValue() > now) m.put(e.getKey().substring(5), (long) (Long) e.getValue());
+        JSObject r = new JSObject(); r.put("codes", m); r.put("now", now); call.resolve(r);
+    }
+
     @PluginMethod
     public void status(PluginCall call) {
         JSObject r = new JSObject();

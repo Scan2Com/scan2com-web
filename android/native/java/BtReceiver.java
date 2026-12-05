@@ -27,6 +27,8 @@ public class BtReceiver extends BroadcastReceiver {
         return PendingIntent.getBroadcast(c, addr.hashCode(), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    static void clearPend(SharedPreferences sp, List<JSONObject> codes) { SharedPreferences.Editor e = sp.edit(); for (JSONObject o : codes) e.remove("pend_" + o.optString("id")); e.apply(); }
+
     @Override
     public void onReceive(Context c, Intent i) {
         final String action = i.getAction();
@@ -38,6 +40,7 @@ public class BtReceiver extends BroadcastReceiver {
             String tok = sp.getString("bt_tok", null); if (tok == null || !tok.equals(i.getStringExtra("tok"))) return;   // solo nuestra propia alarma   // ha vuelto a conectar: no se activa
             final List<JSONObject> codes = Auto.codesFor(c, addr, false);
             if (codes.isEmpty()) return;
+            clearPend(sp, codes);
             final PendingResult pr = goAsync();
             new Thread(() -> {
                 try {
@@ -55,7 +58,7 @@ public class BtReceiver extends BroadcastReceiver {
         if (codes.isEmpty()) return;
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (BluetoothDevice.ACTION_ACL_CONNECTED.equals(action)) {
-            sp.edit().putBoolean("conn_" + addr, true).apply();
+            sp.edit().putBoolean("conn_" + addr, true).apply(); clearPend(sp, codes);
             try { am.cancel(pending(c, addr)); } catch (Exception ignored) {}
             final PendingResult pr = goAsync();
             new Thread(() -> {
@@ -70,14 +73,15 @@ public class BtReceiver extends BroadcastReceiver {
         }
         if (!BluetoothDevice.ACTION_ACL_DISCONNECTED.equals(action)) return;
         sp.edit().putBoolean("conn_" + addr, false).apply();
+        final long at = System.currentTimeMillis() + DELAY;   // cuenta desde que se desconecta
+        { SharedPreferences.Editor e = sp.edit(); for (JSONObject o : codes) e.putLong("pend_" + o.optString("id"), at); e.apply(); }
         final PendingResult pr = goAsync();
         new Thread(() -> {
             try {
                 Location loc = Auto.location(ctx, 12000);   // la posición se toma ahora, no a los 30 segundos
                 for (JSONObject o : codes) Auto.setGeo(ctx, o.optString("id"), loc);   // última posición del coche (avisos por zona)
-                if (Auto.safePlace(ctx, loc) != null) return;  // en casa / parking: no se activa
+                if (Auto.safePlace(ctx, loc) != null) { clearPend(sp, codes); return; }  // en casa / parking: no se activa
                 if (sp.getBoolean("conn_" + addr, false)) return;
-                long at = System.currentTimeMillis() + DELAY;
                 try { if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx, addr)); else am.set(AlarmManager.RTC_WAKEUP, at, pending(ctx, addr)); } catch (Exception ignored) {}
             } finally { pr.finish(); }
         }).start();

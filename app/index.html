@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Comfortaa:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="/app/call.js?v=b174cd08" defer></script>
+<script src="/app/call.js?v=5c0cff96" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <style>
 :root{--teal:#1aa3d9;--ink:#1d1f22;--mut:#7a7f87;--line:#e6e8eb;--bg:#eef0f2;--red:#e8352b;--green:#2fc23a}
@@ -1326,7 +1326,7 @@ const IC = {
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const $ = s => document.querySelector(s);
 // versión de esta página: la escribe GitHub (workflow "Versión web") cada vez que se sube la app
-const WEB_BUILD = { id: 'b174cd08', date: '2026-12-05T14:08:08Z' };
+const WEB_BUILD = { id: '5c0cff96', date: '2026-12-05T14:15:08Z' };
 addEventListener('error', e => { try { toast('Error: ' + (e.message || e) + (e.lineno ? ' (l.' + e.lineno + ')' : '')); } catch (x) {} });
 addEventListener('unhandledrejection', e => { try { toast('Error: ' + (e.reason?.message || e.reason)); } catch (x) {} });
 const ago = d => { const s = (Date.now() - new Date(d)) / 1000, pl = (n, w) => `Hace ${n} ${w}${n === 1 ? '' : (w.endsWith('n') ? 'es' : 's')}`;

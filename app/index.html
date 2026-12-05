@@ -475,7 +475,7 @@ html.dark .page .ev.new{background:var(--v2card)}
 .qrt .bfr{inset:0}.qrt .bfr i{width:16px;height:16px}
 .chips{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}.chips span{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:8px;background:var(--v2muted);color:var(--v2sub)}
 .sw2{width:46px;height:28px;border-radius:14px;background:#2fc23a;position:relative;flex:none;border:0;cursor:pointer;transition:background .2s}.sw2::after{content:'';position:absolute;top:3px;left:21px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 2px #0003}
-.sw2.off{background:var(--v2muted)}.sw2.bta::after{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16' fill='none' stroke='%230a7cff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4.5l7.5 6.5L6 14V2l3.5 3L2 11.5'/%3E%3C/svg%3E") center/11px 14px no-repeat}.sw2.bta::before{content:'AUTO';position:absolute;left:50%;transform:translateX(-50%);top:-15px;font-size:8.5px;font-weight:800;letter-spacing:.5px;color:#fff;background:#0a7cff;border-radius:6px;padding:2px 5px 1.5px;line-height:1;box-shadow:0 0 0 1.5px #fff}.sw2.off::after{left:3px}
+.sw2.off{background:var(--v2muted)}.sw2.bta::after{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16' fill='none' stroke='%230a7cff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4.5l7.5 6.5L6 14V2l3.5 3L2 11.5'/%3E%3C/svg%3E") center/11px 14px no-repeat}.sw2[data-l]::before{content:attr(data-l);position:absolute;left:50%;transform:translateX(-50%);top:-15px;font-size:11px;font-weight:400;color:var(--v2sub);line-height:1;white-space:nowrap}.sw2.off::after{left:3px}
 .sw2.sch::after{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23444' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E") center/16px no-repeat}
 .item .ib.set2{color:var(--v2sub);padding:6px}
 /* marco de 4 boomerangs (forma exacta del icono; las esquinas son espejos) */
@@ -2868,7 +2868,7 @@ function renderHome() {
     body = (S.corder ? `<div class="cordbar"><span>↕️ Arrastra <b>≡</b> para colocar cada código donde quieras</span><button class="btn" id="cordok">✓ Guardar orden</button></div>` : '') + (codes.length ? codes.map(c => `<div class="item ${S.corder ? 'reord ' : ''}${c.is_on ? '' : 'off'}${S.starterIn?.[c.id] != null && Date.now() - S.starterAt < 8000 ? ' cin" style="animation-delay:' + (S.starterIn[c.id] * .55 - (Date.now() - S.starterAt) / 1000).toFixed(2) + 's' : ''}" data-code="${c.id}">
         <div class="qrt${codePic(c) ? ' qpicon' : c.vip || isCarCode(c) ? ' qover' : ''}" data-qr="${c.id}" title="Ver código">${FRAME(codeCols(c))}<div class="q">${codePic(c) ? `<img class="qpic" src="${esc(codePic(c))}" alt="">` : qrMini(c)}</div>${c.vip ? '<b class="vipt vipq">VIP</b>' : ''}${carBadge(c, 'mstq' + (c.vip ? ' mstv' : ''))}</div>
         <div class="grow" style="min-width:0"><div class="t">${esc(c.name || c.public_name || 'Sin nombre')}</div>${c.private_info || c.owner_id !== S.user.id ? `<div class="s">${esc(c.private_info || '')}${c.owner_id !== S.user.id ? ' · compartido contigo' : ''}</div>` : ''}${c.ch_redirect && c.redirect_url ? `<div class="chips mic rdx"><span class="mi${c.is_on ? '' : ' moff'}" style="--mc:#e0249a" title="Redirección web">${IC.globe(16)}</span><span class="rdt"><b>${esc(webName(c.redirect_url))}</b></span></div>` : `<div class="chips mic">${medios(c).map(([x, col, ic]) => `<span class="mi${c.is_on ? '' : ' moff'}" style="--mc:${col}" title="${x}" data-mt="${x}">${ic}</span>`).join('') || '<span>Sin medios</span>'}</div>`}</div>
-        ${S.corder ? '<span class="cdrag" aria-label="Arrastrar">≡</span>' : `${c.owner_id === S.user.id ? `<button class="ib set2" data-edit="${c.id}" title="Ajustes">${IC.sliders(22)}</button>` : ''}<button class="sw2 ${c.is_on ? '' : 'off'}${isCarCode(c) && c.bt_auto && c.bt_addr ? ' bta' : c.schedule ? ' sch' : ''}" data-pw="${c.id}" title="${c.schedule ? 'Controlado por horario' : 'Encender / apagar'}"></button>`}</div>`).join('')
+        ${S.corder ? '<span class="cdrag" aria-label="Arrastrar">≡</span>' : `${c.owner_id === S.user.id ? `<button class="ib set2" data-edit="${c.id}" title="Ajustes">${IC.sliders(22)}</button>` : ''}<button class="sw2 ${c.is_on ? '' : 'off'}${isCarCode(c) && c.bt_auto && c.bt_addr ? ' bta' : c.schedule ? ' sch' : ''}"${autoOf(c) ? (autoPaused(c) ? ` data-l="Manual ${pauseLeft(c)}" data-pu="${esc(c.auto_pause_until)}"` : ' data-l="Auto"') : ''} data-pw="${c.id}" title="${isCarCode(c) && c.bt_auto && c.bt_addr ? 'Controlado por el Bluetooth' : c.schedule ? 'Controlado por horario' : 'Encender / apagar'}"></button>`}</div>`).join('')
       : `<div class="empty">Aún no tienes códigos.<br>Pulsa <b>+</b> para crear uno o para vincular un pack de pegatinas.</div>`);
     const nb = NATIVE && S.av ? (avMissing() && avRelevant() ? `<div class="nbar" id="bNotif">${IC.bell(22)}<div style="flex:1"><b>Completa la configuración de avisos</b><br>Sin ella, no te enterarás de alertas ni mensajes con la app cerrada.</div><span class="nbtn">Configurar</span></div>` : '') : !notifOn() && (S.codes.some(c => c.is_on && (c.ch_alert || c.auto_alert || c.ch_chat || c.ch_mail || c.ch_call)) || (S.vchats || []).length) ? `<div class="nbar" id="bNotif">${IC.bell(22)}<div style="flex:1"><b>Activa las notificaciones</b><br>Sin ellas, no te enterarás de alertas ni mensajes con la app cerrada.</div><span class="nbtn">Activar</span></div>` : '';
     body = nb + tourHTML() + body;
@@ -3664,8 +3664,42 @@ function codeMenu(id) {
   $('#cmq').querySelectorAll('[data-cq]').forEach(b => b.onclick = () => { const k = b.dataset.cq; $('#overlay').innerHTML = '';
     if (k === 'qr') { S.view = { t: 'qr', id }; render(); } else if (k === 'ed') { S.view = { t: 'edit', id }; render(); } else if (k === 'sh') shareCode(c, url); else if (k === 'pdf') carSheetAsk(c, url); else if (k === 'pw') togglePower(id); else if (k === 'ord') { S.corder = true; S.tab = 'codes'; render(); } });
 }
+// encendido automático (Bluetooth del vehículo u horario): no se mueve a mano; se puede quitar el automático un rato o para siempre
+const autoOf = c => (isCarCode(c) && c.bt_auto && c.bt_addr) ? 'bt' : c.schedule ? 'sch' : '';
+const autoPaused = c => !!c.auto_pause_until && new Date(c.auto_pause_until) > Date.now();
+const pauseFmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h}:${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${m}:${String(s % 60).padStart(2, '0')}`; };
+const pauseLeft = c => pauseFmt(new Date(c.auto_pause_until) - Date.now());
+// cuenta atrás del control manual en los botones on-off; al llegar a 0 vuelve a «Auto»
+setInterval(() => { if (document.hidden) return; document.querySelectorAll('[data-pu]').forEach(b => { const left = new Date(b.dataset.pu) - Date.now(); if (left <= 0) { b.removeAttribute('data-pu'); b.dataset.l = 'Auto'; setTimeout(render, 50); } else b.dataset.l = 'Manual ' + pauseFmt(left); }); }, 1000);
+function autoPowerAsk(c, bt) {
+  const what = bt ? 'el Bluetooth del vehículo' : 'el horario', U = [['minutos', 1], ['horas', 60], ['días', 1440]], N = Array.from({ length: 60 }, (_, i) => i + 1);
+  const col = (id, items) => `<div class="whl" id="${id}"><div class="pad"></div>${items.map(x => `<div>${x}</div>`).join('')}<div class="pad"></div></div>`;
+  $('#overlay').innerHTML = zoneSheetBox(`<div id="apbg"><div style="font-weight:700;font-size:18px;margin-bottom:8px">Botón on-off · ${esc(c.name || c.public_name || 'este código')}</div>
+    <div style="font-size:15px;line-height:1.45;margin-bottom:12px">Está en control automático, por <b>${what}</b>.<br><br>¿Durante cuánto tiempo quieres control manual?</div>
+    <div class="whls">${col('apn', N)}${col('apu', U.map(x => x[0]))}</div>
+    <div class="gdur" style="justify-content:center;margin:14px 0 4px">${[[5, '5 min'], [30, '30 min'], [60, '1 h'], [480, '8 h']].map(([m, t]) => `<button type="button" data-q="${m}">${t}</button>`).join('')}</div>
+    <div id="apw" style="color:#888;font-size:14px;margin:10px 0 14px;text-align:center"></div>
+    <button class="btn teal" data-ap="w">Control manual</button>
+    <button class="btn light" data-ap="0" style="margin-top:8px">Siempre (quitar ${bt ? 'el Bluetooth' : 'el horario'})</button>
+    <button class="btn light" id="zx" style="margin-top:8px">Cancelar</button></div>`);
+  $('#zs').onclick = $('#zx').onclick = () => { $('#overlay').innerHTML = ''; };
+  const wn = $('#apn'), wu = $('#apu'), val = () => N[Math.round(wn.scrollTop / 44)] * U[Math.round(wu.scrollTop / 44)][1];
+  const when = () => { const m = val(); $('#apw').innerHTML = 'Vuelve a automático el <b>' + new Date(Date.now() + m * 60000).toLocaleString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '</b>'; document.querySelectorAll('#apbg [data-q]').forEach(x => x.classList.toggle('on', +x.dataset.q === m)); };
+  const go = (nn, uu) => { wn.scrollTop = (nn - 1) * 44; wu.scrollTop = uu * 44; setTimeout(when, 60); };
+  requestAnimationFrame(() => go(5, 0)); wn.onscroll = wu.onscroll = () => { clearTimeout(wn._t); wn._t = setTimeout(when, 80); };
+  document.querySelectorAll('#apbg [data-q]').forEach(b => b.onclick = () => { const m = +b.dataset.q; m < 60 ? go(m, 0) : go(m / 60, 1); });
+  $('#apbg').querySelectorAll('[data-ap]').forEach(b => b.onclick = async () => {
+    const m = b.dataset.ap === 'w' ? Math.min(val(), 86400) : 0; $('#apbg').querySelectorAll('[data-ap]').forEach(x => x.disabled = true);
+    const row = m ? { auto_pause_until: new Date(Date.now() + m * 60000).toISOString() } : bt ? { bt_auto: false, auto_pause_until: null } : { schedule: null, auto_pause_until: null };
+    const { error } = await sb.from('codes').update(row).eq('id', c.id);
+    if (error) { $('#apbg').querySelectorAll('[data-ap]').forEach(x => x.disabled = false); return toast('No se ha podido guardar.'); }
+    Object.assign(c, row); $('#overlay').innerHTML = ''; if (bt && !m) syncAuto();
+    togglePower(c.id);   // ya se puede: se aplica el toque que lo pedía
+  });
+}
 async function togglePower(id) {
   const c = codeOf(id); if (!c || c.owner_id !== S.user.id) return toast('Solo el dueño puede encender o apagar este código.');
+  const au = autoOf(c); if (au && !autoPaused(c)) return autoPowerAsk(c, au === 'bt');
   c.is_on = !c.is_on; render();
   const { error } = await sb.from('codes').update({ is_on: c.is_on }).eq('id', id);
   if (error) { c.is_on = !c.is_on; render(); toast('No se ha podido guardar.'); } else toast(c.is_on ? `“${c.name}” activado` : `“${c.name}” desactivado: nadie nuevo puede entrar; los chats ya abiertos siguen funcionando`);

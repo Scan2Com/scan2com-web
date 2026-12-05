@@ -112,7 +112,9 @@ public class ScanAutoPlugin extends Plugin {
         android.content.SharedPreferences sp = getContext().getSharedPreferences(Auto.PREFS, 0); JSObject m = new JSObject();
         for (java.util.Map.Entry<String, ?> e : sp.getAll().entrySet()) if (e.getKey().startsWith("park_") && e.getValue() instanceof String) {
             try { m.put(e.getKey().substring(5), new JSObject((String) e.getValue())); } catch (Exception ignored) {} }
-        JSObject r = new JSObject(); r.put("codes", m); call.resolve(r);
+        JSObject r = new JSObject(); r.put("codes", m);
+        try { String d = sp.getString("park_dbg", null); if (d != null) r.put("last", new JSObject(d)); } catch (Exception ignored) {}
+        call.resolve(r);
     }
 
     /** Códigos de vehículo que se van a activar solos (Bluetooth desconectado): id → hora de activación (ms). */

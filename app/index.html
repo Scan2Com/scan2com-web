@@ -1127,7 +1127,9 @@ function attachPanel(cmp, kind) {
 async function parkBox(c) {
   const box = $('#parkbox'); if (!box) return;
   let p = null, st = null, sh = null, sv = null;
-  if (NATIVE) { try { p = (await AUTO()?.parked?.())?.codes?.[c.id]; } catch (e) {} try { st = await AUTO()?.status?.(); } catch (e) {} }
+  let dbg = null;
+  if (NATIVE) { try { const r = await AUTO()?.parked?.(); p = r?.codes?.[c.id]; dbg = r?.last; } catch (e) {} try { st = await AUTO()?.status?.(); } catch (e) {} }
+  const lp = ls.get('sa_park_' + c.id, null); if (lp?.lat != null && (!p || lp.at > p.at)) p = lp;   // apuntado con la app abierta
   try { sh = (await sb.rpc('park_share_get', { p_code: c.id })).data; } catch (e) {}
   try { sv = (await sb.rpc('park_get', { p_code: c.id })).data; } catch (e) {}
   if (!$('#parkbox')) return;
@@ -1137,7 +1139,8 @@ async function parkBox(c) {
   const shareRow = team ? `<label class="chk" style="margin:10px 0 0"><input type="checkbox" id="pksh" ${sh.share ? 'checked' : ''}> <span>Compartir dónde lo dejo con los vinculados</span></label>` : '';
   const note = team && sh.share ? '👥 Compartido solo con los vinculados de este código. Puedes dejar de compartirlo cuando quieras.' : '🔒 Solo en este móvil: no se ve desde la web ni desde otros móviles, porque no guardamos tu información.';
   const bro = `🅿️ <b>¿Dónde está mi ${({ furgoneta: 'furgo', camion: 'camión', bici: 'bici', patinete: 'patinete' })[vehKind(c)[0]] || 'coche'}, bro?</b>`;   // «Bro, where is my car?» en la versión en inglés
-  if (!p || p.lat == null) box.innerHTML = `${bro}<br><span style="color:var(--v2sub)">Se apuntará la próxima vez que el Bluetooth del vehículo se desconecte del móvil de cualquier usuario asociado a este código.</span>${shareRow}${perm}`;
+  const why = dbg && !dbg.last ? `<div style="font-size:13px;color:#e8352b;margin-top:6px">La última vez que se desconectó (${esc(ago(new Date(dbg.at).toISOString()).toLowerCase())}) no se pudo saber dónde estabas: ${dbg.perm ? 'el móvil no tenía la ubicación. Comprueba que la ubicación del móvil está activada' : 'Scan2Com no tiene permiso de ubicación'}.</div>` : '';
+  if (!p || p.lat == null) box.innerHTML = `${bro}<br><span style="color:var(--v2sub)">Se apuntará la próxima vez que el Bluetooth del vehículo se desconecte del móvil de cualquier usuario asociado a este código.</span>${why}${shareRow}${perm}`;
   else {
     const when = new Date(p.at);
     box.innerHTML = `${bro}<br><span style="color:var(--v2sub)">${p.by && p.by !== 'tú' ? 'Lo dejó <b>' + esc(p.by) + '</b>' : 'Lo dejaste tú'} ${ago(when.toISOString()).toLowerCase()} · ${when.toLocaleString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}${p.acc ? ' · ±' + Math.round(p.acc) + ' m' : ''}</span>
@@ -3746,15 +3749,18 @@ const pauseLeft = c => pauseFmt(new Date(c.auto_pause_until) - Date.now());
 // Bluetooth del vehículo desconectado: el móvil dice cuándo se activará cada código (cuenta atrás bajo el botón)
 let btSyncT = 0;
 async function btPendPoll() {
-  if (document.hidden || !S.user || S.tab !== 'codes' || S.view || !S.codes?.some(c => c.bt_auto && c.bt_addr)) return;
+  if (document.hidden || !S.user || (S.view ? S.view.t !== 'qr' : S.tab !== 'codes') || !S.codes?.some(c => c.bt_auto && c.bt_addr)) return;
   let ch = false;
   if (NATIVE) { let r = null; try { r = await AUTO()?.pending?.(); } catch (e) {}
-    const m = r?.codes || {}; if (JSON.stringify(S.btPend || {}) !== JSON.stringify(m)) { S.btPend = m; ch = true; } }
+    const m = r?.codes || {}; if (JSON.stringify(S.btPend || {}) !== JSON.stringify(m)) {
+      Object.keys(m).filter(id => !S.btPend?.[id]).forEach(id => navigator.geolocation?.getCurrentPosition(g => { if (g.timestamp >= m[id] - 60000) ls.set('sa_park_' + id, { lat: g.coords.latitude, lng: g.coords.longitude, acc: g.coords.accuracy, at: g.timestamp }); }, () => {}, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }));   // solo una posición nueva, del momento de la desconexión
+      S.btPend = m; ch = true; } }
   // el Bluetooth enciende y apaga el código en el servidor: el botón se pone al día (cada 6 s, o al instante si cambia la cuenta atrás)
   if (ch || Date.now() - btSyncT > 6000) { btSyncT = Date.now();
     try { const ids = S.codes.filter(c => c.bt_auto && c.bt_addr).map(c => c.id), { data } = await sb.from('codes').select('id,is_on,auto_pause_until').in('id', ids);
       (data || []).forEach(x => { const c = codeOf(x.id); if (c && (c.is_on !== x.is_on || (c.auto_pause_until || null) !== (x.auto_pause_until || null))) { c.is_on = x.is_on; c.auto_pause_until = x.auto_pause_until; ch = true; } }); } catch (e) {} }
   if (ch && S.tab === 'codes' && !S.view) render(true);
+  else if (ch && S.view?.t === 'qr') setTimeout(() => { const c = codeOf(S.view?.id); if (c) parkBox(c); }, 3000);   // en la pantalla del código: el sitio recién apuntado
 }
 setInterval(btPendPoll, 2000); document.addEventListener('visibilitychange', btPendPoll);
 // cuenta atrás del control manual en los botones on-off; al llegar a 0 vuelve a «Auto»
@@ -4907,8 +4913,9 @@ function v2AvPick(k) {
       + '<div class="v2sec">INICIAL</div><div class="avr">' + AVC.map(c => opt('i:' + c, v2AvHtml('i:' + c, name, 40, k))).join('') + '</div>'
       + '<div class="v2sec">DIBUJO O EMOJI</div><div class="avr avgrid">' + CATS[cat][1].split(' ').filter(Boolean).map(e => opt('e:' + e, v2AvHtml('e:' + e, name, 40, k))).join('') + '</div><div class="avtabs">' + CATS.map((c, i) => '<button data-cat="' + i + '"' + (i === cat ? ' class="on"' : '') + '>' + emI(c[0]) + '</button>').join('') + '</div>'
       + '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn light" id="avf">📷 Foto de tu galería</button><button class="btn teal" id="avy">Guardar</button></div>'
-      + '<div class="v2ss" style="margin-top:8px">La foto se queda solo en este móvil: no se sube a ningún sitio.</div></div></div>';
+      + '<div class="v2ss" style="margin-top:8px">' + (avpWhere() === '1' ? 'La imagen del chat se guarda también en tu cuenta, porque así lo elegiste en la copia de seguridad. <a href="#" id="avpch" style="color:#1f86e0">Cambiarlo</a>' : 'La imagen del chat se queda solo en este móvil: no se sube a ningún sitio. <a href="#" id="avpch" style="color:#1f86e0">Cambiarlo</a>') + '</div></div></div>';
     $('#avs').onclick = () => { $('#overlay').innerHTML = ''; };
+    if ($('#avpch')) $('#avpch').onclick = e => { e.preventDefault(); $('#overlay').innerHTML = ''; backupSheet(); };
     $('#avbig').onclick = () => { const el = document.createElement('div'); el.className = 'avbg'; el.innerHTML = v2AvHtml(sel, name, Math.round(Math.min(innerWidth, innerHeight) * .78), k) + '<div class="avbgn">' + esc(name) + '</div>'; el.onclick = () => el.remove(); document.body.appendChild(el); };
     document.querySelectorAll('#avs [data-av]').forEach(b => b.onclick = () => { const y = $('.avgrid')?.scrollTop; sel = b.dataset.av; draw(); if ($('.avgrid')) $('.avgrid').scrollTop = y; });
     document.querySelectorAll('#avs [data-cat]').forEach(b => b.onclick = () => { const o = cat; cat = +b.dataset.cat; draw(); if (cat !== o) slideIn($('#avs .avgrid'), cat > o ? 1 : -1); });

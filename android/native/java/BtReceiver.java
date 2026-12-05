@@ -87,11 +87,15 @@ public class BtReceiver extends BroadcastReceiver {
         new Thread(() -> {
             try {
                 Location loc = Auto.location(ctx, 12000);   // la posición se toma ahora, no a los 30 segundos
-                // dónde has dejado el vehículo: se guarda solo en este móvil (la app lo enseña en un mapa al tocar el vehículo)
-                if (loc != null) { SharedPreferences.Editor e = sp.edit(); for (JSONObject o : codes) {
-                    try { e.putString("park_" + o.optString("id"), new JSONObject().put("lat", loc.getLatitude()).put("lng", loc.getLongitude()).put("acc", loc.hasAccuracy() ? loc.getAccuracy() : 0).put("at", t0).toString()); } catch (Exception ignored) {} } e.apply(); }
+                // dónde has dejado el vehículo: se guarda solo en este móvil (la app lo enseña en la pantalla del código)
+                // solo la posición del momento de la desconexión (tomada desde 30 s antes); una antigua podría llevar a un sitio equivocado
+                Location pl = loc != null && loc.getTime() >= t0 - 30000 ? loc : null;
+                try { sp.edit().putString("park_dbg", new JSONObject().put("at", t0).put("perm", Auto.hasLoc(ctx)).put("last", pl != null).toString()).apply(); } catch (Exception ignored) {}
+                if (pl != null) { final Location loc0 = pl; SharedPreferences.Editor e = sp.edit(); for (JSONObject o : codes) {
+                    try { e.putString("park_" + o.optString("id"), new JSONObject().put("lat", loc0.getLatitude()).put("lng", loc0.getLongitude()).put("acc", loc0.hasAccuracy() ? loc0.getAccuracy() : 0).put("at", t0).put("fix", loc0.getTime()).toString()); } catch (Exception ignored) {} } e.apply(); }
                 for (JSONObject o : codes) Auto.setGeo(ctx, o.optString("id"), loc);   // última posición del coche (avisos por zona)
-                if (loc != null) for (JSONObject o : codes) Auto.park(ctx, o.optString("id"), loc, false);   // compartido con los vinculados, si lo eligió
+                Location sl = pl;
+                if (sl != null) for (JSONObject o : codes) Auto.park(ctx, o.optString("id"), sl, false);   // compartido con los vinculados, si lo eligió
                 if (Auto.safePlace(ctx, loc) != null) { clearPend(sp, codes); Auto.cancel(ctx, NOTI_CD); return; }  // en casa / parking: no se activa
                 if (sp.getBoolean("conn_" + addr, false)) return;
                 try { if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx, addr)); else am.set(AlarmManager.RTC_WAKEUP, at, pending(ctx, addr)); } catch (Exception ignored) {}   // de reserva

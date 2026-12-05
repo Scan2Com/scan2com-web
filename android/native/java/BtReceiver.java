@@ -27,6 +27,15 @@ public class BtReceiver extends BroadcastReceiver {
         return PendingIntent.getBroadcast(c, addr.hashCode(), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    static boolean hasPend(SharedPreferences sp, List<JSONObject> codes) { for (JSONObject o : codes) if (sp.contains("pend_" + o.optString("id"))) return true; return false; }
+
+    /** Enciende los códigos del vehículo en el servidor y avisa. */
+    static void activate(Context ctx, SharedPreferences sp, List<JSONObject> codes) {
+        StringBuilder names = new StringBuilder();
+                    for (JSONObject o : codes) if (Auto.setOn(ctx, o.optString("id"), true)) { sp.edit().putBoolean("auto_on_" + o.optString("id"), true).apply(); names.append(names.length() > 0 ? ", " : "").append(o.optString("name", "Coche")); }
+                    if (names.length() > 0) Auto.notify(ctx, 5100, "Código activado: " + names, "Has bajado del coche. Quien escanee la pegatina ya puede avisarte.");
+    }
+
     static void clearPend(SharedPreferences sp, List<JSONObject> codes) { SharedPreferences.Editor e = sp.edit(); for (JSONObject o : codes) e.remove("pend_" + o.optString("id")); e.apply(); }
 
     @Override
@@ -39,16 +48,10 @@ public class BtReceiver extends BroadcastReceiver {
             if (addr == null || sp.getBoolean("conn_" + addr, false)) return;
             String tok = sp.getString("bt_tok", null); if (tok == null || !tok.equals(i.getStringExtra("tok"))) return;   // solo nuestra propia alarma   // ha vuelto a conectar: no se activa
             final List<JSONObject> codes = Auto.codesFor(c, addr, false);
-            if (codes.isEmpty()) return;
+            if (codes.isEmpty() || !hasPend(sp, codes)) return;   // ya se activó a su hora
             clearPend(sp, codes);
             final PendingResult pr = goAsync();
-            new Thread(() -> {
-                try {
-                    StringBuilder names = new StringBuilder();
-                    for (JSONObject o : codes) if (Auto.setOn(ctx, o.optString("id"), true)) { sp.edit().putBoolean("auto_on_" + o.optString("id"), true).apply(); names.append(names.length() > 0 ? ", " : "").append(o.optString("name", "Coche")); }
-                    if (names.length() > 0) Auto.notify(ctx, 5100, "Código activado: " + names, "Has bajado del coche. Quien escanee la pegatina ya puede avisarte.");
-                } finally { pr.finish(); }
-            }).start();
+            new Thread(() -> { try { activate(ctx, sp, codes); } finally { pr.finish(); } }).start();
             return;
         }
         BluetoothDevice dev = Build.VERSION.SDK_INT >= 33 ? i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class) : i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
@@ -82,7 +85,12 @@ public class BtReceiver extends BroadcastReceiver {
                 for (JSONObject o : codes) Auto.setGeo(ctx, o.optString("id"), loc);   // última posición del coche (avisos por zona)
                 if (Auto.safePlace(ctx, loc) != null) { clearPend(sp, codes); return; }  // en casa / parking: no se activa
                 if (sp.getBoolean("conn_" + addr, false)) return;
-                try { if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx, addr)); else am.set(AlarmManager.RTC_WAKEUP, at, pending(ctx, addr)); } catch (Exception ignored) {}
+                try { if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx, addr)); else am.set(AlarmManager.RTC_WAKEUP, at, pending(ctx, addr)); } catch (Exception ignored) {}   // de reserva
+                // la alarma normal de Android puede llegar minutos tarde: se espera aquí hasta la hora exacta y se activa
+                long wait = at - System.currentTimeMillis(); if (wait > 0) try { Thread.sleep(wait); } catch (InterruptedException ignored) {}
+                if (sp.getBoolean("conn_" + addr, false) || !hasPend(sp, codes)) return;   // ha vuelto a conectar o ya se activó
+                clearPend(sp, codes); try { am.cancel(pending(ctx, addr)); } catch (Exception ignored) {}
+                activate(ctx, sp, codes);
             } finally { pr.finish(); }
         }).start();
     }

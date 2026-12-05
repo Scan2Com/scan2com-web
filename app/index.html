@@ -3672,11 +3672,17 @@ const autoPaused = c => !!c.auto_pause_until && new Date(c.auto_pause_until) > D
 const pauseFmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h}:${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${m}:${String(s % 60).padStart(2, '0')}`; };
 const pauseLeft = c => pauseFmt(new Date(c.auto_pause_until) - Date.now());
 // Bluetooth del vehículo desconectado: el móvil dice cuándo se activará cada código (cuenta atrás bajo el botón)
+let btSyncT = 0;
 async function btPendPoll() {
-  if (document.hidden || !NATIVE || S.tab !== 'codes' || S.view || !S.codes?.some(c => c.bt_auto && c.bt_addr)) return;
-  let r = null; try { r = await AUTO()?.pending?.(); } catch (e) { return; }
-  const m = r?.codes || {}, old = JSON.stringify(S.btPend || {}), now = JSON.stringify(m); S.btPend = m;
-  if (old !== now) render(true);
+  if (document.hidden || !S.user || S.tab !== 'codes' || S.view || !S.codes?.some(c => c.bt_auto && c.bt_addr)) return;
+  let ch = false;
+  if (NATIVE) { let r = null; try { r = await AUTO()?.pending?.(); } catch (e) {}
+    const m = r?.codes || {}; if (JSON.stringify(S.btPend || {}) !== JSON.stringify(m)) { S.btPend = m; ch = true; } }
+  // el Bluetooth enciende y apaga el código en el servidor: el botón se pone al día (cada 6 s, o al instante si cambia la cuenta atrás)
+  if (ch || Date.now() - btSyncT > 6000) { btSyncT = Date.now();
+    try { const ids = S.codes.filter(c => c.bt_auto && c.bt_addr).map(c => c.id), { data } = await sb.from('codes').select('id,is_on,auto_pause_until').in('id', ids);
+      (data || []).forEach(x => { const c = codeOf(x.id); if (c && (c.is_on !== x.is_on || (c.auto_pause_until || null) !== (x.auto_pause_until || null))) { c.is_on = x.is_on; c.auto_pause_until = x.auto_pause_until; ch = true; } }); } catch (e) {} }
+  if (ch && S.tab === 'codes' && !S.view) render(true);
 }
 setInterval(btPendPoll, 2000); document.addEventListener('visibilitychange', btPendPoll);
 // cuenta atrás del control manual en los botones on-off; al llegar a 0 vuelve a «Auto»

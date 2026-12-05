@@ -76,12 +76,15 @@ public class BtReceiver extends BroadcastReceiver {
         }
         if (!BluetoothDevice.ACTION_ACL_DISCONNECTED.equals(action)) return;
         sp.edit().putBoolean("conn_" + addr, false).apply();
-        final long at = System.currentTimeMillis() + DELAY;   // cuenta desde que se desconecta
+        final long t0 = System.currentTimeMillis(), at = t0 + DELAY;   // cuenta desde que se desconecta
         { SharedPreferences.Editor e = sp.edit(); for (JSONObject o : codes) e.putLong("pend_" + o.optString("id"), at); e.apply(); }
         final PendingResult pr = goAsync();
         new Thread(() -> {
             try {
                 Location loc = Auto.location(ctx, 12000);   // la posición se toma ahora, no a los 30 segundos
+                // dónde has dejado el vehículo: se guarda solo en este móvil (la app lo enseña en un mapa al tocar el vehículo)
+                if (loc != null) { SharedPreferences.Editor e = sp.edit(); for (JSONObject o : codes) {
+                    try { e.putString("park_" + o.optString("id"), new JSONObject().put("lat", loc.getLatitude()).put("lng", loc.getLongitude()).put("acc", loc.hasAccuracy() ? loc.getAccuracy() : 0).put("at", t0).toString()); } catch (Exception ignored) {} } e.apply(); }
                 for (JSONObject o : codes) Auto.setGeo(ctx, o.optString("id"), loc);   // última posición del coche (avisos por zona)
                 if (Auto.safePlace(ctx, loc) != null) { clearPend(sp, codes); return; }  // en casa / parking: no se activa
                 if (sp.getBoolean("conn_" + addr, false)) return;
